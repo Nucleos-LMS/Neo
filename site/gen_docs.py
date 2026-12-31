@@ -191,7 +191,7 @@ def page(meta, body, toc, path):
   <meta property="og:url" content="{SITE}{path}">
   <meta property="og:title" content="{e("title")}">
   <meta property="og:description" content="{e("description")}">
-  <meta property="og:image" content="{SITE}/img/share-orchestration.png">
+  <meta property="og:image" content="{SITE}/img/share-own-layer.png">
   <link rel="icon" href="/icons/neo-robot.png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/landing.js" defer></script>

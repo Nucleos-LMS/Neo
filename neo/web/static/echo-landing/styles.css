@@ -117,6 +117,7 @@ body {
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3 { margin: 0; letter-spacing: -0.02em; line-height: 1.05; }
+h1, h2 { text-wrap: balance; }
 h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--accent-text); }
 
 .eyebrow {
@@ -479,10 +480,18 @@ figcaption { margin-top: 0.9rem; font-size: 0.86rem; color: var(--ink-muted); te
   #approval .split-detail { position: static; width: 100%; margin-top: 16px; }
 }
 
+/* the connections heading is long: give it the width to break before the serif half */
+@media (min-width: 1101px) {
+  #apps .feature-head { max-width: 920px; }
+  #apps .feature-head .lede { max-width: 780px; margin-left: auto; margin-right: auto; }
+  #apps h2 em { display: block; }
+}
+
 /* phone: lead with the live browser, one strong shot per feature */
 @media (max-width: 760px) {
   .hero { padding-top: 32px; padding-bottom: 48px; }
   .hero h1 { font-size: 40px; }
+  .hero h1 em { display: inline-block; }  /* its own block, so the wrap is balanced */
   .hero .cta-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; margin-top: 20px; }
   .hero .btn-lg { font-size: 0.86rem; padding: 0.8rem 0.5rem; text-align: center; line-height: 1.25; }
   .hero-platforms { font-size: 0.8rem; margin-top: 12px; }

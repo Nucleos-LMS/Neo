@@ -21,6 +21,7 @@
 .steps-more a, .text-link { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .steps > li { padding: 1.1rem; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } }
 @media (prefers-reduced-transparency: reduce) { .steps > li { background: var(--solid-surface); } }
+.hero-post { margin: 1.1rem 0 0; font-size: 1rem; }
 .feature-note { margin: 1.4rem auto 0; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
 .feature-dark .text-link { color: #5FD8EC; }
 .steps > li::before { background: #007B92; }
