@@ -9582,7 +9582,7 @@ async def api_participant_add(task_number: int, request: Request):
                     f"<p>Follow it and reply here: <a href=\"{url}\">{url}</a><br>"
                     f"Sign in with this email address ({html.escape(email)}).</p>"
                     f"{_gpara}"
-                    f"<p style=\"color:#6b7280;font-size:12px\">&mdash; {html.escape(_assistant)}, your team's AI teammate</p>"
+                    f"<p style=\"color:#6b7280;font-size:12px\">&mdash; {html.escape(_assistant)}, your team's AI agent</p>"
                 ),
             )
             invited = True

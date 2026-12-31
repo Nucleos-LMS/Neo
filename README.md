@@ -1,11 +1,16 @@
 # Neo
 
+Own the layer between your team and AI.
+
 This is **Neo 3.7.4**. Neo 3.7 was the first public release; earlier versions were private.
 Neo shows a release as `Neo 3.7 (build 2026.12.28.1)`: the name is for people,
 and the build number is what updates, signatures and file names use.
 
-Neo is a multi-channel AI assistant. A person talks to it on the web app, by
-email, in Slack or on the phone. Every channel is a transport into one task
+Neo is an open source AI orchestration layer, or harness. It connects the apps
+a person or an organization uses to their AI agents, and keeps their skills and
+knowledge in a layer that is distinct from the AI model itself.
+
+People talk to it on the web app, by email, in Slack or on the phone. Every channel is a transport into one task
 model and one agent engine, which runs Claude through the Claude Agent SDK.
 
 ![A Neo thread titled Spring Price Check. Four jobs run side by side, one for each supplier, each with a progress card. The Workers list beside the thread shows all four.](site/img/docs/workers-panel.webp)
