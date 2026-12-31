@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Vault — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="integrations">
+    <h1>Vault</h1>
+    <p class="lede">Logins and cards {{ brand() }} can use inside browser automations.
+        Values are encrypted at rest and are <strong>never</strong> shown back
+        here or to the model — only labels and card last-4. Enter secrets on
+        this page, not in chat.</p>
+
+    {% if flash %}
+    <div class="integrations-flash">{{ flash }}</div>
+    {% endif %}
+
+    {% if not provisioned %}
+    <div class="integrations-flash">
+        The vault is not on yet. Ask the person who runs your server to run
+        <code>{{ setup_command }}</code> on it once, then reload this page.
+    </div>
+    {% endif %}
+
+    {% if entries %}
+    <table class="vault-table" style="width:100%;border-collapse:collapse;margin:1rem 0;">
+        <thead>
+            <tr style="text-align:left;">
+                <th>Label</th><th>Type</th><th>Detail</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in entries %}
+            <tr>
+                <td>{{ e.label }}</td>
+                <td>{{ e.kind }}</td>
+                <td>
+                    {% if e.kind == 'login' %}
+                        {{ e.username }}{% if e.url %} · {{ e.url }}{% endif %}
+                        {% if e.has_password %} · ••••••••{% endif %}
+                    {% elif e.kind == 'card' %}
+                        {{ e.brand }} ····{{ e.last4 }}
+                        {% if e.exp_month %} · {{ e.exp_month }}/{{ e.exp_year }}{% endif %}
+                        {% if e.cardholder %} · {{ e.cardholder }}{% endif %}
+                    {% else %}
+                        secure note
+                    {% endif %}
+                </td>
+                <td>
+                    {% if viewer_is_primary %}
+                    <form method="post" action="/vault/{{ e.id }}/delete" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <button type="submit" class="btn btn-secondary">Remove</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% elif provisioned %}
+    <p class="lede">No entries yet.</p>
+    {% endif %}
+
+    {% if can_import %}
+    <section class="integration-add" style="margin-top:1.5rem;">
+        <h2>Import passwords</h2>
+        <p class="lede">Export your passwords from the manager you use now, upload the file here, then delete the export file from your computer (and empty the trash): it holds every password in plain text.</p>
+        <form method="post" action="/vault/import" enctype="multipart/form-data" class="integration-add-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <p><input type="file" name="export_file" accept=".csv,.json,.zip,.1pux,text/csv,application/json,application/zip" required></p>
+            <p><label>Exported from
+                <select name="format">
+                    <option value="auto" selected>Auto-detect</option>
+                    {% for value, label in import_formats %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select></label></p>
+            <p><button type="submit" class="btn btn-primary">Import</button></p>
+        </form>
+        <details style="margin:.5rem 0;">
+            <summary>How to export from your password manager</summary>
+            <ul style="font-size:.9em;">
+                <li><strong>Apple Passwords</strong> (Mac): Passwords app &gt; File &gt; Export All Passwords. Safari: File &gt; Export &gt; Passwords.</li>
+                <li><strong>Google Password Manager / Chrome</strong>: passwords.google.com &gt; Settings &gt; Export passwords (or chrome://password-manager/settings &gt; Export passwords).</li>
+                <li><strong>Microsoft Edge</strong> (also Brave, Opera, Vivaldi, Arc): Settings &gt; Passwords &gt; ... &gt; Export passwords.</li>
+                <li><strong>Firefox</strong>: about:logins &gt; ... menu &gt; Export Logins.</li>
+                <li><strong>1Password</strong>: File &gt; Export &gt; your account &gt; 1PUX (or CSV).</li>
+                <li><strong>Bitwarden</strong>: Tools &gt; Export vault &gt; .json (not the encrypted one) or .csv.</li>
+                <li><strong>LastPass</strong>: Advanced Options &gt; Export &gt; LastPass CSV File.</li>
+                <li><strong>Dashlane</strong>: Settings &gt; Export data &gt; Export to CSV (upload the .zip).</li>
+                <li><strong>Keeper</strong>: Settings &gt; Export &gt; JSON (or CSV, then pick Keeper above).</li>
+                <li><strong>NordPass</strong>: Settings &gt; Export Items (.csv).</li>
+                <li><strong>Proton Pass</strong>: Settings &gt; Export, turn off "Encrypt with PGP", .zip or .csv.</li>
+                <li><strong>KeePass / KeePassXC</strong>: Database &gt; Export &gt; CSV File (KeePass 2: File &gt; Export &gt; KeePass CSV). A .kdbx file will not work.</li>
+                <li>RoboForm (Export &gt; CSV) and Enpass (File &gt; Export &gt; .json) work too.</li>
+            </ul>
+        </details>
+        <p class="lede" style="font-size:.9em;">Up to {{ import_max_mb }} MB. Encrypted exports are refused. Logins (with authenticator codes where the export has them) and secure notes come in; cards, identities and aliases are counted and skipped. Imports go into your own entries; importing again, or from another manager, updates matching logins instead of making copies, and nothing is ever deleted. Then delete the export file afterwards.</p>
+    </section>
+    {% endif %}
+
+    {% if viewer_is_primary and provisioned %}
+    <section class="integration-add" style="margin-top:1.5rem;">
+        <h2>Add a login</h2>
+        <form method="post" action="/vault/add" class="integration-add-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="kind" value="login">
+            <p><input name="label" placeholder="Label (e.g. Acme Portal)" required></p>
+            <p><input name="url" placeholder="Login URL"></p>
+            <p><input name="username" placeholder="Username / email" autocomplete="off"></p>
+            <p><input name="password" type="password" placeholder="Password" autocomplete="new-password"></p>
+            <p><input name="totp_secret" type="password" placeholder="TOTP secret (optional)" autocomplete="off"></p>
+            <p><button type="submit" class="btn btn-primary">Save login</button></p>
+        </form>
+
+        <h2>Add a card</h2>
+        <form method="post" action="/vault/add" class="integration-add-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="kind" value="card">
+            <p><input name="label" placeholder="Label (e.g. Team card)" required></p>
+            <p><input name="cardholder" placeholder="Cardholder name" autocomplete="off"></p>
+            <p><input name="card_number" type="password" placeholder="Card number" autocomplete="off" inputmode="numeric"></p>
+            <p>
+                <input name="brand" placeholder="Brand (visa/mc/amex)" style="width:32%;">
+                <input name="exp_month" placeholder="MM" style="width:15%;" inputmode="numeric">
+                <input name="exp_year" placeholder="YYYY" style="width:20%;" inputmode="numeric">
+                <input name="cvv" type="password" placeholder="CVV" style="width:15%;" autocomplete="off" inputmode="numeric">
+            </p>
+            <p><input name="billing_zip" placeholder="Billing ZIP" autocomplete="off" inputmode="numeric"></p>
+            <p><button type="submit" class="btn btn-primary">Save card</button></p>
+        </form>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

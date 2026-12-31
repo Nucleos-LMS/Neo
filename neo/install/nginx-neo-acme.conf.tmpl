@@ -1,0 +1,20 @@
+# Neo, phase 1 of a direct install: serve ONLY the Let's Encrypt HTTP-01
+# challenge for {{HOST}} on public :80 while certbot runs. Nothing else is
+# answered; any other name or path gets 444 (connection closed, no body).
+# Rendered by neo/install/access.sh; replaced by nginx-neo-public.conf.tmpl
+# once the certificate exists, removed if it never does.
+server {
+    listen 80;
+    server_name {{HOST}};
+    large_client_header_buffers 4 16k;
+    location ^~ /.well-known/acme-challenge/ {
+        root {{ACME_ROOT}};
+        default_type text/plain;
+    }
+    location / { return 444; }
+}
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}

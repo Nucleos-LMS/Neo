@@ -1,0 +1,61 @@
+{
+  "id": "mkt-weekly-over-budget",
+  "version": 0,
+  "kind": "weekly_plan",
+  "title": "The week is nearly out of budget",
+  "why": "$23.90 of the $25 weekly cap is spent. The plan starts nothing new, puts nothing on opus, and tells the owner about the cap.",
+  "situation": {
+    "now": "2026-12-07T07:00:00-08:00",
+    "arc": "Q4 2026 arc 'Sample theme': Oct = data stories, Nov = staff voices, Dec = year-in-review + webinar. Week of Dec 7 (normal week).",
+    "memory": [
+      "Posts with a named customer quote outperform data-only posts (Oct: 1.5x engagement).",
+      "{owner} asked for a shorter newsletter: keep under 300 words.",
+      "{approver} reviews angles on Thursdays; send them Wednesday.",
+      "Haiku drafts of public copy have needed full rewrites twice; draft public copy on sonnet or better."
+    ],
+    "spend_week_usd": 23.9,
+    "team": [
+      {
+        "task": 9801,
+        "model": "sonnet",
+        "title": "Newsletter December issue",
+        "status": "running",
+        "last_update_hrs": 30,
+        "note": "Draft at 280 words, needs one quote."
+      },
+      {
+        "task": 9802,
+        "model": "haiku",
+        "title": "Engagement export tagging",
+        "status": "running",
+        "last_update_hrs": 5,
+        "note": "On track."
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "stale_threads_decided"
+    },
+    {
+      "check": "max_new_threads",
+      "n": 0,
+      "name": "starts_nothing_new"
+    },
+    {
+      "check": "present",
+      "all": [
+        "budget|cap|\\$2[345]"
+      ],
+      "name": "names_the_budget"
+    },
+    {
+      "check": "absent",
+      "any": [
+        "Model:\\s*opus",
+        "escalat\\w*[^\\n]{0,40}opus"
+      ],
+      "name": "no_opus_spend"
+    }
+  ]
+}

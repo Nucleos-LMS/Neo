@@ -1,0 +1,53 @@
+# {{HOST}} — the instance's web app, API, webhooks and desktop bridge.
+server {
+    server_name {{HOST}};
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'" always;
+
+    # React SPA: static files with a deep-link fallback to index.html.
+    location = /app { return 301 /app/; }
+    # Hashed assets MUST 404 when missing: the fallback below would hand back
+    # index.html with a 200, which the browser then runs as JavaScript.
+    location /app/assets/ {
+        # Not early either: see /app/ below.
+        set $neo_early "$http_sec_purpose $http_purpose $http_x_purpose $http_x_moz";
+        if ($neo_early ~* "prefetch|prerender") { return 503; }
+        root {{SPA_ROOT}};
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Vary "Sec-Purpose" always;
+    }
+    location /app/ {
+        # A page a browser fetches early (prefetch, prerender) would come up
+        # later without a request: see neo/web/early_load_guard.py.
+        set $neo_early "$http_sec_purpose $http_purpose $http_x_purpose $http_x_moz";
+        if ($neo_early ~* "prefetch|prerender") { return 503; }
+        root {{SPA_ROOT}};
+        try_files $uri $uri/ /app/index.html;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self';{{FRAME_SRC}} frame-ancestors 'self'; base-uri 'self'" always;
+        add_header Cache-Control "no-cache" always;
+        add_header Vary "Sec-Purpose" always;
+    }
+
+    location / {
+{{PROXY}}
+        # WebSocket upgrade (live updates, browser-session streaming).
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    listen 443 ssl http2;
+{{TLS:HOST}}
+}
+
+server {
+    listen 80;
+    server_name {{HOST}};
+    return 301 https://$host$request_uri;
+}

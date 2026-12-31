@@ -1,0 +1,193 @@
+/* Live subtitles — built to be read in a dark room, at a glance, from a few
+   feet away. Everything is sized off viewport width so the same page works
+   propped on a knee (phone) or on a laptop next to the screen. */
+
+:root {
+  --navy-deep: #0a1f37;
+  --teal: #0099b8;
+  --teal-soft: #2dd4e5;
+  --ink-mute: #7f8ea6;
+  --line: rgba(255, 255, 255, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--navy-deep);
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  /* Notch/home-indicator safe on iPhone, which is where this gets propped up. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---------- top bar ---------- */
+
+#bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--teal-soft);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+
+select {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+button:hover { background: rgba(255, 255, 255, 0.14); }
+
+.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  font-weight: 600;
+}
+
+.primary:hover { background: var(--teal-soft); color: var(--navy-deep); }
+
+.primary.live {
+  background: #b4232a;
+  border-color: #b4232a;
+}
+
+.toggle[aria-pressed="true"] {
+  background: rgba(45, 212, 229, 0.18);
+  border-color: var(--teal-soft);
+  color: var(--teal-soft);
+}
+
+/* ---------- subtitle stage ---------- */
+
+#stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px clamp(16px, 5vw, 64px) clamp(24px, 6vh, 72px);
+  overflow: hidden;
+}
+
+#lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(12px, 2.2vh, 28px);
+  min-height: 0;
+}
+
+.line { animation: rise 220ms ease-out; }
+
+/* Older lines recede so the newest one is unmistakably the current one. */
+.line.past { opacity: 0.38; }
+
+.en {
+  font-size: clamp(26px, 5.2vw, 60px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.it {
+  font-size: clamp(14px, 2.1vw, 22px);
+  color: var(--ink-mute);
+  font-style: italic;
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
+/* The original is opt-in — most of the time it is noise you cannot read anyway. */
+body:not(.show-orig) .it { display: none; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line { animation: none; }
+}
+
+#hint {
+  color: var(--ink-mute);
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+#hint.gone { display: none; }
+
+/* ---------- status ---------- */
+
+#status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-mute);
+  flex: none;
+}
+
+.dot.live { background: #2ecc71; }
+.dot.work { background: var(--teal-soft); }
+.dot.err  { background: #e74c3c; }
+
+#lag { margin-left: auto; font-variant-numeric: tabular-nums; }

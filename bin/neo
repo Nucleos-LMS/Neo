@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# neo — the one command a turn (or an operator) types for Neo's own tools.
+#
+#   neo store search "project x"      neo skill list --user <email>
+#   neo detach launch <name> -- <cmd>  neo remind set --text ... --at ...
+#   neo help                           (full table: tools/neo_cli.py)
+#
+# Thin on purpose: resolve the repo this file lives in (following the
+# /usr/local/bin/neo symlink), then hand everything to tools/neo_cli.py. Works
+# from ANY cwd and the caller's cwd is preserved. No env is read or changed
+# here — the turn token passes through untouched.
+set -u
+ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)" || exit 1
+# Interpreter: NEO_PYTHON, else <code>/.venv (the installer's app venv), else
+# python3. neo_cli.py makes the same choice for the tools it runs.
+PY="${NEO_PYTHON:-}"
+[ -n "$PY" ] || { [ -x "$ROOT/.venv/bin/python" ] && PY="$ROOT/.venv/bin/python"; }
+PY="${PY:-python3}"
+exec "$PY" "$ROOT/tools/neo_cli.py" "$@"

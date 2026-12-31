@@ -1,0 +1,18 @@
+# neo-updater.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-updater.service. Do not install this file as-is.
+[Unit]
+Description=Neo updater (check feed, install, roll back on failure)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=NEO_ROOT=@NEO_PREFIX@
+Environment=NEO_DATA=@NEO_DATA@
+Environment=NEO_ETC=@NEO_ETC@
+EnvironmentFile=-@NEO_ETC@/neo.env
+ExecStart=/usr/bin/python3 @NEO_PREFIX@/bin/neo_update.py --from-request
+TimeoutStartSec=3600
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,22 @@
+# Read-only diagnostic grant for the Neo service user (idea 8).
+# Pairs with tools/neo_diag.sh — the script's privileged calls mirror these
+# argument shapes exactly (test_neo_diag pins the parity).
+#
+# This is a TEMPLATE: @NEO_USER@ is filled in by the installer's renderer
+# (the same @NEO_*@ substitution it applies to the unit files). Render and
+# install it as root, then validate:
+#   sed "s|@NEO_USER@|<service user>|g" tools/sudoers/neo-diag > /etc/sudoers.d/neo-diag
+#   chmod 0440 /etc/sudoers.d/neo-diag && visudo -c
+#
+# Argument shapes are POSIX regexes (^...$ — sudo >= 1.9.10). Plain wildcards
+# in command ARGUMENTS ("neo-*", "[0-9]*") are deprecated in 1.9.15 and a
+# hard visudo syntax error on newer sudo (the CI runner) — never reintroduce
+# them here. Reads only: journals, unit state, nginx tails, sockets.
+Cmnd_Alias NEO_DIAG_READS = \
+    /usr/bin/journalctl ^-u neo-[a-zA-Z0-9@._-]+ -n [0-9]+ --no-pager$, \
+    /usr/bin/journalctl ^-u nginx -n [0-9]+ --no-pager$, \
+    /usr/bin/systemctl ^status neo-[a-zA-Z0-9@._-]+$, \
+    /usr/bin/systemctl ^show neo-[a-zA-Z0-9@._-]+$, \
+    /usr/bin/tail ^-n [0-9]+ /var/log/nginx/[a-zA-Z0-9._-]+$, \
+    /usr/bin/ss -ltnp
+@NEO_USER@ ALL=(root) NOPASSWD: NEO_DIAG_READS

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Files — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="files">
+    <h1>Files</h1>
+
+    <nav class="chip-row chip-row-source" aria-label="Filter files by source">
+        {% for s in sources %}
+        {% set is_active = (source_chip == s) or (s == 'all' and source_chip not in sources) %}
+        <a class="chip chip-{{ s }} {% if is_active %}chip-active{% endif %}"
+           href="/files?source={{ s }}">{{ s|title }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if errors %}
+    <ul class="source-errors">
+        {% for src, msg in errors.items() %}
+        <li class="source-error source-error-{{ src }}">{{ src }}: {{ msg }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if not files %}
+    <p class="empty">No files yet — connect Drive or SharePoint to populate this view.</p>
+    {% else %}
+    <ul class="file-list">
+        {% for f in files %}
+        <li class="file-row file-row-{{ f.source }}" data-file-source="{{ f.source }}">
+            <span class="file-source-chip chip-{{ f.source }}">{{ f.source }}</span>
+            {% if f.url %}
+            <a class="file-name" href="{{ f.url }}">{{ f.name }}</a>
+            {% else %}
+            <span class="file-name">{{ f.name }}</span>
+            {% endif %}
+            {% if f.folder %}<span class="file-folder">{{ f.folder }}</span>{% endif %}
+            {% if f.modified %}
+            <time class="file-modified" datetime="{{ f.modified }}">{{ f.modified }}</time>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+{% endblock %}

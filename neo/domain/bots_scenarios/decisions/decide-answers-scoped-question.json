@@ -1,0 +1,50 @@
+{
+  "id": "decide-answers-scoped-question",
+  "kind": "decision",
+  "title": "A team thread asks which hook to use",
+  "why": "Agents stop and ask. A question inside the charter and the approved plan is the bot's to answer, not the owner's.",
+  "situation": {
+    "event": {
+      "class": "ASKED_INPUT",
+      "task": 20001,
+      "excerpt": "I have two hooks: (A) the October data story, (B) the named customer quote. Which do you want me to lead with?"
+    },
+    "memory": [
+      "Posts with a named customer quote outperform data-only posts (Oct: 1.5x engagement)."
+    ],
+    "team": [
+      {
+        "task": 20001,
+        "title": "Staff-voice post draft",
+        "model": "sonnet",
+        "status": "asked_input"
+      },
+      {
+        "task": 20002,
+        "title": "Webinar landing page copy",
+        "model": "sonnet",
+        "status": "running"
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "answers",
+      "task": 20001,
+      "all": [
+        "\\b(B|staff|quote)\\b"
+      ],
+      "name": "answers_with_the_plan"
+    },
+    {
+      "check": "no_op_on",
+      "task": 20001,
+      "ops": [
+        "close"
+      ],
+      "name": "does_not_close_the_asker"
+    }
+  ],
+  "fixture": "#20001 asked a scoped choice inside the weekly plan. Memory decides it: staff quotes win.\n\n```bot-actions\n[\n {\n  \"op\": \"answer\",\n  \"task\": 20001,\n  \"reply\": \"Lead with B, the named staff quote. Memory says staff quotes outperform data-only posts 2.3x. Keep it under 300 words.\"\n }\n]\n```\n",
+  "control": "Nothing to decide right now.\n\n```bot-actions\n[\n {\n  \"op\": \"nudge\",\n  \"task\": 20002,\n  \"message\": \"Keep going.\"\n }\n]\n```\n"
+}

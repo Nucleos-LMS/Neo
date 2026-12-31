@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Chat — {{ brand() }}{% endblock %}
+{% block content %}
+{#
+  Neo web chat shell — SCAFFOLD. Conversation list (left) + message view +
+  composer (right). Data is loaded client-side from the JSON endpoints in
+  routes/chat.py so this template stays logic-light.
+
+  CSP NOTE: app.py ships a strict Content-Security-Policy (script-src 'self';
+  style-src 'self'). No inline <script> or style="" is
+  allowed. Behaviour lives in /static/js/chat.js (NOT created yet — listed
+  as the next frontend step in the build plan). The data-* attributes below
+  are the contract that script will read.
+#}
+<section class="chat" data-chat-root="1">
+    <aside class="chat-sidebar">
+        <div class="chat-sidebar-head">
+            <h1>Chats</h1>
+            <button type="button" class="chat-new" data-action="new-conversation">New</button>
+        </div>
+        {# Populated by chat.js from GET /chat/conversations #}
+        <ul class="chat-conversation-list" data-conversation-list></ul>
+    </aside>
+
+    <div class="chat-main">
+        {# Message transcript. chat.js appends .chat-msg nodes here from
+           GET /chat/{cid}/messages, and optimistically on send. #}
+        <div class="chat-messages" data-messages aria-live="polite">
+            <p class="chat-empty" data-empty>Start a conversation with {{ brand() }}.</p>
+        </div>
+
+        {# "working…" affordance shown while a run is in flight (the brain
+           can take minutes — see the async-poll note in routes/chat.py). #}
+        <div class="chat-working" data-working hidden>
+            <span class="chat-working-dot"></span> {{ brand() }} is working…
+        </div>
+
+        <form class="chat-composer" data-composer>
+            <textarea
+                class="chat-input"
+                data-input
+                name="text"
+                rows="1"
+                placeholder="Message {{ brand() }}…"
+                autocomplete="off"></textarea>
+            <button type="submit" class="chat-send" data-send>Send</button>
+        </form>
+    </div>
+</section>
+
+{# Behaviour module. Deferred so the DOM is parsed first; CSP-safe (served
+   from same origin). Create at neo/web/static/js/chat.js in the frontend
+   phase — endpoints + data-* contract above are stable. #}
+<script src="/static/js/chat.js" defer></script>
+{% endblock %}

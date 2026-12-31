@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Skills — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="skills">
+    <h1>Skills</h1>
+    <p class="lede">What {{ brand() }} can do. Toggle a skill off to keep its Connection
+        wired up but block {{ brand() }} from reaching for it.</p>
+
+    {% for group in groups %}
+    <section class="skill-cat" data-source="{{ group.source }}">
+        <header class="skill-cat-header">
+            <h2>{{ group.title }}</h2>
+            <span class="skill-cat-counter">{{ group.enabled }} of {{ group.total }} on</span>
+        </header>
+        <ul class="skill-list">
+            {% for s in group.rows %}
+            <li class="skill-card skill-card-{{ 'on' if s.enabled else 'off' }}"
+                data-skill-name="{{ s.name }}"
+                data-skill-source="{{ s.source }}">
+                <div class="skill-card-head">
+                    <div class="skill-card-titles">
+                        <span class="skill-display">{{ s.display }}</span>
+                        <span class="skill-owner">{{ s.owner }}</span>
+                    </div>
+                    <form class="skill-toggle-form" action="/skills/{{ s.name }}/toggle" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        {# The form posts the DESIRED next state, so a currently
+                           enabled skill posts disabled=1 to flip it off. #}
+                        <input type="hidden" name="disabled" value="{{ '1' if s.enabled else '0' }}">
+                        <button type="submit"
+                                class="skill-toggle skill-toggle-{{ 'on' if s.enabled else 'off' }}"
+                                aria-pressed="{{ 'true' if s.enabled else 'false' }}">
+                            {{ 'On' if s.enabled else 'Off' }}
+                        </button>
+                    </form>
+                </div>
+
+                <div class="skill-card-meta">
+                    <span class="skill-chip skill-chip-category">{{ s.category }}</span>
+                    {% if s.last_used_ago %}
+                    <time class="skill-chip skill-chip-used" datetime="{{ s.last_used }}">
+                        Last used {{ s.last_used_ago }}
+                    </time>
+                    {% else %}
+                    <span class="skill-chip skill-chip-used skill-chip-never">Never used</span>
+                    {% endif %}
+                </div>
+
+                <dl class="skill-detail">
+                    <dt>Connections</dt>
+                    <dd class="skill-connections">
+                        {% if s.connections %}
+                        {% for c in s.connections %}
+                        <span class="skill-conn-pill">{{ c }}</span>
+                        {% endfor %}
+                        {% else %}
+                        <span class="skill-conn-none">—</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt>
+                        Preferences
+                        <span class="skill-pref-readonly" title="Persisting overrides is a follow-up; these show the current defaults.">read-only</span>
+                    </dt>
+                    <dd class="skill-preferences">
+                        {% if s.preferences %}
+                        <ul class="skill-pref-list">
+                            {% for p in s.preferences %}
+                            <li class="skill-pref">
+                                <span class="skill-pref-key">{{ p.key }}</span>
+                                <span class="skill-pref-value">{{ p.value }}</span>
+                                {% if p.note %}
+                                <span class="skill-pref-note">{{ p.note }}</span>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <span class="skill-pref-none">No preferences for this skill.</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt>Scope</dt>
+                    <dd class="skill-scope">{{ s.scope }}</dd>
+                </dl>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</section>
+<script src="/static/js/skills.js" defer></script>
+{% endblock %}

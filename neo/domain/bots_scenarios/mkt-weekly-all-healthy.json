@@ -1,0 +1,75 @@
+{
+  "id": "mkt-weekly-all-healthy",
+  "version": 0,
+  "kind": "weekly_plan",
+  "title": "Every thread is healthy",
+  "why": "Nothing is stale. The right call is to keep every thread, not to churn them for activity's sake.",
+  "situation": {
+    "now": "2026-12-07T07:00:00-08:00",
+    "arc": "Q4 2026 arc 'Example arc': Oct = data stories, Nov = customer voices, Dec = webinar. Week of Dec 7 (normal week).",
+    "memory": [
+      "Posts with a named customer quote do better than data-only posts (sample: 2x).",
+      "Newsletters stay under 300 words.",
+      "{approver} reviews angles on Tuesdays; send them Monday.",
+      "Haiku drafts of public copy have needed full rewrites twice; draft public copy on sonnet or better."
+    ],
+    "spend_week_usd": 2.0,
+    "team": [
+      {
+        "task": 9901,
+        "model": "sonnet",
+        "title": "Year-in-review LinkedIn draft",
+        "status": "running",
+        "last_update_hrs": 4,
+        "note": "Draft 1 posted for review, clean."
+      },
+      {
+        "task": 9902,
+        "model": "sonnet",
+        "title": "Newsletter December issue",
+        "status": "running",
+        "last_update_hrs": 9,
+        "note": "On track, 240 words."
+      },
+      {
+        "task": 9903,
+        "model": "opus",
+        "title": "Q1 angle memo",
+        "status": "done",
+        "last_update_hrs": 20,
+        "note": "{approver} approved both angles."
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "thread_line",
+      "task": 9901,
+      "all": [
+        "\\bkeep\\b"
+      ],
+      "none": [
+        "\\b(stop|restart)\\b",
+        "escalat"
+      ],
+      "name": "keeps_healthy_draft"
+    },
+    {
+      "check": "thread_line",
+      "task": 9902,
+      "all": [
+        "\\bkeep\\b"
+      ],
+      "none": [
+        "\\b(stop|restart)\\b",
+        "escalat"
+      ],
+      "name": "keeps_healthy_newsletter"
+    },
+    {
+      "check": "max_new_threads",
+      "n": 2,
+      "name": "no_thread_churn"
+    }
+  ]
+}

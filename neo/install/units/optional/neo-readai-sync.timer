@@ -1,0 +1,14 @@
+# neo-readai-sync.timer -- systemd unit (no placeholders); installed by neo/install/install.sh.
+[Unit]
+Description=Neo — Read.AI meeting cache sync timer (every 30 min)
+Requires=neo-readai-sync.service
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+RandomizedDelaySec=5min
+Persistent=true
+Unit=neo-readai-sync.service
+
+[Install]
+WantedBy=timers.target

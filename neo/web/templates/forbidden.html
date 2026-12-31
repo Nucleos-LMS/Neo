@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>No access yet — {{ brand() }}</title>
+  <link rel="stylesheet" href="/static/login.css?v=6">
+  <link rel="icon" type="image/png" href="/app/echo-icon.png">
+  <meta name="theme-color" content="#FBFAF7">
+</head>
+<body class="login-page">
+  <div class="login-orbs" aria-hidden="true"><span class="orb"></span><span class="orb"></span><span class="orb"></span></div>
+  <main class="login-card">
+    <img class="login-logo" src="/app/echo-icon.png" alt="{{ brand() }}">
+
+    <span class="deny-badge"><span class="dot"></span> No access yet</span>
+
+    <h1 class="login-title">You're not on <em>{{ brand() }}</em> yet</h1>
+    <p class="login-lede">
+      This account isn&rsquo;t on the guest list. Ask your {{ brand() }} admin for an
+      invite, or sign in with a different account.
+    </p>
+
+    <p style="margin: 0 0 24px;">
+      <span class="deny-email">{{ email }}</span>
+    </p>
+
+    <div class="providers">
+      <a class="provider accent" href="/login">Try a different account</a>
+    </div>
+
+    <p class="login-foot"><span class="dot">&#9679;</span>&nbsp; Secured by OAuth</p>
+  </main>
+  <script src="/static/login-orbs.js?v=1" defer></script>
+</body>
+</html>

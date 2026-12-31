@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Hardened-runtime exceptions Electron needs (task 4297). Applied by
+	     neo/release/desktop_sign.py to the main executable AND every
+	     "<Name> Helper*.app" in Developer ID mode. -->
+	<!-- V8 JIT: without it the renderer crashes or blanks at launch. -->
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<!-- Electron's own default set; V8 maps writable+executable pages. -->
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+	<!-- iMessage bridge drives Messages via osascript; blocked (-1743) without it. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>

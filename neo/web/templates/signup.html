@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Create a free account · {{ brand() }}</title>
+  <link rel="stylesheet" href="/static/login.css?v=8">
+  <link rel="icon" type="image/png" href="/app/echo-icon.png">
+  <meta name="theme-color" content="#FBFAF7">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <img class="login-logo" src="/app/echo-icon.png" alt="{{ brand() }}">
+    <h1 class="login-title">Create a free <em>account</em></h1>
+    <p class="login-lede">Use your email or phone number. We'll send you a 6-digit code. You'll connect your own AI account next.</p>
+    <p class="login-error" role="alert" id="su-error" hidden></p>
+    <form class="password-form" id="su-start">
+      <label class="pw-label" for="su-id">Email or phone</label>
+      <input class="pw-input" id="su-id" name="identifier" type="text" autocomplete="username"
+             required maxlength="320" placeholder="you@example.com or +1 555 010 0100">
+      <button class="provider pw-submit" type="submit" id="su-send">Send code</button>
+    </form>
+    <form class="password-form" id="su-verify" hidden>
+      <p class="login-notice" role="status" id="su-sent"></p>
+      <label class="pw-label" for="su-code">Code</label>
+      <input class="pw-input" id="su-code" name="code" inputmode="numeric" autocomplete="one-time-code"
+             required maxlength="6" pattern="[0-9]{6}">
+      <button class="provider pw-submit" type="submit" id="su-go">Continue</button>
+    </form>
+    <p class="login-foot"><a class="pw-link" href="/login">Already have an account? Sign in</a></p>
+    <p class="login-foot"><a class="pw-link" href="/privacy">Privacy policy</a></p>
+  </main>
+  <script src="/static/signup.js?v=1" defer></script>
+</body>
+</html>

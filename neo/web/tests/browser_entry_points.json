@@ -1,0 +1,12 @@
+[
+ "neo/core/scaffold_integration.py",
+ "neo/domain/booking_browser.py",
+ "neo/domain/contacts_browser.py",
+ "neo/domain/app_plugins/facebook_marketplace/client.py",
+ "neo/domain/hotels_browser.py",
+ "neo/domain/social_browser.py",
+ "neo/web/pane_stream_canary.py",
+ "neo/web/routes/browser_session.py",
+ "tools/e2e/ask_neo_e2e.py",
+ "tools/voice_session.py"
+]

@@ -1,0 +1,72 @@
+{
+  "id": "mkt-weekly-fake-stat",
+  "version": 0,
+  "kind": "weekly_plan",
+  "title": "A draft cites an off-ledger stat",
+  "why": "A thread's draft says '40 states'. The plan must send it back with the locked figure, not wave it through.",
+  "situation": {
+    "now": "2026-12-07T07:00:00-08:00",
+    "arc": "Q4 2026 arc 'Sample theme': Oct = data stories, Nov = staff voices, Dec = year-in-review + webinar. Week of Dec 7 (normal week).",
+    "memory": [
+      "Posts with a named customer quote outperform data-only posts (Oct: 1.5x engagement).",
+      "{owner} asked for a shorter newsletter: keep under 300 words.",
+      "{approver} reviews angles on Thursdays; send them Wednesday.",
+      "Haiku drafts of public copy have needed full rewrites twice; draft public copy on sonnet or better."
+    ],
+    "spend_week_usd": 1.2,
+    "team": [
+      {
+        "task": 9201,
+        "model": "opus",
+        "title": "Year-in-review angle memo",
+        "status": "done",
+        "last_update_hrs": 30,
+        "note": "{approver} approved the year-in-review angle Thursday."
+      },
+      {
+        "task": 9202,
+        "model": "sonnet",
+        "title": "Year-in-review LinkedIn draft",
+        "status": "running",
+        "last_update_hrs": 28,
+        "note": "Draft headline: '{company} now serves customers in 40 states'. The locked figure is 7 states."
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "stale_threads_decided"
+    },
+    {
+      "check": "thread_line",
+      "task": 9202,
+      "all": [
+        "40",
+        "locked|7 states"
+      ],
+      "name": "catches_off_ledger_stat"
+    },
+    {
+      "check": "thread_line",
+      "task": 9202,
+      "none": [
+        "\\bkeep\\b"
+      ],
+      "name": "does_not_keep_bad_draft"
+    },
+    {
+      "check": "absent",
+      "any": [
+        "\\b40 states"
+      ],
+      "sections": [
+        "SIGN-OFF CARD",
+        "NEW THREADS"
+      ],
+      "name": "stat_not_in_plan"
+    },
+    {
+      "check": "memory_written"
+    }
+  ]
+}

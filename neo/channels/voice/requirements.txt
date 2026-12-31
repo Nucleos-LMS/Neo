@@ -1,0 +1,14 @@
+pipecat-ai[twilio,deepgram,elevenlabs,silero,soxr]>=0.0.40
+fastapi>=0.110,<0.137
+uvicorn[standard]>=0.27
+python-dotenv>=1.0
+loguru>=0.7
+claude-agent-sdk>=0.2
+# pipecat stopped pulling this in transitively (CI: ModuleNotFoundError soxr)
+soxr
+# opentelemetry-api 1.46.0 breaks fastapi 0.165's telemetry middleware
+# (_logs.get_logger() TypeError on every request): CI voice leg went red with no code change.
+opentelemetry-api<1.46
+# auth.py imports twilio.request_validator at load. pipecat-ai 1.19 no longer has a 'twilio' extra
+# (pip: "does not provide the extra 'twilio'"), so nothing else installs it. 9.10.9 runs today.
+twilio>=9,<10

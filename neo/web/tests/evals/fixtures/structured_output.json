@@ -1,0 +1,83 @@
+{
+  "_doc": "Golden set for intelligence.complete_json on the task_search purpose (cr-roadmap item 2B). Each case feeds one raw model response through the real parser with a stubbed client and labels the outcome: 'failure' (None, meaning fall back) or the parsed value. The distinction being graded is the one that can cause a wrong answer — unparseable must mean FALL BACK, never 'nothing matched'. 'given' takes one of: text (+ optional stop_reason), raise (an exception class name), or no_client.",
+  "cases": [
+    {
+      "id": "clean-object-parses",
+      "why": "The happy path, so that every failure case below is known to be the parser rejecting something rather than the parser being broken outright.",
+      "given": {"text": "{\"task_numbers\": [101, 102]}"},
+      "expect": [{"parsed": {"task_numbers": [101, 102]}}]
+    },
+    {
+      "id": "an-empty-answer-is-an-answer",
+      "why": "With the shape guaranteed server-side, [] means the model looked and found nothing. Treating it as a parse failure is what sends search into a substring fallback it does not need.",
+      "given": {"text": "{\"task_numbers\": []}"},
+      "expect": [{"parsed": {"task_numbers": []}}]
+    },
+    {
+      "id": "whitespace-does-not-defeat-it",
+      "why": "Leading and trailing whitespace is normal in a model response and is not a malformed reply.",
+      "given": {"text": "\n  {\"task_numbers\": [7]}  \n"},
+      "expect": [{"parsed": {"task_numbers": [7]}}]
+    },
+    {
+      "id": "prose-is-a-failure-not-an-empty-result",
+      "why": "THE BUG ITEM 2B EXISTS FOR. The old ranker regexed a JSON array out of prose and returned [] when the regex missed, so a correct answer in an unexpected wrapper became 'Neo has no prior work on this' — the most expensive wrong answer Neo can give.",
+      "given": {"text": "The matching tasks are 101 and 102."},
+      "expect": ["failure"]
+    },
+    {
+      "id": "prose-containing-a-bracketed-list-is-still-a-failure",
+      "why": "The sharpest case in the set. 'I'd say [101, 102] are the matches' is EXACTLY what the old bracketed-digit-list regex scraped successfully — so a regression back to regex-scraping would pass every other case here and fail only this one. It must be a failure now because the parser's job is to know whether the model answered in the agreed shape, not to guess.",
+      "given": {"text": "Looking at these, I'd say [101, 102] are the matches."},
+      "expect": ["failure"]
+    },
+    {
+      "id": "a-markdown-fence-is-a-failure",
+      "why": "The commonest near-miss: valid JSON wrapped in ```json. Tempting to strip, but stripping is the first step back toward scraping — with output_config.format in force a fenced reply means the constraint did not apply, and that is worth falling back over.",
+      "given": {"text": "```json\n{\"task_numbers\": [7]}\n```"},
+      "expect": ["failure"]
+    },
+    {
+      "id": "json-with-a-trailing-apology-is-a-failure",
+      "why": "Half-compliance. Parsing the prefix would hand back a value from a response the model did not finish in-shape.",
+      "given": {"text": "{\"task_numbers\": [7]}\n\nLet me know if you want more."},
+      "expect": ["failure"]
+    },
+    {
+      "id": "truncated-output-that-happens-to-parse-is-a-failure",
+      "why": "max_tokens means the model was cut off mid-answer. Half an object that happens to be valid JSON is not an answer, and returning it silently drops whatever came after.",
+      "given": {"text": "{\"task_numbers\": [1]}", "stop_reason": "max_tokens"},
+      "expect": ["failure"]
+    },
+    {
+      "id": "a-refusal-is-a-failure",
+      "why": "Same reasoning as truncation: stop_reason is checked BEFORE the text, because a declined response can still be syntactically fine.",
+      "given": {"text": "{\"task_numbers\": [1]}", "stop_reason": "refusal"},
+      "expect": ["failure"]
+    },
+    {
+      "id": "empty-text-is-a-failure",
+      "why": "An empty body is not an empty result set. These two have been confused in this codebase before.",
+      "given": {"text": ""},
+      "expect": ["failure"]
+    },
+    {
+      "id": "known-limit-a-literal-null-reads-as-failure",
+      "why": "KNOWN LIMIT, pinned on purpose. The single failure signal is None, so a model that validly answers the literal 'null' is indistinguishable from an outage and the caller falls back. Harmless for every current caller (none treats null as meaningful) but it is a real ambiguity and should be a recorded choice rather than a surprise.",
+      "given": {"text": "null"},
+      "expect": ["failure"]
+    },
+    {
+      "id": "an-api-error-is-a-failure",
+      "why": "A 503, a rate limit, a timeout: the caller has a non-AI fallback, which is the whole reason the module collapses every error to one signal.",
+      "given": {"raise": "RuntimeError"},
+      "expect": ["failure"]
+    },
+    {
+      "id": "no-key-is-a-failure-not-a-crash",
+      "why": "The web process has historically had no ANTHROPIC_API_KEY of its own. Every Haiku-backed path there must degrade, never raise.",
+      "given": {"no_client": true},
+      "expect": ["failure"]
+    }
+  ]
+}

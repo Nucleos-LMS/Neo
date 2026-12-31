@@ -1,0 +1,29 @@
+{
+  "about": "What an invitation really does. The server (card_view.event_facts) and the calendar card (eventFacts.ts) are both tested with this list. problem = the server refuses it and the card has no Send.",
+  "cases": [
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "body": "Agenda"},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 60, "text": "Agenda", "location": "", "video": "teams", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": [{"name": "Sam Member", "email": "x@outside.example"}], "description": "Shown", "body": "Really sent"},
+     "out": {"title": "Kickoff", "attendees": ["x@outside.example"], "minutes": 60, "text": "Really sent", "location": "", "video": "teams", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "description": "Only this", "notes": "Notes", "duration_min": 25, "location": " Room 2 ", "video_provider": "Meet"},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 25, "text": "Notes", "location": "Room 2", "video": "meet", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "description": "Only this", "duration_min": "90", "video_provider": "none"},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 90, "text": "Only this", "location": "", "video": "none", "problem": false}},
+    {"in": {"subject": "By subject", "to": "Sam <sam@example.org>, lee@example.org", "duration_min": "soon", "is_online_meeting": false},
+     "out": {"title": "By subject", "attendees": ["sam@example.org", "lee@example.org"], "minutes": 60, "text": "", "location": "", "video": "none", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "duration_min": 0, "is_online_meeting": true, "video_provider": "zoom"},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 60, "text": "", "location": "", "video": "none", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "duration_min": 45.0},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 45, "text": "", "location": "", "video": "teams", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "duration_min": -30},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 60, "text": "", "location": "", "video": "teams", "problem": false}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org", "Lee"]},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org", null], "minutes": 60, "text": "", "location": "", "video": "teams", "problem": true}},
+    {"in": {"title": "Kickoff", "attendees": [], "to": []},
+     "out": {"title": "Kickoff", "attendees": [], "minutes": 60, "text": "", "location": "", "video": "teams", "problem": true}},
+    {"in": {"attendees": ["sam@example.org"]},
+     "out": {"title": "", "attendees": ["sam@example.org"], "minutes": 60, "text": "", "location": "", "video": "teams", "problem": true}},
+    {"in": {"title": "Kickoff", "attendees": ["sam@example.org"], "body": {"html": "x"}},
+     "out": {"title": "Kickoff", "attendees": ["sam@example.org"], "minutes": 60, "text": "", "location": "", "video": "teams", "problem": true}}
+  ]
+}

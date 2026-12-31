@@ -1,0 +1,38 @@
+
+.steps { list-style: none; counter-reset: step; margin: 0 auto; padding: 0; max-width: 860px; display: grid; gap: 1.2rem; }
+.steps > li {
+  counter-increment: step; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 1.1rem;
+  padding: 1.5rem; border-radius: 20px; background: var(--glass-sheen), var(--glass-text-bg); box-shadow: var(--glass-edge), var(--glass-drop);
+}
+.steps > li::before {
+  content: counter(step); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  background: var(--navy-2); color: #fff; font-weight: 700;
+}
+.step-body { min-width: 0; display: grid; gap: 0.8rem; }
+.step-body h3 { font-size: 1.12rem; line-height: 2.4rem; }
+.step-body p { margin: 0; }
+.dl-cmd { align-items: flex-start; }
+.dl-cmd pre { flex: 1; min-width: 0; margin: 0; padding: 0.3rem 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dl-cmd pre code { white-space: inherit; overflow: visible; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; line-height: 1.55; }
+.dl-note code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95em; color: var(--ink); overflow-wrap: anywhere; }
+.copy-btn { background: #007B92; flex: none; }
+.copy-btn:hover { background: #006277; }
+.steps-more { text-align: center; margin: 2rem 0 0; }
+.steps-more a, .text-link { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .steps > li { padding: 1.1rem; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } }
+@media (prefers-reduced-transparency: reduce) { .steps > li { background: var(--solid-surface); } }
+.feature-note { margin: 1.4rem auto 0; text-align: center; color: var(--ink-soft); font-size: 0.95rem; }
+.feature-dark .text-link { color: #5FD8EC; }
+.steps > li::before { background: #007B92; }
+@media (prefers-color-scheme: dark) { .nav-logo { background: #EAF1FA; border-radius: 9px; padding: 3px; box-sizing: border-box; } }
+@media (max-width: 760px) {
+  .dl-cmd { flex-direction: column; align-items: stretch; }
+  .dl-cmd pre code { font-size: 0.74rem; }
+  .dl-cmd .copy-btn { align-self: flex-end; }
+}
+.feature-dark .feature-note { color: #C9D6E6; }
+
+.nf { min-height: 100vh; }
+.nf-cta { justify-content: center; }
+.dl-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.dl-note a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }

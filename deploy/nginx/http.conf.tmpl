@@ -1,0 +1,11 @@
+# http-level pieces shared by the vhosts below.
+# Browser page loads (GET/HEAD) on a legacy host are the ONLY thing that 301s.
+map $request_method $neo_page_method {
+    GET     1;
+    HEAD    1;
+    default 0;
+}
+# The release feed is public and cheap to hammer; keep it cheap to serve.
+limit_req_zone $binary_remote_addr zone=neo_feed:10m rate={{FEED_RATE}};
+limit_req_zone $binary_remote_addr zone=neo_feed_redeem:10m rate=6r/m;
+limit_req_status 429;

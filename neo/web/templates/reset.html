@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Choose a new password · {{ brand() }}</title>
+  <link rel="stylesheet" href="/static/login.css?v=8">
+  <link rel="icon" type="image/png" href="/app/echo-icon.png">
+  <meta name="theme-color" content="#FBFAF7">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <img class="login-logo" src="/app/echo-icon.png" alt="{{ brand() }}">
+    <h1 class="login-title">Choose a new <em>password</em></h1>
+    {% if not valid %}
+    <p class="login-error" role="alert">This reset link is invalid or has expired. Links work once and last 30 minutes.</p>
+    <p class="login-foot"><a class="pw-link" href="/forgot">Send a new link</a> · <a class="pw-link" href="/login">Back to sign in</a></p>
+    {% else %}
+    {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+    <form class="password-form" method="post" action="/reset">
+      <input type="hidden" name="token" value="{{ token }}">
+      <input class="pw-hidden" type="text" name="username" autocomplete="username"
+             value="{{ email }}" readonly tabindex="-1" aria-hidden="true">
+      <label class="pw-label" for="rp-new">New password</label>
+      <input class="pw-input" id="rp-new" name="password" type="password"
+             autocomplete="new-password" required minlength="{{ min_length }}" maxlength="{{ max_length }}">
+      <label class="pw-label" for="rp-confirm">Confirm new password</label>
+      <input class="pw-input" id="rp-confirm" name="confirm" type="password"
+             autocomplete="new-password" required minlength="{{ min_length }}" maxlength="{{ max_length }}">
+      <p class="pw-hint">At least {{ min_length }} characters.</p>
+      <button class="provider pw-submit" type="submit">Set new password</button>
+    </form>
+    {% endif %}
+  </main>
+</body>
+</html>

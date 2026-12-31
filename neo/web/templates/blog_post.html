@@ -1,0 +1,28 @@
+{% extends "blog_base.html" %}
+{% block title %}{{ post.title }} | {{ brand() }} Engineering Blog{% endblock %}
+{% block desc %}{{ post.summary or tagline }}{% endblock %}
+{% block canonical %}{{ origin }}/blog/{{ post.slug }}{% endblock %}
+{% block ogtitle %}{{ post.title }}{% endblock %}
+{% block ogdesc %}{{ post.summary or tagline }}{% endblock %}
+{% block ogtype %}article{% endblock %}
+{% block ogimage %}{% if post.cover %}{{ origin }}{{ post.cover }}{% else %}{{ origin }}/static/icons/neo-robot.png{% endif %}{% endblock %}
+{% block twcard %}{% if post.cover %}summary_large_image{% else %}summary{% endif %}{% endblock %}
+{% block body %}
+  <header class="hero blog-hero blog-hero-post">
+    <div class="hero-sky" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light"><a class="crumb" href="/blog">Engineering blog</a></p>
+      <h1 class="post-title">{{ post.title }}</h1>
+      {% if post.summary %}<p class="lede">{{ post.summary }}</p>{% endif %}
+      <p class="post-byline"><span>{{ post.author }}</span> &middot; <time datetime="{{ post.iso_date }}">{{ post.date_label }}</time> &middot; {{ post.minutes }} min read</p>
+    </div>
+  </header>
+
+  <main class="blog-main">
+    <article class="post glass-panel">
+      {% if post.cover %}<img class="post-cover" src="{{ post.cover }}" alt="{{ post.cover_alt }}">{% endif %}
+      <div class="prose">{{ post.html|safe }}</div>
+    </article>
+    <p class="post-back"><a class="btn btn-ghost" href="/blog">All posts</a></p>
+  </main>
+{% endblock %}

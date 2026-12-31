@@ -1,0 +1,20 @@
+{
+  "visibility": "org_guests",
+  "spec": {
+    "slug": "buffer",
+    "display_name": "Buffer",
+    "kind": "api_key",
+    "identity_mode": "org",
+    "category": "Marketing & Social",
+    "token_file": "buffer_token.json",
+    "actions": [
+      "rotate_key",
+      "disconnect"
+    ],
+    "api_base_url": "https://api.buffer.com",
+    "auth_header_style": "bearer",
+    "key_help": "In Buffer: Settings → API → create a personal API key, then paste it here. It belongs to the whole organization.",
+    "key_url": "https://publish.buffer.com/settings/api",
+    "note": "One key for the organization's social posts. Neo prepares a post; a person publishes it."
+  }
+}

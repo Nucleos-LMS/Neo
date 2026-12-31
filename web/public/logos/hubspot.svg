@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- HubSpot sprocket mark (the wordmark didn't fit a square tile). -->
+  <g fill="none" stroke="#FF7A59" stroke-linecap="round">
+    <circle cx="38" cy="38" r="10" stroke-width="7"/>
+    <path d="M38 28V16" stroke-width="5"/>
+    <path d="M30.5 45.5 18 55" stroke-width="5"/>
+    <path d="M29 31 14 20" stroke-width="5"/>
+  </g>
+  <circle cx="38" cy="12" r="6" fill="#FF7A59"/>
+  <circle cx="12" cy="18" r="4.5" fill="#FF7A59"/>
+  <circle cx="16" cy="57" r="4.5" fill="#FF7A59"/>
+</svg>

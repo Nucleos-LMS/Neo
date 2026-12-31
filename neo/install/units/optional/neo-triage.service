@@ -1,0 +1,24 @@
+# neo-triage.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-triage.service. Do not install this file as-is.
+[Unit]
+Description=Neo hourly inbox triage
+# Not while a restore of the data is half done (neo_restore.py)
+AssertPathExists=!@NEO_PREFIX@/restore-not-finished.json
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@NEO_USER@
+Group=@NEO_USER@
+Environment=NEO_HOME=@NEO_HOME@
+Environment=NEO_DATA=@NEO_DATA@
+Environment=HOME=@NEO_DATA@/home
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=@NEO_ETC@/neo.env
+WorkingDirectory=@NEO_HOME@
+Environment=RUNNER_BACKEND=sdk
+ExecStart=@NEO_VENV@/bin/python -m neo.domain.triage
+StandardOutput=journal
+StandardError=journal

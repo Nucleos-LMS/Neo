@@ -1,0 +1,107 @@
+{
+  "name": "neo-desktop",
+  "version": "3.7.4",
+  "description": "Neo desktop app \u2014 the Neo PWA in a native shell, plus a local Chrome that the Neo server can drive for browser automations on your own machine and connection.",
+  "author": "Neo",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:win": "electron-builder --win nsis",
+    "dist": "electron-builder -mw"
+  },
+  "devDependencies": {
+    "@electron/packager": "18.4.4",
+    "electron": "45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {},
+  "build": {
+    "appId": "com.neo.desktop",
+    "productName": "Neo",
+    "files": [
+      "main.js",
+      "bridge.js",
+      "chrome_setup.js",
+      "own_browser.js",
+      "cdp_gate.js",
+      "cdp_relay.js",
+      "keep_awake.js",
+      "page_reaper.js",
+      "config.js",
+      "imessage.js",
+      "imessage_contacts.js",
+      "terminal.js",
+      "preload.js",
+      "app_preload.js",
+      "pairing.js",
+      "updater.js",
+      "settings.html",
+      "server.js",
+      "bundle.js",
+      "tray_icon.js",
+      "deeplink.js",
+      "external_url.js",
+      "window_rules.js",
+      "own_window.js",
+      "which.html",
+      "which_preload.js",
+      "old_copies.js",
+      "old_copies.html",
+      "old_copies_preload.js",
+      "setup_check.js",
+      "package.json",
+      "vendor/**"
+    ],
+    "protocols": [
+      {
+        "name": "Neo",
+        "schemes": [
+          "neo"
+        ]
+      }
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "icon": "build/icon.icns",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "Neo sends your approved iMessage drafts through Messages."
+      }
+    },
+    "dmg": {
+      "title": "Neo ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

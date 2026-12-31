@@ -1,0 +1,26 @@
+# *.{{APPS_DOMAIN}} — one origin per app UI, never the main host, so an app's
+# JavaScript runs outside the origin that holds the session cookie.
+# X-Frame-Options and CSP are deliberately ABSENT: app_ui.py sends a per-app
+# frame-ancestors/CSP, and a second policy here would be intersected with it.
+server {
+    server_name ~^(?<app>[a-z0-9-]+)\.{{APPS_DOMAIN_RE}}$;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    client_max_body_size 5m;
+
+    location / {
+{{PROXY}}
+        proxy_read_timeout 120s;
+    }
+
+    listen 443 ssl http2;
+{{TLS:APPS}}
+}
+
+server {
+    listen 80;
+    server_name ~^(?<app>[a-z0-9-]+)\.{{APPS_DOMAIN_RE}}$;
+    return 301 https://$host$request_uri;
+}

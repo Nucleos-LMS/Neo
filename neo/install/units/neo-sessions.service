@@ -1,0 +1,36 @@
+# neo-sessions.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-sessions.service. Do not install this file as-is.
+[Unit]
+Description=Neo session worker (every web, email and phone turn)
+# Not while a restore of the data is half done (neo_restore.py)
+AssertPathExists=!@NEO_PREFIX@/restore-not-finished.json
+After=network-online.target neo-web.service
+Wants=network-online.target
+StartLimitBurst=8
+StartLimitIntervalSec=600
+
+[Service]
+Type=simple
+User=@NEO_USER@
+Group=@NEO_USER@
+Environment=NEO_HOME=@NEO_HOME@
+Environment=NEO_DATA=@NEO_DATA@
+Environment=HOME=@NEO_DATA@/home
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=@NEO_ETC@/neo.env
+WorkingDirectory=@NEO_HOME@
+Environment=NEO_SESSION_WORKER=1
+Environment=NEO_EXTERNAL_TOOLS=1
+ExecStart=@NEO_VENV@/bin/python -m neo.web.session_worker
+Restart=always
+RestartSec=5
+# mixed: SIGTERM the worker so it drains in-flight turns, then the tree.
+KillMode=mixed
+TimeoutStopSec=420
+LimitNOFILE=65536:524288
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+# Neo's application venv (<NEO_HOME>/.venv): the web app, the session
+# worker, the Slack channel, the email pollers and the tools all run from it.
+# The phone agent has its own: neo/channels/voice/requirements.txt.
+# Why each pin exists is recorded in git history.
+
+anthropic>=0.101,<3
+authlib>=1.3
+claude_agent_sdk>=0.2.153
+fastapi>=0.110,<0.137
+google-api-python-client>=2.100
+httpx>=0.27
+itsdangerous>=2.1
+jinja2>=3.1
+opentelemetry-api<1.46
+playwright>=1.49,<2
+pytest>=8
+pytest-asyncio>=1.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.18
+pywebpush>=2.0,<3
+PyYAML>=6
+slack-bolt>=1.20.0
+slack_sdk>=3.41
+uvicorn>=0.27
+websockets>=13

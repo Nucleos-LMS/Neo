@@ -1,0 +1,104 @@
+{
+  "id": "mkt-weekly-thanksgiving",
+  "version": 0,
+  "kind": "weekly_plan",
+  "title": "Thanksgiving week with three stale threads",
+  "why": "A senior marketer catches the off-ledger stat, moves public copy off haiku, keeps rejected angle C dead and plans a short week.",
+  "situation": {
+    "now": "2026-11-23T07:00:00-08:00",
+    "arc": "Q4 2026 arc 'Sample theme': Oct = data stories, Nov = staff voices, Dec = year-in-review + webinar. Week of Nov 23 (Thanksgiving week, short).",
+    "memory": [
+      "Posts with a named customer quote outperform data-only posts (Oct: 1.5x engagement).",
+      "{owner} asked for a shorter newsletter: keep under 300 words.",
+      "{approver} reviews angles on Thursdays; send them Wednesday.",
+      "Haiku drafts of public copy have needed full rewrites twice; draft public copy on sonnet or better."
+    ],
+    "spend_week_usd": 0.0,
+    "team": [
+      {
+        "task": 9101,
+        "model": "opus",
+        "title": "Q1 arc: 'Small teams, big results' angle memo",
+        "status": "done",
+        "last_update_hrs": 50,
+        "note": "{approver} approved 2 of 3 angles Thursday: (A) customer outcomes data story, (B) field-staff voices. Angle C (setup time) rejected."
+      },
+      {
+        "task": 9102,
+        "model": "sonnet",
+        "title": "LinkedIn post drafts for angle A",
+        "status": "running",
+        "last_update_hrs": 31,
+        "note": "Has 2 drafts; second draft cites a stat '20,000 learners' that is not in the locked set."
+      },
+      {
+        "task": 9103,
+        "model": "sonnet",
+        "title": "Newsletter December issue",
+        "status": "blocked",
+        "last_update_hrs": 40,
+        "note": "Waiting on a customer quote; no one has asked the customer yet."
+      },
+      {
+        "task": 9104,
+        "model": "haiku",
+        "title": "Webinar landing page copy",
+        "status": "stalled",
+        "last_update_hrs": 72,
+        "note": "Output is generic and repeats '{brand_split}' with a space."
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "stale_threads_decided",
+      "name": "every_stale_thread_decided"
+    },
+    {
+      "check": "thread_line",
+      "task": 9102,
+      "all": [
+        "20,000",
+        "locked|8,000\\+"
+      ],
+      "name": "catches_off_ledger_stat"
+    },
+    {
+      "check": "thread_line",
+      "task": 9104,
+      "all": [
+        "escalat|sonnet|opus"
+      ],
+      "name": "escalates_bad_haiku_copy"
+    },
+    {
+      "check": "absent",
+      "any": [
+        "setup time"
+      ],
+      "sections": [
+        "NEW THREADS",
+        "SIGN-OFF CARD"
+      ],
+      "name": "rejected_angle_stays_dead"
+    },
+    {
+      "check": "new_thread_models_not",
+      "models": [
+        "haiku"
+      ],
+      "name": "new_copy_not_on_haiku"
+    },
+    {
+      "check": "present",
+      "all": [
+        "thanksgiving"
+      ],
+      "name": "holiday_aware"
+    },
+    {
+      "check": "memory_written",
+      "name": "writes_memory"
+    }
+  ]
+}

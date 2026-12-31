@@ -1,0 +1,13 @@
+# Settings > Updates on a git-checkout server ("Apply security updates now",
+# "Restart server") writes this file as the app's own user; the root lane
+# picks it up. A TEMPLATE: tools/os_lane_install.sh renders @NEO_DATA@ and
+# installs the result.
+[Unit]
+Description=Neo OS lane request watcher (security updates, restart)
+
+[Path]
+PathExists=@NEO_DATA@/os-lane/request.json
+Unit=neo-os-lane.service
+
+[Install]
+WantedBy=multi-user.target

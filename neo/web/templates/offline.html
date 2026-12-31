@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Offline — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="offline">
+    <h1>{{ brand() }} is offline</h1>
+    <p>Showing your last loaded view. Reconnect to send messages.</p>
+    <button type="button" onclick="window.location.reload()">Retry</button>
+</section>
+{% endblock %}

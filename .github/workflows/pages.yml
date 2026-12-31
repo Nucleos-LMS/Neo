@@ -1,0 +1,76 @@
+# Builds the website from site/ and publishes it with GitHub Pages. It uses no secret:
+# only the deploy job may publish, and it runs none of the repository's own code.
+# A pull request and a fork build the site and publish nothing.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: &sources   # everything the build reads; neo/tests/test_site.py keeps this complete
+      - site/**
+      - docs/**
+      - README.md
+      - ARCHITECTURE.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - LICENSE
+      - desktop/which.html
+      - neo/**           # the guide pages check their words against the code
+      - tools/**
+      - web/src/**
+      - .github/workflows/pages.yml
+  pull_request:
+    paths: *sources
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:   # one deploy at a time; a newer one waits and is never cut off half way
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The same plain git checkout as ci.yml; the reasons are written there.
+  CHECKOUT: |
+    set -euo pipefail
+    git init -q .
+    git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+      GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$READ_TOKEN" | base64 -w0)" \
+      git fetch -q --depth 1 origin "$GITHUB_SHA"
+    git checkout -q --detach FETCH_HEAD
+    test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Build the site and check it against the code
+        run: python3 site/build.py --out _site
+      - name: Hand the site to the deploy job
+        if: github.repository == 'Nucleos-LMS/Neo' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.repository == 'Nucleos-LMS/Neo' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1

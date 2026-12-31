@@ -1,0 +1,17 @@
+# neo-app-keys.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-app-keys.service. Do not install this file as-is.
+[Unit]
+Description=Neo restarts a service app whose key was taken away
+# Not while a restore of the data is half done (neo_restore.py)
+AssertPathExists=!@NEO_PREFIX@/restore-not-finished.json
+StartLimitIntervalSec=60
+StartLimitBurst=30
+
+[Service]
+Type=oneshot
+Environment=NEO_ETC=@NEO_ETC@
+ExecStart=/usr/local/bin/neo-setup app-keys
+TimeoutStartSec=60
+StandardOutput=journal
+StandardError=journal

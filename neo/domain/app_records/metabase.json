@@ -1,0 +1,31 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "name": "Metabase",
+    "description": "Product analytics dashboards and queries.",
+    "icon": "metabase",
+    "after": "clickup",
+    "domain": "metabase.com"
+  },
+  "spec": {
+    "slug": "metabase",
+    "display_name": "Metabase",
+    "kind": "api_key",
+    "identity_mode": "split",
+    "category": "Productivity",
+    "icon": "metabase",
+    "token_file": "metabase_token.json",
+    "flag_file": "metabase_enabled.flag",
+    "actions": [
+      "rotate_key",
+      "pause",
+      "enable",
+      "disconnect"
+    ],
+    "key_help": "In Metabase: Admin → Settings → Authentication → API Keys → create a key. The address is the one you open Metabase at.",
+    "own_address": true,
+    "validate_endpoint": "/api/user/current",
+    "auth_header_style": "x_api_key",
+    "note": "Analytics over the site replica DBs — source of truth for site counts."
+  }
+}

@@ -1,0 +1,42 @@
+# G4 — ONE TRANSMIT PATH: the FROZEN allowlist of direct outbound-transmit
+# call sites that predate neo/core/transmit.py (from an audit).
+#
+# Format: <path> :: <pattern name> :: <count of matching lines>
+# Pattern names are defined in tools/neo_promote.py (_TRANSMIT_PATTERNS).
+#
+# RULES (enforced by _check_one_transmit_path in tools/neo_promote.py):
+#   - A direct transmit NOT covered here refuses promotion: route it through
+#     neo.core.transmit.transmit() instead — host-armed, fail-closed.
+#   - This list only SHRINKS. Growing a count, adding a row, or deleting the
+#     file is a promotion refusal. Migrate a call site, delete its row.
+bugs/dispatch.py :: slack_post :: 1
+neo/core/approvals.py :: graph_sendmail :: 1
+neo/core/intelligence.py :: messages_create :: 3
+neo/core/recall_summary.py :: slack_post :: 3
+neo/core/self_improve.py :: slack_post :: 1
+neo/core/shared_prompts.py :: slack_post :: 1
+neo/core/storage.py :: slack_post :: 1
+neo/core/thread_context.py :: messages_create :: 1
+neo/domain/draft_send.py :: gmail_send :: 2
+neo/domain/draft_send.py :: graph_reply :: 1
+neo/domain/email_app.py :: graph_reply :: 2
+neo/domain/email_app.py :: graph_sendmail :: 2
+neo/domain/mail_adapters.py :: gmail_send :: 1
+neo/domain/ms_graph.py :: graph_sendmail :: 2
+neo/channels/email_channel.py :: graph_reply :: 6
+neo/channels/email_channel.py :: slack_post :: 3
+neo/channels/email/send_poll.py :: graph_reply :: 1
+neo/channels/email/send_poll.py :: slack_post :: 1
+neo/channels/email/watchdog.py :: slack_post :: 1
+neo/core/hooks/pretooluse_email_send.py :: slack_post :: 1
+neo/core/hooks/pretooluse_shared_post.py :: slack_post :: 2
+neo/channels/message_shortcut.py :: slack_post :: 4
+neo/channels/share_handler.py :: slack_post :: 3
+neo/channels/share_judgment.py :: slack_post :: 1
+neo/channels/slack/slack_api.py :: slack_post :: 2
+neo/channels/sms_handler.py :: messages_create :: 1
+neo/channels/thread_forward.py :: slack_post :: 5
+neo/domain/triage.py :: slack_post :: 2
+tools/anti_pattern_monitor.py :: slack_post :: 1
+tools/release_qa.py :: slack_post :: 1
+tools/swarm_review.py :: slack_post :: 1

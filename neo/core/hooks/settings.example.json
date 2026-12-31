@@ -1,0 +1,27 @@
+{
+  "_comment": "The two guards that ask before an email, a shared Slack post or another call that reaches people (a comment, an invitation, a share) goes out. Neo hands this block to every Claude it starts (spawn_options.send_guards), with <code dir> filled in, so nothing has to be set up by hand. To guard a Claude you start yourself as the service user as well, merge it into that user's ~/.claude/settings.json: replace <code dir> with this install's code checkout and keep the quotes and the `|| exit 2`. Claude Code stops a tool only on exit code 2, so without them a guard that cannot start lets the send through. An older copy of this block there should be replaced, or you are asked twice. The matchers are permissive so MCP-rename churn doesn't drop the gate.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*send_message.*|.*send_draft.*|.*gmail_send.*|.*[sS]end[-_]?[dD]raft.*|.*[sS]end[-_][mM]essage.*|.*[sS]end[-_]?[eE]?-?[mM]ail.*|.*[gG]mail[-_]?[sS]end.*|.*[sS]uperhuman[-_]?[sS]end.*|.*([rR]eply|[fF]orward)[-_]?(([tT]o|[aA]ll)[-_]?)*[eE]?[mM]ail.*|mcp__.*([sS][eE][nN][dD]|[rR][eE][pP][lL][yY]|[fF][oO][rR][wW][aA][rR][dD]|[sS][cC][hH][eE][dD][uU][lL][eE]|[rR][eE][sS][pP][oO][nN][dD]).*|mcp__.*__.*([cC][oO][mM][mM][eE][nN][tT]|[rR][eE][vV][iI][eE][wW]|[iI][nN][vV][iI][tT]|[aA][tT][tT][eE][nN][dD][eE][eE]|[gG][uU][eE][sS][tT]|[sS][hH][aA][rR]|[pP][eE][rR][mM][iI][sS][sS][iI][oO][nN]|[cC][oO][lL][lL][aA][bB][oO][rR][aA][tT][oO][rR]|[pP][uU][bB][lL][iI][sS][hH]|[bB][rR][oO][aA][dD][cC][aA][sS][tT]|[aA][nN][nN][oO][uU][nN][cC]|[nN][oO][tT][iI][fF]|[tT][wW][eE][eE][tT]|[sS][mM][sS]|[dD][mM]|[pP][oO][sS][tT]|[mM][eE][sS][sS][aA][gG][eE]|[mM][aA][iI][lL]|[tT][eE][xX][tT]|[pP][iI][nN][gG]|[cC][oO][nN][tT][aA][cC][tT]|[cC][aA][mM][pP][aA][iI][gG][nN]|[nN][eE][wW][sS][lL][eE][tT][tT][eE][rR]|[dD][eE][lL][iI][vV][eE][rR]|[dD][iI][sS][pP][aA][tT][cC][hH]|[eE][vV][eE][nN][tT]|[mM][eE][eE][tT][iI][nN][gG]|[aA][pP][pP][oO][iI][nN][tT][mM][eE][nN][tT]|[eE][xX][eE][cC][uU][tT][eE]|[rR][uU][nN]|[cC][aA][lL][lL]|[iI][nN][vV][oO][kK][eE]|[pP][eE][rR][fF][oO][rR][mM]|[uU][sS][eE]|[rR][eE][qQ][uU][eE][sS][tT]|[pP][rR][oO][xX][yY]|[aA][cC][cC][eE][sS][sS]|[oO][wW][nN][eE][rR][sS][hH][iI][pP]|[pP][uU][bB][lL][iI][cC]|[mM][eE][mM][bB][eE][rR]|[uU][sS][eE][rR]|[eE][nN][rR][oO][lL][lL]|[eE][nN][vV][eE][lL][oO][pP][eE]|[sS][tT][oO][rR][yY]|[sS][tT][aA][tT][uU][sS]|[uU][pP][lL][oO][aA][dD]|[cC][aA][lL][eE][nN][dD][aA][rR]|[bB][oO][oO][kK][iI][nN][gG]).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<code dir>/neo/core/hooks/pretooluse_email_send.sh\" || exit 2",
+            "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": ".*chat[._]postMessage.*|.*slack_send_message.*|.*slack_post_message.*|.*chat_post_message.*|.*chat[._]scheduleMessage.*|.*slack_schedule_message.*|.*slack_reply_to_thread.*|.*chat[._]update.*|.*chat[._]postEphemeral.*|.*chat[._]meMessage.*|.*slack_update_message.*|.*conversations_add_message.*|mcp__.*[pP][oO][sS][tT].*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<code dir>/neo/core/hooks/pretooluse_shared_post.sh\" || exit 2",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

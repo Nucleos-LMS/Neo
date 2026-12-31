@@ -1,0 +1,29 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "name": "Brex",
+    "description": "Company cards, spend, and reimbursements.",
+    "icon": "brex",
+    "after": "metabase",
+    "open_url": "https://dashboard.brex.com",
+    "domain": "brex.com"
+  },
+  "spec": {
+    "slug": "brex",
+    "display_name": "Brex",
+    "kind": "api_key",
+    "identity_mode": "split",
+    "category": "Finance",
+    "icon": "brex",
+    "token_file": "brex_token.json",
+    "flag_file": "brex_enabled.flag",
+    "actions": [
+      "rotate_key",
+      "pause",
+      "enable",
+      "disconnect"
+    ],
+    "key_help": "In Brex: Developer → API tokens → create a token, then paste it here.",
+    "key_url": "https://dashboard.brex.com/p/developer"
+  }
+}

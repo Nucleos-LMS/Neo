@@ -1,0 +1,527 @@
+[
+  {
+    "path": "neo/channels/voice/phone_auth.py",
+    "pattern": "phone_number",
+    "contains": "anonymous",
+    "justification": "The carrier's literal caller-id for an anonymous or withheld number (the digits spell ANONYMOUS on a keypad); matched only on lines that say \"anonymous\". A protocol constant, not anyone's phone."
+  },
+  {
+    "path": "*cdp_gate.js",
+    "pattern": "guid",
+    "contains": "const WS_GUID = ",
+    "justification": "The fixed WebSocket handshake GUID from RFC 6455 section 1.3, which every WebSocket server must hash into Sec-WebSocket-Accept. A protocol constant, not an account identifier; matched only on the WS_GUID constant line in the bridge's CDP gate."
+  },
+  {
+    "path": "*cdp_relay.js",
+    "pattern": "guid",
+    "contains": "const WS_GUID = ",
+    "justification": "The fixed WebSocket handshake GUID from RFC 6455 section 1.3, which a WebSocket client must hash to check Sec-WebSocket-Accept. A protocol constant, not an org or account identifier; matched only on the WS_GUID constant line in the desktop app's CDP relay client (the same constant cdp_gate.js already carries)."
+  },
+  {
+    "path": "neo/web/tests/test_egress_proxy_private_addrs.py",
+    "pattern": "public_ipv4",
+    "justification": "The egress proxy's private-address tests need one routable public IPv4 as a fixture; they use the IANA example domain's long-published address, not any company host. Scoped to this one test file."
+  },
+  {
+    "path": "*/tests/*",
+    "pattern": "email_address",
+    "contains": "@gmail.com",
+    "justification": "Product code keys on the consumer mail domain itself (personal vs work account routing), so its tests need consumer-domain addresses as inputs. Every one is a made-up local part on a public consumer domain; person names are still caught by the roster detectors. Scoped to test files only."
+  },
+  {
+    "path": "*.test.*",
+    "pattern": "email_address",
+    "contains": "@gmail.com",
+    "justification": "Product code keys on the consumer mail domain itself (personal vs work account routing), so its tests need consumer-domain addresses as inputs. Every one is a made-up local part on a public consumer domain; person names are still caught by the roster detectors. Scoped to test files only."
+  },
+  {
+    "path": "*.spec.*",
+    "pattern": "email_address",
+    "contains": "@gmail.com",
+    "justification": "Product code keys on the consumer mail domain itself (personal vs work account routing), so its tests need consumer-domain addresses as inputs. Every one is a made-up local part on a public consumer domain; person names are still caught by the roster detectors. Scoped to test files only."
+  },
+  {
+    "path": "neo/web/tests/test_neo_access_sh.py",
+    "pattern": "public_ipv4",
+    "justification": "Address-classification tests need deliberately routable addresses just outside each private range (and a browser version string that looks like an address). Boundary fixtures chosen by hand, not any company's host. Scoped to this one test file."
+  },
+  {
+    "path": "neo/web/tests/test_app_private_net.py",
+    "pattern": "public_ipv4",
+    "justification": "Address-classification tests need deliberately routable addresses just outside each private range (and a browser version string that looks like an address). Boundary fixtures chosen by hand, not any company's host. Scoped to this one test file."
+  },
+  {
+    "path": "neo/web/tests/test_browser_stealth.py",
+    "pattern": "public_ipv4",
+    "justification": "Address-classification tests need deliberately routable addresses just outside each private range (and a browser version string that looks like an address). Boundary fixtures chosen by hand, not any company's host. Scoped to this one test file."
+  },
+  {
+    "path": "neo/web/tests/test_app_launcher.py",
+    "pattern": "public_ipv4",
+    "contains": "\"10.0.0.1:40123\", \"8.8.8.8:40123\"",
+    "justification": "One made-up address just outside 127.0.0.0/8 in the list of proxy addresses the app launcher must refuse. A boundary fixture chosen by hand, not any company's host. Matched only on the line that holds it, in this one test file."
+  },
+  {
+    "path": "neo/web/tests/test_device_same_network.py",
+    "pattern": "public_ipv4",
+    "justification": "Address-classification tests need deliberately routable addresses just outside each private range (and a browser version string that looks like an address). Boundary fixtures chosen by hand, not any company's host. Scoped to this one test file."
+  },
+  {
+    "path": "LICENSE",
+    "pattern": "roster_org",
+    "contains": "iT1 Nucleos LLC",
+    "justification": "The Apache-2.0 copyright notice. iT1 Nucleos LLC is the legal copyright holder of Neo itself, so its name in the LICENSE appendix and the NOTICE attribution file is required by the license, not one deployment's org data; every release must carry it. Matched only on lines naming the LLC."
+  },
+  {
+    "path": "LICENSE",
+    "pattern": "roster_product",
+    "contains": "iT1 Nucleos LLC",
+    "justification": "The Apache-2.0 copyright notice. iT1 Nucleos LLC is the legal copyright holder of Neo itself, so its name in the LICENSE appendix and the NOTICE attribution file is required by the license, not one deployment's org data; every release must carry it. Matched only on lines naming the LLC."
+  },
+  {
+    "path": "NOTICE",
+    "pattern": "roster_org",
+    "contains": "iT1 Nucleos LLC",
+    "justification": "The Apache-2.0 copyright notice. iT1 Nucleos LLC is the legal copyright holder of Neo itself, so its name in the LICENSE appendix and the NOTICE attribution file is required by the license, not one deployment's org data; every release must carry it. Matched only on lines naming the LLC."
+  },
+  {
+    "path": "NOTICE",
+    "pattern": "roster_product",
+    "contains": "iT1 Nucleos LLC",
+    "justification": "The Apache-2.0 copyright notice. iT1 Nucleos LLC is the legal copyright holder of Neo itself, so its name in the LICENSE appendix and the NOTICE attribution file is required by the license, not one deployment's org data; every release must carry it. Matched only on lines naming the LLC."
+  },
+  {
+    "path": "neo/release/leak_allowlist.json",
+    "pattern": "roster_org",
+    "contains": "iT1 Nucleos",
+    "justification": "The allowlist has to quote the strings it allows: these lines are the scoping (contains) and justification text of the LICENSE/NOTICE copyright-holder entries, which Apache-2.0 requires every release to carry. Self-reference so the gate accepts its own configuration; scoped to this one file."
+  },
+  {
+    "path": "neo/release/leak_allowlist.json",
+    "pattern": "roster_product",
+    "contains": "iT1 Nucleos",
+    "justification": "The allowlist has to quote the strings it allows: these lines are the scoping (contains) and justification text of the LICENSE/NOTICE copyright-holder entries, which Apache-2.0 requires every release to carry. Self-reference so the gate accepts its own configuration; scoped to this one file."
+  },
+  {
+    "path": "SECURITY.md",
+    "pattern": "email_address",
+    "justification": "SECURITY.md deliberately carries the project's real vulnerability-report mailbox and the organization and product names; a security policy must name a real contact. The literal values live only in SECURITY.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "SECURITY.md",
+    "pattern": "roster_org",
+    "justification": "SECURITY.md deliberately carries the project's real vulnerability-report mailbox and the organization and product names; a security policy must name a real contact. The literal values live only in SECURITY.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "SECURITY.md",
+    "pattern": "roster_product",
+    "justification": "SECURITY.md deliberately carries the project's real vulnerability-report mailbox and the organization and product names; a security policy must name a real contact. The literal values live only in SECURITY.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "SECURITY.md",
+    "pattern": "roster_domain",
+    "justification": "SECURITY.md deliberately carries the project's real vulnerability-report mailbox and the organization and product names; a security policy must name a real contact. The literal values live only in SECURITY.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "CODE_OF_CONDUCT.md",
+    "pattern": "email_address",
+    "justification": "CODE_OF_CONDUCT.md deliberately carries the real conduct-report mailbox and the organization and product names. The literal values live only in CODE_OF_CONDUCT.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "CODE_OF_CONDUCT.md",
+    "pattern": "roster_org",
+    "justification": "CODE_OF_CONDUCT.md deliberately carries the real conduct-report mailbox and the organization and product names. The literal values live only in CODE_OF_CONDUCT.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "CODE_OF_CONDUCT.md",
+    "pattern": "roster_product",
+    "justification": "CODE_OF_CONDUCT.md deliberately carries the real conduct-report mailbox and the organization and product names. The literal values live only in CODE_OF_CONDUCT.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "CODE_OF_CONDUCT.md",
+    "pattern": "roster_domain",
+    "justification": "CODE_OF_CONDUCT.md deliberately carries the real conduct-report mailbox and the organization and product names. The literal values live only in CODE_OF_CONDUCT.md itself, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "neo/domain/home_vm_assets/vm_agent.py",
+    "pattern": "guid",
+    "contains": "GUID = b\"258EAFA5",
+    "justification": "The fixed WebSocket handshake GUID from RFC 6455 section 1.3, which a WebSocket client must hash to check Sec-WebSocket-Accept. A protocol constant, not an org or account identifier; matched only on the GUID constant line of the home VM agent's stdlib WebSocket client (the same constant cdp_gate.js and cdp_relay.js already carry)."
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_PRIMARY_AUTHOR = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (author label stored in rows written by older versions.)"
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_SEND_AS_USER = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old send_as value in stored drafts.)"
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_ENV_PRIMARY_USER_ID = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old environment name of the primary user Slack id.)"
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_ENV_POSTURE_USER_ID = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old environment name read by privacy_posture.)"
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_ENV_PRIMARY_DM = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old environment name of the primary DM channel.)"
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_MSG_OWNER_FIELD = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old message JSON field read by older clients.)"
+  },
+  {
+    "path": "neo/core/legacy_names.py",
+    "pattern": "person_name",
+    "contains": "LEGACY_FLAG_OWNER_IP = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old command-line flag of tools/enable_ufw.py.)"
+  },
+  {
+    "path": "web/src/lib/legacyNames.ts",
+    "pattern": "person_name",
+    "contains": "?: boolean",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old message field still sent by older servers.)"
+  },
+  {
+    "path": "web/src/lib/legacyNames.ts",
+    "pattern": "person_name",
+    "contains": "LEGACY_OWNER_FIELD = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old message field name.)"
+  },
+  {
+    "path": "web/src/lib/legacyNames.ts",
+    "pattern": "person_name",
+    "contains": "LEGACY_SEND_AS_AUTHOR = ",
+    "justification": "Compatibility name from before the owner/primary-user rename: installed servers and already-installed apps still use it, so it must keep being read. It is the single legacy spelling, kept only in this one module; matched only on the line that defines it. (old send_as value.)"
+  },
+  {
+    "path": "neo/web/tests/test_neo_leakcheck_deep.py",
+    "pattern": "email_address",
+    "contains": "harborlights.io",
+    "justification": "Made-up company domain used only as a scanner test input: the scanner's own test must feed a real-looking, non-reserved address to prove it is reported. Scoped to this one test file and to lines containing this domain."
+  },
+  {
+    "path": "neo/web/tests/test_neo_leakcheck_deep.py",
+    "pattern": "email_address",
+    "contains": "vendorpay.io",
+    "justification": "Made-up company domain used only as a scanner test input: the scanner's own test must feed a real-looking, non-reserved address to prove it is reported. Scoped to this one test file and to lines containing this domain."
+  },
+  {
+    "path": "neo/web/static/world-tour/world.geo.json",
+    "pattern": "person_name",
+    "contains": "\"properties\":{\"name\":\"Kenya\"}",
+    "justification": "ISO 3166-1 country code used as the map feature id in the world-map data. Matched only on that line."
+  },
+  {
+    "path": "README.md",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "README.md",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/web/templates/landing.html",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/web/templates/landing.html",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/release/leak_allowlist.json",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/release/leak_allowlist.json",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "docs/SELF-HOST.md",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/web/tests/test_no_hardcoded_hosts.py",
+    "pattern": "roster_domain",
+    "contains": "CREDIT = {(\"site/index.html\"",
+    "justification": "The host check's own exception for the website's credit line. Matched only on that line."
+  },
+  {
+    "path": "site/index.html",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "site/index.html",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "site/content/self-host.md",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "site/content/self-host.md",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "site/gen_docs.py",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "site/gen_docs.py",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/tests/test_site.py",
+    "pattern": "roster_org",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "neo/tests/test_site.py",
+    "pattern": "roster_ident",
+    "contains": "github.com/Nucleos-LMS/Neo",
+    "justification": "The public address of the Neo source itself. Matched only on lines that contain it."
+  },
+  {
+    "path": "site/index.html",
+    "pattern": "roster_org",
+    "contains": "Neo, made by <a ",
+    "justification": "The credit line at the foot of the public website: the company that makes Neo, with a link to its public site. Matched only on that line."
+  },
+  {
+    "path": "site/index.html",
+    "pattern": "roster_domain",
+    "contains": "Neo, made by <a ",
+    "justification": "The credit line at the foot of the public website: the company that makes Neo, with a link to its public site. Matched only on that line."
+  },
+  {
+    "path": "site/gen_docs.py",
+    "pattern": "roster_org",
+    "contains": "Neo, made by <a ",
+    "justification": "The credit line at the foot of the public website: the company that makes Neo, with a link to its public site. Matched only on that line."
+  },
+  {
+    "path": "site/gen_docs.py",
+    "pattern": "roster_domain",
+    "contains": "Neo, made by <a ",
+    "justification": "The credit line at the foot of the public website: the company that makes Neo, with a link to its public site. Matched only on that line."
+  },
+  {
+    "path": ".github/workflows/pages.yml",
+    "pattern": "roster_org",
+    "contains": "github.repository == '",
+    "justification": "The public name of the Neo repository in the condition that lets only that repository publish the website. Matched only on lines that hold the condition."
+  },
+  {
+    "path": ".github/workflows/pages.yml",
+    "pattern": "roster_ident",
+    "contains": "github.repository == '",
+    "justification": "The public name of the Neo repository in the condition that lets only that repository publish the website. Matched only on lines that hold the condition."
+  },
+  {
+    "path": "neo/tests/test_site.py",
+    "pattern": "roster_org",
+    "contains": "github.repository == '",
+    "justification": "The public name of the Neo repository in the condition that lets only that repository publish the website. Matched only on lines that hold the condition."
+  },
+  {
+    "path": "neo/tests/test_site.py",
+    "pattern": "roster_ident",
+    "contains": "github.repository == '",
+    "justification": "The public name of the Neo repository in the condition that lets only that repository publish the website. Matched only on lines that hold the condition."
+  },
+  {
+    "path": "web/dist/assets/main-*.js",
+    "pattern": "person_name",
+    "around": "\\{return (?P<v>\\w+)\\?(?P=v)\\.is_owner!==void 0&&(?P=v)\\.is_owner!==null\\?!!(?P=v)\\.is_owner:!!(?P=v)\\.is_(?P<hit>[a-z]+):!1\\}",
+    "justification": "The built copy of LEGACY_OWNER_FIELD in web/src/lib/legacyNames.ts (allowed at its source above): the message field older servers still send. The bundler writes the constant straight into the compiled isOwnerMsg function; matched only inside that function, nowhere else in the bundle."
+  },
+  {
+    "path": "web/dist/assets/main-*.js",
+    "pattern": "person_name",
+    "around": "\\{return (\\w+)===[`'\\\"]user[`'\\\"]\\|\\|\\1===[`'\\\"](?P<hit>[a-z]+)[`'\\\"]\\|\\|\\1===[`'\\\"]me[`'\\\"]\\?[`'\\\"]user[`'\\\"]:[`'\\\"]echo[`'\\\"]\\}",
+    "justification": "The built copy of LEGACY_SEND_AS_AUTHOR in web/src/lib/legacyNames.ts (allowed at its source above): the send_as value in drafts stored by older versions. Matched only inside the compiled comparison that turns it into user or echo, nowhere else in the bundle."
+  },
+  {
+    "path": "web/dist/assets/katex-*.js",
+    "pattern": "roster_client",
+    "vendor": "katex/dist/katex.mjs",
+    "justification": "KaTeX, the public math typesetting library, uses ordinary words as node types and TeX command names, and any short name list can collide with ordinary code words. Allowed only where the same code, in the same letter case, is in the installed KaTeX source at the version web/package-lock.json pins; prose, other names and other letter case still block."
+  },
+  {
+    "path": "neo/core/net_reach.py",
+    "pattern": "public_ipv4",
+    "contains": "METADATA4 = (",
+    "justification": "Addresses the cloud providers and IANA publish for everybody (Azure's metadata address, Oracle's, the IETF protocol block), which Neo must refuse a turn. Constants of those networks, nobody's host; matched only on the lines that hold them."
+  },
+  {
+    "path": "neo/core/net_reach.py",
+    "pattern": "public_ipv4",
+    "contains": "\"224.0.0.0/3\")",
+    "justification": "Addresses the cloud providers and IANA publish for everybody (Azure's metadata address, Oracle's, the IETF protocol block), which Neo must refuse a turn. Constants of those networks, nobody's host; matched only on the lines that hold them."
+  },
+  {
+    "path": "tools/turn_firewall.py",
+    "pattern": "public_ipv4",
+    "contains": "METADATA4 = (",
+    "justification": "Addresses the cloud providers and IANA publish for everybody (Azure's metadata address, Oracle's, the IETF protocol block), which Neo must refuse a turn. Constants of those networks, nobody's host; matched only on the lines that hold them."
+  },
+  {
+    "path": "tools/turn_firewall.py",
+    "pattern": "public_ipv4",
+    "contains": "\"224.0.0.0/3\")",
+    "justification": "Addresses the cloud providers and IANA publish for everybody (Azure's metadata address, Oracle's, the IETF protocol block), which Neo must refuse a turn. Constants of those networks, nobody's host; matched only on the lines that hold them."
+  },
+  {
+    "path": "neo/web/ms_tenant.py",
+    "pattern": "guid",
+    "contains": "PERSONAL = ",
+    "justification": "Directory ids Microsoft publishes: every personal account signs in with the first, and the other two hold the public mail domains (outlook.com; hotmail, live, msn). Not a customer's or this project's directory; matched only on that id's line."
+  },
+  {
+    "path": "neo/web/ms_tenant.py",
+    "pattern": "guid",
+    "contains": "_PUBLIC_MAIL_OWNERS = {",
+    "justification": "Directory ids Microsoft publishes: every personal account signs in with the first, and the other two hold the public mail domains (outlook.com; hotmail, live, msn). Not a customer's or this project's directory; matched only on that id's line."
+  },
+  {
+    "path": "neo/web/ms_tenant.py",
+    "pattern": "guid",
+    "contains": "\"9cd80435-",
+    "justification": "Directory ids Microsoft publishes: every personal account signs in with the first, and the other two hold the public mail domains (outlook.com; hotmail, live, msn). Not a customer's or this project's directory; matched only on that id's line."
+  },
+  {
+    "path": "neo/web/tests/test_redteam_rest.py",
+    "pattern": "guid",
+    "contains": "PERSONAL_TID = ",
+    "justification": "Directory ids Microsoft publishes: every personal account signs in with the first, and the other two hold the public mail domains (outlook.com; hotmail, live, msn). Not a customer's or this project's directory; matched only on that id's line."
+  },
+  {
+    "path": "neo/web/tests/test_redteam_rest.py",
+    "pattern": "guid",
+    "contains": "_issuer(\"9cd80435-",
+    "justification": "Directory ids Microsoft publishes: every personal account signs in with the first, and the other two hold the public mail domains (outlook.com; hotmail, live, msn). Not a customer's or this project's directory; matched only on that id's line."
+  },
+  {
+    "path": "neo/tests/test_net_reach.py",
+    "pattern": "public_ipv4",
+    "justification": "Made-up inputs for this one test file: the tests of which networks a turn may reach need published metadata addresses, network edges and public name servers. None is anybody's own host."
+  },
+  {
+    "path": "neo/web/tests/test_turn_firewall.py",
+    "pattern": "public_ipv4",
+    "justification": "Made-up inputs for this one test file: the tests of which networks a turn may reach need published metadata addresses, network edges and public name servers. None is anybody's own host."
+  },
+  {
+    "path": "neo/tests/test_browser_door.py",
+    "pattern": "public_ipv4",
+    "justification": "Made-up inputs for this one test file: the tests of which networks a turn may reach need published metadata addresses, network edges and public name servers. None is anybody's own host."
+  },
+  {
+    "path": "neo/tests/test_slack_image_attachments.py",
+    "pattern": "email_address",
+    "contains": "files.slack.com",
+    "justification": "Made-up inputs for this one test file: addresses that only look like Slack's file host."
+  },
+  {
+    "path": "neo/tests/test_slack_image_attachments.py",
+    "pattern": "saas_tenant_host",
+    "contains": ".slack.com",
+    "justification": "Made-up inputs for this one test file: web addresses that only look like Slack's file host (an encoded slash or backslash before slack.com), not a workspace."
+  },
+  {
+    "path": "neo/web/tests/test_turn_token_human_taps.py",
+    "pattern": "email_address",
+    "contains": "evilbotframework.com",
+    "justification": "Made-up inputs for this one test file: a sign-in name put before Microsoft's public bot host, which must be refused."
+  },
+  {
+    "path": "neo/web/tests/test_owner_handover.py",
+    "pattern": "slack_id",
+    "justification": "Made-up inputs for this one test file: ids that spell invented names (KIM, BOSS, ALEX, GENERAL), not ids of a real workspace."
+  },
+  {
+    "path": "neo/web/tests/test_slack_service_send.py",
+    "pattern": "slack_id",
+    "justification": "Made-up inputs for this one test file: ids that spell invented names (KIM, BOSS, ALEX, GENERAL), not ids of a real workspace."
+  },
+  {
+    "path": "site/content/safety.md",
+    "pattern": "email_address",
+    "contains": "Do not open a public issue.",
+    "justification": "The project's public support address, already in SECURITY.md and CODE_OF_CONDUCT.md; the safety page names it for security reports."
+  },
+  {
+    "path": "site/content/safety.md",
+    "pattern": "roster_domain",
+    "contains": "Do not open a public issue.",
+    "justification": "The project's public support address, already in SECURITY.md and CODE_OF_CONDUCT.md; the safety page names it for security reports."
+  },
+  {
+    "path": "site/content/privacy.md",
+    "pattern": "email_address",
+    "justification": "site/content/privacy.md deliberately names the company that makes the Neo apps and its real support mailbox; a privacy policy must say who is responsible and how to reach them. The literal values live only in that page, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "site/content/privacy.md",
+    "pattern": "roster_org",
+    "justification": "site/content/privacy.md deliberately names the company that makes the Neo apps and its real support mailbox; a privacy policy must say who is responsible and how to reach them. The literal values live only in that page, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "site/content/privacy.md",
+    "pattern": "roster_domain",
+    "justification": "site/content/privacy.md deliberately names the company that makes the Neo apps and its real support mailbox; a privacy policy must say who is responsible and how to reach them. The literal values live only in that page, covered by this entry. Reviewed for the open-source release."
+  },
+  {
+    "path": "neo/tests/test_site.py",
+    "pattern": "email_address",
+    "contains": "Delete my account",
+    "justification": "This test checks that the public privacy page names its real contact mailbox. Matched only on the one line that lists the names the page must show."
+  },
+  {
+    "path": "neo/tests/test_site.py",
+    "pattern": "roster_domain",
+    "contains": "Delete my account",
+    "justification": "This test checks that the public privacy page names its real contact mailbox. Matched only on the one line that lists the names the page must show."
+  }
+]

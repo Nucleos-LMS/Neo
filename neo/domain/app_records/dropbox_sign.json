@@ -1,0 +1,29 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "name": "Dropbox Sign",
+    "description": "E-signatures and signature requests.",
+    "icon": "dropbox_sign",
+    "after": "hubspot",
+    "open_url": "https://app.hellosign.com",
+    "domain": "dropboxsign.com"
+  },
+  "spec": {
+    "slug": "dropbox_sign",
+    "display_name": "Dropbox Sign",
+    "kind": "api_key",
+    "identity_mode": "split",
+    "category": "Productivity",
+    "icon": "dropbox-sign",
+    "token_file": "dropbox_sign.json",
+    "flag_file": "dropbox_sign_enabled.flag",
+    "actions": [
+      "rotate_key",
+      "pause",
+      "enable",
+      "disconnect"
+    ],
+    "key_help": "In Dropbox Sign: Settings → API → copy your API key.",
+    "key_url": "https://app.hellosign.com/home/myAccount?current_tab=api"
+  }
+}

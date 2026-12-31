@@ -1,0 +1,34 @@
+# neo-web-standby.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-web-standby.service. Do not install this file as-is.
+# Zero-downtime promotions: a second copy of the web app on port 8444 that
+# serves only while neo-web restarts. Not enabled at boot.
+[Unit]
+Description=Neo web app [STANDBY: serves only during a promotion cutover]
+# Not while a restore of the data is half done (neo_restore.py)
+AssertPathExists=!@NEO_PREFIX@/restore-not-finished.json
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@NEO_USER@
+Group=@NEO_USER@
+Environment=NEO_HOME=@NEO_HOME@
+Environment=NEO_DATA=@NEO_DATA@
+Environment=HOME=@NEO_DATA@/home
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=@NEO_ETC@/neo.env
+WorkingDirectory=@NEO_HOME@
+Environment=VULCAN_HOST=127.0.0.1
+Environment=VULCAN_PORT=8444
+Environment=NEO_WEB_STANDBY=1
+ExecStart=@NEO_VENV@/bin/python -m neo.web
+Restart=no
+LimitNOFILE=65536:524288
+OOMScoreAdjust=-600
+MemoryHigh=6G
+MemoryMax=10G
+TimeoutStopSec=60
+StandardOutput=journal
+StandardError=journal

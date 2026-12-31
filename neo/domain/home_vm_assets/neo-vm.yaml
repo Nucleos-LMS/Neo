@@ -1,0 +1,90 @@
+# Neo home VM: a vanilla Chromium on a virtual X display, driven only by
+# OS-level input (xdotool) and screenshots. No remote debugging, no webdriver,
+# no extensions: to every site it is a person using Chromium at home.
+vmType: vz
+# cpus/memory are the FALLBACK only: homevm.sh sizes the VM from the Mac
+# (half its RAM, 4..8 GiB; half its cores, 2..4) at create and on every
+# start of a stopped VM (3 GiB hung under 18 Chromium windows).
+cpus: 4
+memory: "6GiB"
+disk: "20GiB"
+images:
+- location: "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2"
+  arch: "aarch64"
+mounts: []
+containerd: {system: false, user: false}
+portForwards:
+# VNC for a human (sign-in), host loopback ONLY.
+- guestPort: 5900
+  hostIP: "127.0.0.1"
+  hostPort: 5905
+- guestPortRange: [1, 65535]
+  ignore: true
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux
+    export DEBIAN_FRONTEND=noninteractive
+    if ! command -v chromium >/dev/null; then
+      apt-get update
+      apt-get install -y --no-install-recommends xvfb x11vnc xdotool openbox \
+        chromium fonts-noto fonts-noto-color-emoji imagemagick x11-utils \
+        dbus-x11 ca-certificates xclip
+    fi
+- mode: user
+  script: |
+    #!/bin/bash
+    set -eux
+    D=$HOME/.config/systemd/user; mkdir -p $D $HOME/.neo-vm
+    if [ ! -f $HOME/.neo-vm/vnc.pass ]; then
+      umask 077; head -c 12 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 8 > $HOME/.neo-vm/vnc.plain
+      x11vnc -storepasswd "$(cat $HOME/.neo-vm/vnc.plain)" $HOME/.neo-vm/vnc.pass
+    fi
+    cat > $D/neo-xvfb.service <<'U'
+    [Unit]
+    Description=Neo VM display
+    [Service]
+    ExecStart=/usr/bin/Xvfb :1 -screen 0 1440x900x24 -nolisten tcp
+    Restart=always
+    [Install]
+    WantedBy=default.target
+    U
+    cat > $D/neo-wm.service <<'U'
+    [Unit]
+    After=neo-xvfb.service
+    Requires=neo-xvfb.service
+    [Service]
+    Environment=DISPLAY=:1
+    ExecStart=/usr/bin/openbox
+    Restart=always
+    [Install]
+    WantedBy=default.target
+    U
+    cat > $D/neo-vnc.service <<'U'
+    [Unit]
+    After=neo-xvfb.service
+    Requires=neo-xvfb.service
+    [Service]
+    ExecStart=/usr/bin/x11vnc -display :1 -forever -shared -rfbport 5900 -rfbauth %h/.neo-vm/vnc.pass -quiet
+    Restart=always
+    [Install]
+    WantedBy=default.target
+    U
+    # The browser: plain Chromium, own persistent profile, started without automation flags.
+    cat > $D/neo-chromium.service <<'U'
+    [Unit]
+    After=neo-wm.service
+    Requires=neo-xvfb.service
+    [Service]
+    Environment=DISPLAY=:1
+    ExecStartPre=/bin/rm -f %h/.config/chromium/SingletonLock
+    ExecStart=/usr/bin/chromium --no-first-run --start-maximized --password-store=basic --user-data-dir=%h/.config/chromium about:blank
+    Restart=always
+    RestartSec=5
+    [Install]
+    WantedBy=default.target
+    U
+    sudo loginctl enable-linger "$USER" || true
+    systemctl --user daemon-reload
+    systemctl --user enable --now neo-xvfb neo-wm neo-vnc neo-chromium

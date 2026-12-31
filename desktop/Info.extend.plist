@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Info.plist keys merged into the app bundle at package time by @electron/packager
+  (the extend-info flag in tools/publish_desktop.sh). electron-builder reads
+  the same key from build.mac.extendInfo in package.json; keep them in sync.
+
+  NSAppleEventsUsageDescription is NOT cosmetic. The iMessage relay sends
+  through Messages.app with osascript, which is an Apple Event. Without this
+  key macOS does not merely deny the event. It denies it with error 1743 AND
+  NEVER SHOWS THE CONSENT PROMPT, so the user is never given the chance to
+  allow it and the relay can never send. Shipping this key is what makes the
+  Automation grant reachable at all.
+
+  There is deliberately NO key here for Full Disk Access: FDA
+  (kTCCServiceSystemPolicyAllFiles) is not requestable by any app and has no
+  usage-description key. Reading ~/Library/Messages/chat.db requires the user
+  to add the app by hand in System Settings. imessage.js detects that denial
+  and reports it over the bridge heartbeat instead.
+-->
+<plist version="1.0">
+<dict>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Neo sends your approved iMessage drafts through Messages.</string>
+</dict>
+</plist>

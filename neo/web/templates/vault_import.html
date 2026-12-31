@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Import passwords · Vault · {{ brand() }}{% endblock %}
+{% block content %}
+<section class="integrations">
+    <h1>Import passwords</h1>
+    {% if error %}
+    <div class="integrations-flash">{{ error }}</div>
+    {% endif %}
+    {% if report %}
+    {% set c = report.counts() %}
+    {% if report.source_label %}<p class="lede">From: {{ report.source_label }}</p>{% endif %}
+    <p class="lede">Added {{ c.added }} · Updated {{ c.updated }} · Unchanged {{ c.unchanged }} · Skipped {{ c.skipped }}</p>
+    <p class="lede"><strong>Now delete the export file from your computer</strong> (and empty the trash): it holds every password in plain text.</p>
+
+    {% if report.skipped %}
+    <h2>Skipped</h2>
+    <ul>
+    {% for reason, n in report.skipped.most_common() %}
+        <li>{{ n }} · {{ reason }}</li>
+    {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if report.warnings %}
+    <h2>Heads up</h2>
+    <ul>
+    {% for reason, n in report.warnings.most_common() %}
+        <li>{{ n }} · {{ reason }}</li>
+    {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% for title, rows in [("Added", report.added), ("Updated", report.updated), ("Unchanged", report.unchanged)] %}
+    {% if rows %}
+    <h2>{{ title }}</h2>
+    <table class="vault-table" style="width:100%;border-collapse:collapse;margin:1rem 0;">
+        <thead><tr style="text-align:left;"><th>Label</th><th>Type</th><th>Detail</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+            <tr><td>{{ r.label }}</td><td>{{ r.kind }}</td><td>{{ r.detail }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    <p><a class="btn btn-secondary" href="/vault">Back to the vault</a></p>
+</section>
+{% endblock %}

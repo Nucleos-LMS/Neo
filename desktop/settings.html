@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+    <title>Neo — Settings</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #111827;
+        --muted: #6b7280;
+        --border: #d1d5db;
+        --accent: #2563eb;
+        --ok: #16a34a;
+        --off: #9ca3af;
+        --field: #f9fafb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0b0f;
+          --fg: #e5e7eb;
+          --muted: #9ca3af;
+          --border: #2a2a35;
+          --accent: #3b82f6;
+          --field: #14141b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        padding: 20px;
+      }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      p.sub { color: var(--muted); margin: 0 0 18px; font-size: 12.5px; }
+      label { display: block; font-weight: 600; margin: 14px 0 5px; }
+      .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+      input[type="text"], input[type="password"], input[type="number"] {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--fg);
+        font: inherit;
+      }
+      .row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+      .row input[type="checkbox"] { width: 16px; height: 16px; }
+      .btns { display: flex; gap: 10px; margin-top: 22px; }
+      button {
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--field);
+        color: var(--fg);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .status {
+        display: flex; align-items: center; gap: 8px;
+        margin: 6px 0 16px; padding: 10px 12px;
+        border: 1px solid var(--border); border-radius: 8px; background: var(--field);
+      }
+      .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--off); }
+      .dot.on { background: var(--ok); }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+      .log {
+        margin-top: 16px; height: 120px; overflow: auto;
+        border: 1px solid var(--border); border-radius: 8px; background: var(--field);
+        padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+        color: var(--muted); white-space: pre-wrap;
+      }
+      .saved { color: var(--ok); font-size: 12.5px; margin-left: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Neo Desktop — Settings</h1>
+    <p class="sub" id="connectedTo">Server: <strong id="serverOrigin">not set</strong></p>
+    <p class="sub">The browser bridge lets Neo drive a local Chrome on this computer, over your own connection. Nothing here is ever logged.</p>
+
+    <div class="status">
+      <span id="dot" class="dot"></span>
+      <span id="statusText">Browser bridge: offline</span>
+    </div>
+
+    <label for="secret">Shared secret <span class="hint">(ECHO_DESKTOP_SECRET — from the server's server config; ask your admin)</span></label>
+    <input id="secret" type="password" placeholder="Paste secret to set/replace. Leave blank to keep existing." autocomplete="off" />
+
+    <label for="serverBase">Neo server <span class="hint">(your organization's address, e.g. https://neo.example.org)</span></label>
+    <input id="serverBase" type="text" placeholder="https://neo.example.org" />
+
+    <label for="chromePath">Chrome path <span class="hint">(optional; auto-detected if empty)</span></label>
+    <input id="chromePath" type="text" placeholder="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" />
+
+    <label for="cloudflaredPath">cloudflared path <span class="hint">(optional; auto-detected on PATH)</span></label>
+    <input id="cloudflaredPath" type="text" placeholder="/opt/homebrew/bin/cloudflared" />
+
+    <div class="row">
+      <input id="autoStart" type="checkbox" />
+      <label for="autoStart" style="margin:0;">Start the browser bridge automatically when Neo launches</label>
+    </div>
+
+    <div class="row">
+      <input id="openAtLogin" type="checkbox" />
+      <label for="openAtLogin" style="margin:0;">Open Neo automatically when you log in</label>
+    </div>
+
+    <div class="row">
+      <input id="autoUpdate" type="checkbox" />
+      <label for="autoUpdate" style="margin:0;">Install Neo updates automatically (relaunches when idle)</label>
+    </div>
+
+    <div class="btns">
+      <button id="save" class="primary">Save</button>
+      <button id="toggle">Start bridge</button>
+      <span id="savedMsg" class="saved" hidden>Saved</span>
+    </div>
+
+    <h1 style="margin-top:26px;">Version &amp; updates</h1>
+    <div class="status" style="flex-direction:column; align-items:stretch; gap:4px;">
+      <div>Current version: <span id="upCurrent" class="mono">…</span></div>
+      <div>Last updated: <span id="upInstalled" class="mono">—</span></div>
+      <div>Last checked: <span id="upChecked" class="mono">—</span></div>
+      <div id="upAvailRow" hidden>Update available: <span id="upAvail" class="mono"></span></div>
+      <div id="upError" style="color:#dc2626;" hidden></div>
+    </div>
+    <div class="btns" style="margin-top:0;">
+      <button id="upCheck">Check for updates</button>
+      <button id="upInstall" class="primary" hidden>Install update &amp; relaunch</button>
+    </div>
+
+    <div class="log" id="log" aria-label="Bridge activity log"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      function renderStatus(s) {
+        const dot = $('dot');
+        const text = $('statusText');
+        if (s.online) {
+          dot.classList.add('on');
+          text.textContent = 'Browser bridge: online';
+        } else if (s.running) {
+          dot.classList.remove('on');
+          text.textContent = 'Browser bridge: starting…';
+        } else {
+          dot.classList.remove('on');
+          text.textContent = 'Browser bridge: offline';
+        }
+        $('toggle').textContent = s.running ? 'Stop bridge' : 'Start bridge';
+        if (s.lastError) appendLog('⚠ ' + s.lastError);
+      }
+
+      function appendLog(line) {
+        const el = $('log');
+        el.textContent += line + '\n';
+        el.scrollTop = el.scrollHeight;
+      }
+
+      // The example paths in the page are a Mac's.
+      if (/Windows/.test(navigator.userAgent)) {
+        $('chromePath').placeholder = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+        $('cloudflaredPath').placeholder = 'C:\\Program Files (x86)\\cloudflared\\cloudflared.exe';
+      }
+
+      async function init() {
+        const cfg = await window.echo.getConfig();
+        $('serverBase').value = cfg.serverBase || '';
+        // Which instance this app belongs to, in plain sight.
+        $('serverOrigin').textContent = cfg.serverBase || 'not set';
+        $('chromePath').value = cfg.chromePath || '';
+        $('cloudflaredPath').value = cfg.cloudflaredPath || '';
+        $('autoStart').checked = !!cfg.autoStartBridge;
+        $('autoUpdate').checked = cfg.autoUpdate !== false;
+        $('openAtLogin').checked = cfg.openAtLogin !== false;
+        if (cfg.hasSecret) $('secret').placeholder = 'A secret is already set — leave blank to keep it.';
+        renderStatus(await window.echo.getStatus());
+
+        window.echo.onStatus(renderStatus);
+        window.echo.onLog(appendLog);
+
+        $('save').addEventListener('click', async () => {
+          const patch = {
+            serverBase: $('serverBase').value,
+            autoStartBridge: $('autoStart').checked,
+            autoUpdate: $('autoUpdate').checked,
+            openAtLogin: $('openAtLogin').checked,
+            chromePath: $('chromePath').value,
+            cloudflaredPath: $('cloudflaredPath').value
+          };
+          const secret = $('secret').value;
+          if (secret && secret.length > 0) patch.secret = secret;
+          await window.echo.saveConfig(patch);
+          $('secret').value = '';
+          const msg = $('savedMsg');
+          msg.hidden = false;
+          setTimeout(() => (msg.hidden = true), 1800);
+        });
+
+        $('toggle').addEventListener('click', async () => {
+          const s = await window.echo.toggleBridge();
+          renderStatus(s);
+        });
+
+        const fmtWhen = (iso) => {
+          if (!iso) return '—';
+          try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
+        };
+        const renderUpdate = (u) => {
+          $('upCurrent').textContent = u.current || '?';
+          $('upInstalled').textContent = fmtWhen(u.lastInstalledAt);
+          $('upChecked').textContent = fmtWhen(u.lastCheckAt);
+          $('upAvailRow').hidden = !u.available;
+          $('upAvail').textContent = u.available || '';
+          $('upInstall').hidden = !u.available;
+          $('upInstall').textContent = u.installing
+            ? 'Installing…' : 'Install update & relaunch';
+          $('upError').hidden = !u.error;
+          $('upError').textContent = u.error || '';
+        };
+        renderUpdate(await window.echo.updateStatus());
+        $('upCheck').addEventListener('click', async () => {
+          $('upCheck').textContent = 'Checking…';
+          renderUpdate(await window.echo.updateCheck());
+          $('upCheck').textContent = 'Check for updates';
+        });
+        $('upInstall').addEventListener('click', async () => {
+          renderUpdate(Object.assign(await window.echo.updateStatus(), { installing: true }));
+          renderUpdate(await window.echo.updateInstall());
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>

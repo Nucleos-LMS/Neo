@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}ClickUp — the web app{% endblock %}
+{% block content %}
+<section class="clickup">
+    <h1>ClickUp tasks</h1>
+
+    <form class="chips" hx-get="/clickup" hx-target="#clickup-grid" hx-swap="outerHTML" hx-trigger="change">
+        <div class="chip-row">
+            <span class="chip-label">Status:</span>
+            {% for s in status_chips %}
+            <label class="chip {% if s == status_chip %}chip-active{% endif %}">
+                <input type="radio" name="status" value="{{ s }}"
+                       {% if s == status_chip %}checked{% endif %}>
+                {{ s }}
+            </label>
+            {% endfor %}
+        </div>
+
+        <div class="chip-row">
+            <span class="chip-label">Assignee:</span>
+            <label class="chip {% if not assignee_chip %}chip-active{% endif %}">
+                <input type="radio" name="assignee" value=""
+                       {% if not assignee_chip %}checked{% endif %}>
+                any
+            </label>
+            {% for name in known_assignees %}
+            <label class="chip {% if name == assignee_chip %}chip-active{% endif %}">
+                <input type="radio" name="assignee" value="{{ name }}"
+                       {% if name == assignee_chip %}checked{% endif %}>
+                {{ name }}
+            </label>
+            {% endfor %}
+        </div>
+
+        <div class="chip-row">
+            <span class="chip-label">Updated:</span>
+            {% for w in window_chips %}
+            <label class="chip {% if w == updated_since_chip %}chip-active{% endif %}">
+                <input type="radio" name="updated_since" value="{{ w }}"
+                       {% if w == updated_since_chip %}checked{% endif %}>
+                {{ w }}
+            </label>
+            {% endfor %}
+        </div>
+    </form>
+
+    {% include "clickup_grid.html" %}
+</section>
+{% endblock %}

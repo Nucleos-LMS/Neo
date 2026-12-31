@@ -1,0 +1,12 @@
+# neo-triage.timer -- systemd unit (no placeholders); installed by neo/install/install.sh.
+[Unit]
+Description=Neo — hourly inbox triage timer (weekdays only, business hours)
+Requires=neo-triage.service
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 7..22:07:00 America/Los_Angeles
+Persistent=true
+Unit=neo-triage.service
+
+[Install]
+WantedBy=timers.target

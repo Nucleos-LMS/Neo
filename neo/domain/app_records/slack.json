@@ -1,0 +1,80 @@
+{
+  "visibility": "org_guests",
+  "spec": {
+    "slug": "slack",
+    "display_name": "Slack (search + your DMs)",
+    "kind": "oauth",
+    "identity_mode": "personal",
+    "per_user_only": true,
+    "category": "Productivity",
+    "icon": "slack",
+    "token_file": "slack_user_token.json",
+    "flag_file": "slack_enabled.flag",
+    "actions": ["connect", "pause", "enable", "disconnect"],
+    "org_credentials": {
+      "bot": {"label": "Bot User OAuth Token", "help": "In Slack: OAuth & Permissions (or Install App), after you install the app to your workspace. Starts with xoxb-", "what": "Bot User OAuth token (xoxb-) the Slack app posts and reads as", "prefix": "xoxb-"},
+      "app": {"label": "App-Level Token", "help": "In Slack: Basic Information, App-Level Tokens, with the scope connections:write. Starts with xapp-", "what": "App-level token (xapp-) the Slack app's socket-mode intake connects with", "prefix": "xapp-"}
+    },
+    "note": "User token (xoxp) for Slack search + reading your own conversations. The Slack app itself (its bot and app-level token) is set up once for everyone by an admin and is separate from this.",
+    "oauth": {
+      "authorize_url": "https://slack.com/oauth/v2/authorize",
+      "token_url": "https://slack.com/api/oauth.v2.access",
+      "scope_param": "user_scope",
+      "scope_separator": ",",
+      "scopes": [
+        "search:read", "chat:write", "im:history", "im:read", "im:write",
+        "mpim:history", "mpim:read", "groups:history", "groups:read",
+        "channels:history", "channels:read", "users:read", "users:read.email"
+      ],
+      "send_grant_type": false,
+      "ok_field": "ok",
+      "token_fields": {
+        "access_token": "authed_user.access_token",
+        "user_token": "authed_user.access_token",
+        "token_type": "authed_user.token_type",
+        "scope": "authed_user.scope",
+        "user_scope": "authed_user.scope",
+        "authed_user_id": "authed_user.id",
+        "team_id": "team.id",
+        "team_name": "team.name",
+        "app_id": "app_id",
+        "bot_token": "access_token",
+        "bot_scope": "scope",
+        "refresh_token": "authed_user.refresh_token"
+      },
+      "optional_fields": ["bot_token", "bot_scope", "refresh_token"],
+      "token_defaults": {"token_type": "user", "scope": "", "user_scope": ""},
+      "expires_in_field": "authed_user.expires_in",
+      "required_field": "access_token",
+      "account_field": "team_name",
+      "connected_text": "Neo can now search your Slack and read your own conversations. Your bot token is untouched.",
+      "revoke": {
+        "url": "https://slack.com/api/auth.revoke", "auth": "bearer", "ok_field": "ok",
+        "token_fields": ["access_token"], "manage_url": "https://slack.com/apps/manage"
+      },
+      "setup": {
+        "console_url": "https://api.slack.com/apps",
+        "manifest": true,
+        "field_checks": {
+          "client_id": {"pattern": "^\\d{5,}\\.\\d{5,}$", "message": "client_id doesn't look like a Slack app Client ID (digits.digits, from Basic Information → App Credentials)."},
+          "client_secret": {"pattern": "^[0-9a-f]{20,}$", "lowercase": true, "message": "client_secret doesn't look like a Slack Client Secret (long lowercase hex string)."}
+        },
+        "strict_redirect": true,
+        "live_check": {
+          "name": "auth.test", "field": "bot_token",
+          "url": "https://slack.com/api/auth.test",
+          "ok_field": "ok", "error_field": "error",
+          "summary": "auth.test OK — app installed in workspace '{team}' as {user}."
+        },
+        "steps": [
+          "Open api.slack.com/apps, click Create New App, then From a manifest, and pick your workspace. (You already have a Neo app there? Open it and choose App Manifest.)",
+          "Copy the manifest below, paste it in Slack, and press Create (or Save Changes).",
+          "Install App: press Install to Workspace and allow it. Copy the Bot User OAuth Token (starts with xoxb-).",
+          "Basic Information, App-Level Tokens: press Generate Token and Scopes, add the scope connections:write, press Generate. Copy the token (starts with xapp-).",
+          "Basic Information, App Credentials: copy the Client ID and the Client Secret.",
+          "Put the four values in the fields below and press Check and save. Neo asks Slack about them first and saves only what Slack accepts."
+        ]
+      }
+    }
+  }
+}

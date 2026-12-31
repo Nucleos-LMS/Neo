@@ -1,0 +1,22 @@
+# One OS lane action, as root: install pending Ubuntu security updates
+# (apt-get update + unattended-upgrade), or restart the server (systemctl
+# reboot). Nothing else: unknown actions are refused.
+#
+# It runs a ROOT-OWNED COPY of neo_update.py under /usr/local/lib/neo-os-lane,
+# never the repo checkout, which the app's own user can edit. Re-run
+# tools/os_lane_install.sh to refresh that copy (it also renders @NEO_DATA@).
+#
+# Never give the service user a sudo rule that writes or starts neo-* units:
+# that is root.
+[Unit]
+Description=Neo OS lane (security updates, restart)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=NEO_DATA=@NEO_DATA@
+ExecStart=/usr/bin/python3 -I /usr/local/lib/neo-os-lane/neo_update.py --os-lane
+TimeoutStartSec=3600
+StandardOutput=journal
+StandardError=journal

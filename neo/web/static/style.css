@@ -1,0 +1,1051 @@
+/* the web app — minimal styles. Resist adding a CSS framework here; the V1
+   intent is "small enough to read in one screen". */
+
+:root {
+    --bg: #0e1116;
+    --fg: #e6e7eb;
+    --muted: #9aa3b2;
+    --accent: #5b8def;
+    --card: #161b22;
+    --border: #1f2630;
+    --warn: #f0c674;
+    --danger: #f97583;
+    /* Integration status pill palette — green/orange/red/gray. */
+    --ok: #29c46b;
+    --ok-bg: #112a1a;
+    --warn-bg: #3a2e10;
+    --warn-fg: #f0c674;
+    --err-bg: #3a1a1a;
+    --err-fg: #f97583;
+    --neutral-bg: #1f2630;
+    --neutral-fg: #9aa3b2;
+}
+
+* {
+    box-sizing: border-box;
+    /* PWA / iOS polish (ticket web-cross-platform-pwa-then-native,
+       acceptance #8): kill the grey flash iOS Safari paints over every
+       tappable element on touchstart so the app stops feeling like a
+       webpage. Applied universally because every link/button on the
+       page is a candidate. */
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    /* Disable iOS overscroll / pull-to-refresh — the in-app refresh
+       button on /offline (and HTMX swap targets elsewhere) is the
+       supported refresh path. overscroll-behavior is the modern Webkit
+       lever for it. */
+    overscroll-behavior-y: contain;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    /* Safe-area-inset padding for iPhone notch — kicks in only when the
+       viewport meta carries viewport-fit=cover (set in base.html). On
+       non-notched devices env() resolves to 0, so no visible change. */
+    padding-top: env(safe-area-inset-top, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-left: env(safe-area-inset-left, 0);
+    padding-right: env(safe-area-inset-right, 0);
+    /* Long unbroken strings (service-account emails,
+       OAuth client_ids) inside integration-identity were overflowing
+       the card and pushing the body past the viewport on mobile —
+       resulting in a horizontal scroll where kebab menus floated
+       off-canvas and the first couple cards looked clipped. Belt-and-
+       suspenders: kill body-level horizontal scroll AND constrain
+       every long string inside a card to break at any character. */
+    overflow-x: hidden;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 600; letter-spacing: 0.5px; }
+.who { color: var(--muted); margin-left: auto; }
+.logout-form button {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 0.3rem 0.6rem; cursor: pointer;
+}
+
+main { padding: 1.5rem; max-width: 960px; margin: 0 auto; }
+
+.login h1 { margin-top: 0; }
+.providers { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.provider {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--fg); text-decoration: none;
+    border-radius: 6px;
+}
+.provider:hover { border-color: var(--accent); }
+.provider.disabled {
+    opacity: 0.4; pointer-events: none;
+}
+
+.warn { color: var(--warn); }
+
+.forbidden h1 { color: var(--danger); }
+
+.not-found h1 { margin-top: 0; }
+.not-found ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+.not-found li { margin: 0.25rem 0; }
+
+.tasks h1 { margin-top: 0; }
+.task-list { list-style: none; padding: 0; margin: 0; }
+.task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.6rem;
+}
+.task-head { display: flex; gap: 0.6rem; align-items: center; }
+.task-number { font-weight: 600; }
+.task-status, .task-kind {
+    font-size: 0.75rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+}
+.task-summary { margin: 0.4rem 0; }
+.task-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex; gap: 0.8rem;
+}
+.task-thread-link { color: var(--accent); text-decoration: none; }
+.task-thread-link:hover { text-decoration: underline; }
+.empty { color: var(--muted); }
+
+/* Topbar nav (added when /clickup landed). */
+.topnav { display: flex; gap: 0.8rem; }
+.topnav-link {
+    color: var(--muted); text-decoration: none;
+    padding: 0.3rem 0.6rem; border-radius: 4px;
+    border: 1px solid transparent;
+}
+.topnav-link:hover { color: var(--fg); }
+.topnav-link-active {
+    color: var(--fg);
+    border-color: var(--border);
+    background: var(--card);
+}
+
+/* ClickUp page */
+.clickup h1 { margin-top: 0; }
+.chips { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.chip-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.chip-label { color: var(--muted); font-size: 0.85rem; min-width: 5rem; }
+.chip {
+    display: inline-flex; align-items: center;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border); border-radius: 999px;
+    color: var(--muted); cursor: pointer; font-size: 0.8rem;
+    background: var(--card);
+}
+.chip input { display: none; }
+.chip:hover { color: var(--fg); border-color: var(--accent); }
+.chip-active { color: var(--fg); border-color: var(--accent); }
+
+.clickup-grid { margin-top: 0.5rem; }
+.clickup-card-list { list-style: none; padding: 0; margin: 0; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.6rem; }
+.clickup-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.75rem 1rem; display: flex; flex-direction: column;
+    gap: 0.4rem;
+}
+.clickup-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.clickup-title { color: var(--fg); text-decoration: none; font-weight: 600; flex: 1 1 auto; }
+.clickup-title:hover { color: var(--accent); }
+.clickup-status, .clickup-priority {
+    font-size: 0.7rem; color: var(--muted);
+    border: 1px solid var(--border); padding: 0.05rem 0.4rem; border-radius: 3px;
+}
+.clickup-priority-urgent { color: var(--danger); border-color: var(--danger); }
+.clickup-priority-high { color: var(--warn); border-color: var(--warn); }
+.clickup-body {
+    display: flex; gap: 0.6rem; flex-wrap: wrap;
+    font-size: 0.78rem; color: var(--muted);
+}
+.clickup-assignees { display: inline-flex; gap: 0.2rem; }
+.clickup-avatar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.4rem; height: 1.4rem; border-radius: 50%;
+    background: var(--border); color: var(--fg); font-size: 0.7rem;
+}
+.clickup-actions { font-size: 0.78rem; }
+.clickup-open-link { color: var(--accent); text-decoration: none; }
+.clickup-open-link:hover { text-decoration: underline; }
+.warn.empty { color: var(--warn); }
+
+/* -----------------------------------------------------------------------
+   /integrations dashboard — card-based, logo-led, category-grouped.
+   Mirrors Plaid "Add Account" polish at the right level for an
+   internal tool. No framework — vanilla, mobile-first, dark.
+   ----------------------------------------------------------------------- */
+.integrations h1 { margin-top: 0; }
+.integrations .lede { color: var(--muted); margin-top: 0.25rem; }
+.integrations-summary {
+    color: var(--fg);
+    font-size: 0.95rem;
+    margin: 0.4rem 0 1.5rem 0;
+}
+.integrations-summary .sep { color: var(--muted); margin: 0 0.3rem; }
+.integrations-summary .warn { color: var(--warn-fg); }
+.integrations-summary .err { color: var(--err-fg); }
+.integrations-summary .ok { color: var(--ok); }
+
+.integrations-flash {
+    border-radius: 8px; padding: 0.6rem 0.9rem; margin-bottom: 1rem;
+    border: 1px solid var(--border);
+}
+.integrations-flash-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.integrations-flash-err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-fg); }
+
+.integration-cat {
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+/* A category's slide-in animation makes each .integration-cat its own
+   stacking context, so a kebab menu in the LAST card of one category gets
+   painted under the NEXT category. Raise the category that has an open menu
+   above its siblings so the dropdown (and its clicks) win. */
+.integration-cat:has(.integration-kebab-menu:not([style*="display: none"])) {
+    z-index: 600;
+}
+.integration-cat-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 0.6rem;
+}
+.integration-cat-header h2 {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #b3bbc8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.integration-cat-counter {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+.integration-cat-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 0.85rem;
+}
+.integration-list {
+    list-style: none; padding: 0; margin: 0;
+    /* minmax(0, 1fr) NOT 1fr: a plain 1fr track sizes to its intrinsic
+       min-content, which means a long unbroken string (a service-
+       account email) inflates the column wider than the viewport and
+       defeats the whole ellipsis chain on .integration-identity. The
+       desktop rule below was already correct; the mobile default was
+       the bug. */
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem;
+}
+@media (min-width: 720px) {
+    .integration-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.integration-card,
+.integration-row {
+    background: linear-gradient(180deg, #1c222c 0%, #161b22 100%);
+    border: 1px solid #2a3340;
+    border-radius: 14px;
+    position: relative;
+    padding: 1.1rem 1.15rem;
+    display: flex; flex-direction: column; gap: 0.85rem;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset,
+                0 6px 18px rgba(0,0,0,0.35);
+    transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.integration-card:hover {
+    box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset,
+                0 10px 28px rgba(0,0,0,0.55);
+    border-color: #3a4658;
+    transform: translateY(-1px);
+}
+.integration-row-disconnected .integration-card-main { opacity: 0.95; }
+
+.integration-card-main {
+    display: flex; align-items: center; gap: 0.8rem;
+}
+.integration-logo {
+    flex: 0 0 auto;
+    width: 48px; height: 48px;
+    border-radius: 12px; background: #ffffff;
+    display: inline-flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.integration-logo-img { width: 36px; height: 36px; display: block; }
+.integration-logo-fallback {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 1.1rem;
+    background: var(--accent);
+}
+
+.integration-body { flex: 1 1 auto; min-width: 0; }
+.integration-name {
+    font-weight: 600; color: var(--fg); font-size: 0.98rem;
+    line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* identity_mode badge (identity/gating): whose identity the
+   integration acts under — personal / org / split. */
+.identity-mode-badge {
+    display: inline-block; vertical-align: middle;
+    margin-left: 0.4rem; padding: 0.05rem 0.45rem;
+    border-radius: 999px; font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.02em; text-transform: uppercase;
+    border: 1px solid transparent; line-height: 1.5;
+}
+.identity-mode-personal {
+    color: #7c3aed; background: rgba(124, 58, 237, 0.10);
+    border-color: rgba(124, 58, 237, 0.35);
+}
+.identity-mode-org {
+    color: #0369a1; background: rgba(3, 105, 161, 0.08);
+    border-color: rgba(3, 105, 161, 0.30);
+}
+.identity-mode-split {
+    color: #b45309; background: rgba(180, 83, 9, 0.10);
+    border-color: rgba(180, 83, 9, 0.35);
+}
+.integration-identity {
+    color: var(--muted); font-size: 0.82rem;
+    margin-top: 0.15rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    /* Constrain to the parent's content width even when the parent's
+       intrinsic min-width is contested by a long unbroken string —
+       belt-and-suspenders with .integration-body's min-width:0. */
+    min-width: 0; max-width: 100%;
+}
+/* Subtitle for cards with a registry-set ``note`` (currently used to
+   explain the legacy-Google framing). Wraps; not ellipsised. */
+.integration-note {
+    color: var(--muted); font-size: 0.78rem;
+    margin-top: 0.2rem; line-height: 1.35;
+    font-style: italic;
+}
+
+/* Status pill — vibrant chip with visible border + dot, never confused for text. */
+.integration-pill {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.integration-pill-connected {
+    background: rgba(41, 196, 107, 0.15);
+    color: #5be58a;
+    border-color: rgba(41, 196, 107, 0.35);
+}
+.integration-pill-expired   {
+    background: rgba(240, 198, 116, 0.15);
+    color: #f5d089;
+    border-color: rgba(240, 198, 116, 0.4);
+}
+.integration-pill-disconnected {
+    background: rgba(154, 163, 178, 0.12);
+    color: #b3bbc8;
+    border-color: rgba(154, 163, 178, 0.3);
+}
+.integration-pill .dot {
+    width: 0.5rem; height: 0.5rem; border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.0), 0 0 6px currentColor;
+    display: inline-block;
+}
+
+/* Card footer: primary action + kebab. */
+.integration-card-foot {
+    display: flex; align-items: center; gap: 0.5rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 0.85rem; margin-top: 0.25rem;
+}
+.integration-action-primary { flex: 1 1 auto; }
+.integration-action-form { margin: 0; display: flex; gap: 0.4rem; align-items: center; }
+.integration-action-form input[type="password"] {
+    flex: 1 1 auto; min-width: 0;
+    background: var(--bg); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.35rem 0.55rem; font-size: 0.85rem;
+}
+.btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #6794f3 0%, #4f7fde 100%);
+    color: #ffffff; text-decoration: none;
+    border: 0; border-radius: 8px;
+    padding: 0.55rem 1.1rem; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset,
+                0 2px 6px rgba(91, 141, 239, 0.35);
+    transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-secondary {
+    background: rgba(255,255,255,0.04); color: var(--fg);
+    border: 1px solid #2a3340;
+    box-shadow: none;
+}
+.btn-secondary:hover { background: rgba(91,141,239,0.12); border-color: var(--accent); }
+.btn-connect, .btn-refresh, .btn-rotate { /* primary accent — inherits .btn */ }
+
+/* Alpine x-cloak: hide elements until Alpine has hydrated them so the
+   page doesn't flash menus open on first paint. Lives in CSS (not an
+   inline <style> in the template) because the strict CSP forbids
+   inline style blocks. */
+[x-cloak] { display: none !important; }
+
+/* Rotate-key inline form layout (replaces an inline style attribute
+   that the strict CSP would block). */
+.integration-rotate-key {
+    display: flex; gap: 0.4rem;
+    align-items: center; width: 100%;
+}
+.integration-rotate-key .integration-action-form-key { flex: 1 1 auto; }
+
+/* UI icon utility — Lucide icons rendered via CSS mask so currentColor
+   inheritance works. Lucide ships SVGs with stroke="currentColor", but
+   <img src=…> renders the SVG in its own document context where
+   currentColor falls back to black. The CSS-mask trick makes the icon
+   shape a colored block that inherits text color from its parent, so
+   hover transitions on the parent button just work. */
+.ui-icon {
+    display: inline-block;
+    background-color: currentColor;
+    -webkit-mask-position: center;
+            mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+            mask-size: contain;
+}
+.ui-icon-more {
+    width: 18px; height: 18px;
+    -webkit-mask-image: url('/static/icons/ui-more.svg');
+            mask-image: url('/static/icons/ui-more.svg');
+}
+.ui-icon-refresh {
+    width: 16px; height: 16px;
+    -webkit-mask-image: url('/static/icons/ui-refresh.svg');
+            mask-image: url('/static/icons/ui-refresh.svg');
+}
+
+/* Kebab menu (Alpine). */
+.integration-kebab { position: relative; }
+.integration-kebab-btn {
+    background: rgba(255,255,255,0.04); color: var(--muted);
+    border: 1px solid #2a3340; border-radius: 8px;
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    line-height: 1; padding: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.integration-kebab-btn:hover {
+    color: var(--fg); border-color: var(--accent);
+    background: rgba(91,141,239,0.12);
+}
+.integration-kebab-menu {
+    position: absolute; right: 0; top: calc(100% + 4px);
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.3rem; min-width: 11rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 1000;
+    display: flex; flex-direction: column; gap: 0.15rem;
+}
+/* Raise a card above its siblings while its kebab menu is open, so the
+   dropdown isn't trapped beneath the next card's stacking context (created
+   by the hover transform + slide-in animation). */
+.integration-card:has(.integration-kebab-menu:not([style*="display: none"])),
+.integration-row:has(.integration-kebab-menu:not([style*="display: none"])) {
+    z-index: 500;
+}
+.integration-kebab-menu form { margin: 0; }
+.integration-kebab-menu .kebab-item {
+    background: transparent; color: var(--fg); border: 0;
+    padding: 0.4rem 0.7rem; border-radius: 4px;
+    text-align: left; width: 100%; cursor: pointer;
+    font-size: 0.85rem; text-decoration: none;
+    display: block;
+}
+.integration-kebab-menu .kebab-item:hover { background: var(--border); }
+.integration-kebab-menu .kebab-item-danger { color: var(--err-fg); }
+.integration-kebab-menu .kebab-note { margin: 0; padding: 0 0.75rem 0.5rem; max-width: 18rem; font-size: 0.8rem; white-space: normal; }
+
+.integration-error {
+    color: var(--err-fg); font-size: 0.8rem;
+    background: var(--err-bg); border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+}
+
+/* Mobile tightening. */
+@media (max-width: 480px) {
+    /* Recover ~16px of card width by trimming page gutters on phones.
+       Combined with the existing overflow-x:hidden + min-width:0 chain
+       on .integration-body / .integration-identity, this is what made
+       the owner's top cards feel "way too wide" — they were brushing the
+       viewport edge with a 24px gutter and a 18px card padding, so
+       any long identity string still felt clipped. */
+    main { padding: 1rem 0.85rem; }
+    .integration-card,
+    .integration-row { padding: 1rem 0.9rem; }
+    .integration-card-main { gap: 0.6rem; }
+    .integration-logo, .integration-logo-fallback { width: 40px; height: 40px; }
+    .integration-logo-img { width: 32px; height: 32px; }
+    .integration-name { font-size: 0.95rem; }
+}
+
+/* -----------------------------------------------------------------------
+   Animations & micro-interactions
+   ----------------------------------------------------------------------- */
+
+/* Staggered card fade-in on first paint. CSS animation-delay is computed
+   per-card via :nth-child so the first row appears slightly before the
+   last — gives the page a "settling into place" feel rather than
+   flashing all at once. */
+@keyframes integ-card-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.integration-card {
+    opacity: 0;
+    animation: integ-card-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.integration-card:nth-child(1) { animation-delay: 0.02s; }
+.integration-card:nth-child(2) { animation-delay: 0.06s; }
+.integration-card:nth-child(3) { animation-delay: 0.10s; }
+.integration-card:nth-child(4) { animation-delay: 0.14s; }
+.integration-card:nth-child(5) { animation-delay: 0.18s; }
+.integration-card:nth-child(n+6) { animation-delay: 0.22s; }
+
+/* Category headers fade in from the left, just before their rows. */
+@keyframes integ-cat-in {
+    from { opacity: 0; transform: translateX(-4px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+.integration-cat {
+    opacity: 0;
+    animation: integ-cat-in 0.3s ease-out forwards;
+}
+.integration-cat:nth-of-type(1) { animation-delay: 0s; }
+.integration-cat:nth-of-type(2) { animation-delay: 0.08s; }
+.integration-cat:nth-of-type(3) { animation-delay: 0.16s; }
+.integration-cat:nth-of-type(4) { animation-delay: 0.24s; }
+.integration-cat:nth-of-type(5) { animation-delay: 0.32s; }
+.integration-cat:nth-of-type(n+6) { animation-delay: 0.40s; }
+
+/* "Needs refresh" pill pulses gently to draw the eye. */
+@keyframes integ-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(240, 198, 116, 0.0); }
+    50%      { box-shadow: 0 0 0 4px rgba(240, 198, 116, 0.18); }
+}
+.integration-pill-expired {
+    animation: integ-pulse 2.4s ease-in-out infinite;
+}
+
+/* Logo gets a gentle hover lift inside its tile (parent card already
+   lifts via translateY). Logos rotate 1° on hover for a tactile feel. */
+.integration-logo {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.integration-card:hover .integration-logo {
+    transform: scale(1.05) rotate(-1.5deg);
+}
+
+/* Button press animation — quick squish on :active so taps feel real. */
+.btn:active { transform: translateY(1px) scale(0.98); }
+
+/* Pill dot — gentle breathing glow when status is "connected" (subtle,
+   doesn't compete for attention but tells you it's alive). */
+@keyframes integ-dot-breathe {
+    0%, 100% { box-shadow: 0 0 4px currentColor; }
+    50%      { box-shadow: 0 0 10px currentColor; }
+}
+.integration-pill-connected .dot {
+    animation: integ-dot-breathe 3.2s ease-in-out infinite;
+}
+
+/* Form submit → button gets a spinner. Drop in via the .is-loading class
+   added by inline JS on submit. */
+@keyframes integ-spin {
+    to { transform: rotate(360deg); }
+}
+.btn.is-loading {
+    position: relative; color: transparent !important;
+    pointer-events: none;
+}
+.btn.is-loading::after {
+    content: '';
+    position: absolute;
+    width: 1rem; height: 1rem;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: integ-spin 0.7s linear infinite;
+}
+
+/* Toast for flash messages — slides in from top, lingers 4s, fades out.
+   The route adds the .integrations-flash element on a redirect after
+   action; CSS animates it without JS. */
+@keyframes integ-toast-in {
+    0%   { opacity: 0; transform: translateY(-12px); }
+    10%  { opacity: 1; transform: translateY(0); }
+    85%  { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-6px); }
+}
+.integrations-flash {
+    animation: integ-toast-in 5s ease-out forwards;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+/* Honor reduced-motion preference. Everyone keeps semantic visibility;
+   only animations stop. */
+@media (prefers-reduced-motion: reduce) {
+    .integration-card,
+    .integration-cat,
+    .integration-pill-expired,
+    .integration-pill-connected .dot,
+    .integrations-flash {
+        animation: none !important;
+    }
+    .integration-card { opacity: 1; }
+    .integration-cat { opacity: 1; }
+}
+
+/* -----------------------------------------------------------------------
+   PWA install banner (acceptance #6) — pinned to the bottom on mobile so
+   it doesn't compete with the topbar for "above the fold" attention.
+   ----------------------------------------------------------------------- */
+.pwa-install {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0));
+    background: var(--card);
+    color: var(--fg);
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    z-index: 50;
+}
+.pwa-install[hidden] { display: none; }
+.pwa-install button {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+}
+.pwa-install [data-action="install"] {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+/* /offline fallback shell. */
+.offline {
+    max-width: 480px;
+    margin: 4rem auto;
+    text-align: center;
+}
+.offline h1 { margin-top: 0; }
+.offline button {
+    background: var(--accent);
+    color: var(--bg);
+    border: 0;
+    border-radius: 4px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.integration-meta {
+    font-size: 0.72rem; color: var(--muted, #8b95a5); margin-top: 2px;
+}
+/* --- Skills page (web-echo-object-architecture / spec §10) ---------- */
+.skills .lede { color: var(--muted); max-width: 60ch; }
+
+.skill-cat { margin-top: 2rem; }
+.skill-cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+}
+.skill-cat-header h2 { margin: 0; font-size: 1.05rem; }
+.skill-cat-counter { color: var(--muted); font-size: 0.85rem; }
+
+.skill-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1rem;
+}
+
+.skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.skill-card-off { opacity: 0.62; }
+.skill-card-off:hover { opacity: 1; }
+
+.skill-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.skill-card-titles { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.skill-display { font-weight: 600; }
+.skill-owner { color: var(--muted); font-size: 0.78rem; }
+
+.skill-toggle-form { margin: 0; flex: none; }
+.skill-toggle {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 3.2rem;
+}
+.skill-toggle-on { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.skill-toggle-off { background: transparent; color: var(--muted); }
+.skill-toggle:hover { border-color: var(--accent); }
+.skill-toggle.is-loading { opacity: 0.6; cursor: progress; }
+
+.skill-card-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.skill-chip {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+.skill-chip-never { font-style: italic; }
+
+.skill-detail {
+    margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+}
+.skill-detail dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding-top: 0.1rem;
+}
+.skill-detail dd { margin: 0; }
+
+.skill-pref-readonly {
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 0.4rem;
+    font-size: 0.62rem;
+    color: var(--muted);
+}
+
+.skill-connections { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.skill-conn-pill {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.78rem;
+    background: var(--bg);
+}
+.skill-conn-none { color: var(--muted); }
+
+.skill-pref-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.skill-pref { display: flex; flex-direction: column; gap: 0.1rem; }
+.skill-pref-key { color: var(--muted); font-size: 0.72rem; }
+.skill-pref-value { font-weight: 600; }
+.skill-pref-note { color: var(--muted); font-size: 0.74rem; }
+.skill-pref-none { color: var(--muted); }
+
+.skill-scope { color: var(--muted); word-break: break-word; }
+/* ---- Task detail / chat view ----
+   Ticket web-task-chat-detail-view. Mobile-first; the composer is
+   sticky to the bottom of the viewport so it stays reachable with one
+   hand on a phone. */
+.task-detail { padding-bottom: 5rem; }
+.detail-header {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+    z-index: 1;
+}
+.detail-head-row { display: flex; gap: 0.5rem; align-items: center; }
+.task-title { margin: 0.35rem 0; font-size: 1.15rem; }
+.surface-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.35rem; }
+.surface-chip {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+.surface-chip-on { color: var(--fg); border-color: var(--accent); }
+.detail-meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
+.back-link { color: var(--muted); margin-left: 0.6rem; text-decoration: none; }
+
+.message-list { list-style: none; padding: 0; margin: 1rem 0 0 0; }
+.msg { display: flex; margin: 0.4rem 0; }
+.msg-owner { justify-content: flex-end; }
+.msg-echo { justify-content: flex-start; }
+.bubble {
+    max-width: 80%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    word-wrap: break-word;
+}
+.bubble-owner { background: var(--accent); color: var(--bg); }
+.bubble-warn { border-color: var(--warn); }
+.source-chip {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0 0.4rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    background: var(--neutral-bg);
+    color: var(--neutral-fg);
+    text-transform: uppercase;
+}
+.source-chip-voice { background: #2a1d3a; color: #d8b4f0; }
+.source-chip-slack { background: #1f3a2f; color: #99d6b3; }
+.source-chip-teams { background: #1f2c3a; color: #99c1d6; }
+.source-chip-triage { background: #3a2e10; color: var(--warn-fg); }
+
+.tool-call {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+.tool-call summary { cursor: pointer; list-style: none; }
+.tool-call summary::-webkit-details-marker { display: none; }
+.tool-chevron { display: inline-block; margin-right: 0.3rem; transition: transform .15s ease; }
+.tool-call[open] .tool-chevron { transform: rotate(90deg); }
+.tool-call pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+    overflow-x: auto;
+    font-size: 0.78rem;
+}
+
+.draft-card h3 { margin: 0 0 0.4rem 0; font-size: 0.95rem; }
+.draft-body { white-space: pre-wrap; }
+.draft-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.btn-send, .btn-edit, .btn-cancel, .btn-confirm {
+    padding: 0.35rem 0.7rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+.btn-send { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn-confirm { background: var(--warn); color: var(--bg); border-color: var(--warn); }
+.action-confirm-unconfirmed .action-state { display: none; }
+
+.echo-working { color: var(--muted); font-style: italic; margin: 0.8rem 0; }
+
+.composer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 0.55rem 1rem;
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0));
+    display: flex;
+    gap: 0.5rem;
+    z-index: 2;
+}
+.composer input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+    font-size: 1rem;
+}
+
+.task-card-link { color: var(--fg); text-decoration: none; display: block; }
+.task-card-link:hover { background: var(--card); }
+
+/* ＋ Add integration — scaffold form on /integrations (primary user only) */
+.integration-add { margin: 0.25rem 0 1.5rem; }
+.integration-add-toggle { margin-bottom: 0.75rem; }
+.integration-add-form {
+    background: linear-gradient(180deg, #1c222c 0%, #161b22 100%);
+    border: 1px solid #2a3340;
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem 1.35rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.integration-add-note {
+    grid-column: 1 / -1;
+    margin: 0 0 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--muted);
+}
+.integration-add-note strong { color: var(--fg); }
+.integration-add-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+.integration-add-form input,
+.integration-add-form select {
+    background: #0f1319;
+    border: 1px solid #2a3340;
+    border-radius: 8px;
+    padding: 0.5rem 0.6rem;
+    color: var(--fg);
+    font-size: 0.9rem;
+}
+.integration-add-form input:focus,
+.integration-add-form select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.integration-add-authfields,
+.integration-add-oauthfields {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    padding-top: 0.35rem;
+    border-top: 1px dashed #2a3340;
+}
+.integration-add-form > button[type="submit"] { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 640px) {
+    .integration-add-form,
+    .integration-add-authfields,
+    .integration-add-oauthfields { grid-template-columns: 1fr; }
+}
+
+/* --- setup wizard + my-devices (identity-vault) --- */
+/* --- New-org setup wizard (super-admin section on /integrations) --------- */
+.setup-wizard {
+    margin: 1.25rem 0 2rem;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    background: color-mix(in srgb, var(--accent, #0ea5e9) 4%, transparent);
+}
+.setup-wizard-header { display: flex; align-items: baseline; gap: 0.75rem; }
+.setup-wizard-header h2 { margin: 0; font-size: 1.05rem; }
+.setup-wizard-sub { color: var(--muted, #6b7280); font-size: 0.82rem; }
+.setup-item { margin-top: 0.75rem; border: 1px solid var(--border, #e5e7eb);
+    border-radius: 10px; padding: 0.5rem 0.85rem; background: var(--bg, #fff); }
+.setup-item summary { cursor: pointer; display: flex; align-items: center;
+    gap: 0.5rem; font-weight: 600; }
+.setup-item-state { margin-left: auto; color: #b45309; font-size: 0.78rem; }
+.setup-console { margin: 0.6rem 0 0; font-size: 0.85rem; }
+.setup-steps { margin: 0.6rem 0; padding-left: 1.4rem; font-size: 0.88rem;
+    line-height: 1.5; }
+.setup-steps li { margin: 0.35rem 0; }
+.setup-manifest-actions { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
+.setup-manifest-pre { max-height: 320px; overflow: auto; font-size: 0.75rem;
+    background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 8px; }
+.setup-creds { display: flex; flex-direction: column; gap: 0.55rem;
+    margin-top: 0.75rem; max-width: 560px; }
+.setup-creds label { display: flex; flex-direction: column; gap: 0.2rem;
+    font-size: 0.82rem; color: var(--muted, #6b7280); }
+.setup-creds input { padding: 0.45rem 0.6rem; border: 1px solid
+    var(--border, #d1d5db); border-radius: 8px; font-size: 0.9rem; }
+.setup-hint { font-weight: 400; font-size: 0.75rem; }
+.setup-msg { font-size: 0.82rem; margin-top: 0.3rem; }
+.setup-msg-ok { color: #15803d; }
+.setup-msg-error { color: #b91c1c; }
+.setup-msg-note { color: var(--muted, #6b7280); }
+/* --- Phase G: My devices (owner-managed shares) --------------------------- */
+.my-devices {
+    margin: 1.25rem 0 2rem;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px; padding: 1rem 1.25rem;
+}
+.device-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.device-row { padding: 0.6rem 0; border-top: 1px solid var(--border, #f3f4f6); }
+.device-row:first-child { border-top: 0; }
+.device-main { display: flex; align-items: center; gap: 0.5rem; }
+.device-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.device-dot-on { background: #16a34a; }
+/* app beating, tunnel down — dispatchable is a different state. */
+.device-dot-warn { background: #d97706; }
+.device-dot-off { background: #9ca3af; }
+.device-label { font-weight: 600; }
+.device-owner { color: var(--muted, #6b7280); font-size: 0.8rem; }
+.device-share-list { list-style: none; margin: 0.4rem 0 0 1.2rem; padding: 0;
+    font-size: 0.85rem; }
+.device-share-list li { display: flex; align-items: center; gap: 0.6rem;
+    margin: 0.2rem 0; }
+.device-share-form { display: flex; gap: 0.5rem; margin: 0.5rem 0 0 1.2rem; }
+.device-share-form input { flex: 1 1 auto; max-width: 340px;
+    padding: 0.35rem 0.55rem; border: 1px solid var(--border, #d1d5db);
+    border-radius: 8px; font-size: 0.85rem; }
+.device-empty { color: var(--muted, #6b7280); font-size: 0.85rem; }

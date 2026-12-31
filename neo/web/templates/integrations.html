@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% block title %}Integrations — {{ brand() }}{% endblock %}
+{% block content %}
+{% macro status_pill(row) %}
+    {%- if row.status == 'connected' -%}
+    <span class="integration-pill integration-pill-connected"><span class="dot"></span>Connected</span>
+    {%- elif row.status == 'expired' -%}
+    <span class="integration-pill integration-pill-expired"><span class="dot"></span>Needs refresh</span>
+    {%- else -%}
+    <span class="integration-pill integration-pill-disconnected"><span class="dot"></span>Disconnected</span>
+    {%- endif -%}
+{% endmacro %}
+{% macro logo(row) %}
+    {%- if row.icon -%}
+    <span class="integration-logo">
+        <img src="/static/icons/{{ row.icon }}.svg" alt="" width="36" height="36" loading="lazy" class="integration-logo-img"
+             onerror="this.parentElement.outerHTML='<span class=\'integration-logo-fallback\'>{{ row.display_name[:1]|upper }}</span>';">
+    </span>
+    {%- else -%}
+    <span class="integration-logo-fallback">{{ row.display_name[:1]|upper }}</span>
+    {%- endif -%}
+{% endmacro %}
+<section class="integrations">
+    <h1>Integrations</h1>
+    <p class="lede">Every {{ brand() }} credential, grouped by purpose. Disconnect
+        makes {{ brand() }} stop using a connection at once and, where the service allows it,
+        ends the access there too. The saved copy is deleted after 30 days.</p>
+
+    <p class="integrations-summary">
+        <span class="ok">{{ summary.connected }} of {{ summary.total }} connected</span>
+        {% if summary.needs_refresh %}
+        <span class="sep">·</span><span class="warn">{{ summary.needs_refresh }} needs refresh</span>
+        {% endif %}
+        {% if summary.disconnected %}
+        <span class="sep">·</span><span>{{ summary.disconnected }} disconnected</span>
+        {% endif %}
+    </p>
+
+    {% if flash %}
+    <div class="integrations-flash integrations-flash-{{ flash.level }}"
+         data-slug="{{ flash.slug }}">
+        {{ flash.message }}
+        {% if flash.link %}<a href="{{ flash.link }}" target="_blank" rel="noopener noreferrer">Open the page</a>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if viewer_is_super and setup_rows %}
+    <section class="setup-wizard" id="setup-wizard">
+        <header class="setup-wizard-header">
+            <h2>Workspace setup</h2>
+            <span class="setup-wizard-sub">super-admin only ·
+                {{ setup_rows|length }} integration{{ 's' if setup_rows|length != 1 else '' }} to configure</span>
+        </header>
+        {% for s in setup_rows %}
+        <details class="setup-item" data-slug="{{ s.slug }}">
+            <summary>
+                <span class="setup-item-name">{{ s.display_name }}</span>
+                <span class="identity-mode-badge identity-mode-{{ s.identity_mode }}">{{ s.identity_mode }}</span>
+                <span class="setup-item-state">not configured</span>
+            </summary>
+            {% if s.console_url %}
+            <p class="setup-console"><a href="{{ s.console_url }}" target="_blank" rel="noopener">Open the provider console ↗</a></p>
+            {% endif %}
+            <ol class="setup-steps">
+                {% for step in s.steps %}
+                <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+            {% if s.manifest %}
+            <div class="setup-manifest" x-data="setupManifest" data-slug="{{ s.slug }}">
+                <div class="setup-manifest-actions">
+                    <button type="button" class="btn btn-secondary" @click="load">Show manifest</button>
+                    <button type="button" class="btn btn-secondary" @click="copy" x-show="text" x-cloak>
+                        <span x-text="copyLabel"></span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" @click="download" x-show="text" x-cloak>Download .yaml</button>
+                </div>
+                <pre class="setup-manifest-pre" x-show="text" x-cloak x-text="text"></pre>
+                <div class="setup-msg setup-msg-error" x-show="error" x-cloak x-text="error"></div>
+            </div>
+            {% endif %}
+            {% if s.credential_keys %}
+            <form class="setup-creds" x-data="setupCreds" data-slug="{{ s.slug }}" @submit.prevent="save">
+                {% for key in s.credential_keys %}
+                {% if key == 'client_secret' %}
+                <label>client_secret
+                    <input type="password" name="client_secret" autocomplete="off" required>
+                </label>
+                {% elif key == 'redirect_uri' %}
+                <label>redirect_uri <span class="setup-hint">(blank = this origin's callback)</span>
+                    <input type="text" name="redirect_uri" autocomplete="off" placeholder="auto">
+                </label>
+                {% else %}
+                <label>{{ key }}
+                    <input type="text" name="{{ key }}" autocomplete="off" required>
+                </label>
+                {% endif %}
+                {% endfor %}
+                {% if s.slug == 'slack' %}
+                <label>bot_token <span class="setup-hint">(optional xoxb- for a live auth.test check)</span>
+                    <input type="password" name="bot_token" autocomplete="off">
+                </label>
+                {% endif %}
+                <button type="submit" class="btn btn-connect" :disabled="busy">
+                    <span x-text="submitLabel"></span>
+                </button>
+                <div class="setup-msg setup-msg-ok" x-show="okMsg" x-cloak x-text="okMsg"></div>
+                <div class="setup-msg setup-msg-error" x-show="errorText" x-cloak x-text="errorText"></div>
+                <div class="setup-msg setup-msg-note" x-show="noteText" x-cloak x-text="noteText"></div>
+            </form>
+            {% endif %}
+        </details>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="my-devices" id="my-devices">
+        <header class="setup-wizard-header">
+            <h2>My devices</h2>
+            <span class="setup-wizard-sub">private to you by default — share per person, revoke any time</span>
+        </header>
+        {% if my_devices %}
+        <ul class="device-list">
+            {% for d in my_devices %}
+            <li class="device-row" data-device="{{ d.device_id }}">
+                <div class="device-main">
+                    {# Three states, not two: the app can be beating with a
+                       dead tunnel, which is the case worth showing plainly. #}
+                    <span class="device-dot {{ 'device-dot-on' if d.bridge_ready else ('device-dot-warn' if d.online else 'device-dot-off') }}"
+                          title="{{ 'bridge ready' if d.bridge_ready else ('app online — bridge off' if d.online else 'offline') }}"></span>
+                    <span class="device-label">{{ d.label }}</span>
+                    {% if d.owned %}
+                    <span class="device-owner">yours</span>
+                    {% else %}
+                    <span class="device-owner">shared by {{ d.owner_email }}</span>
+                    {% endif %}
+                </div>
+                {% if d.owned %}
+                <div class="device-shares" x-data="deviceShare" data-device="{{ d.device_id }}">
+                    <ul class="device-share-list">
+                        {% for s in d.shares %}
+                        <li data-share-email="{{ s.email }}">
+                            <span>{{ s.email }}</span>
+                            <button type="button" class="btn btn-secondary btn-revoke"
+                                    data-email="{{ s.email }}" @click="revoke">Revoke</button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <form class="device-share-form" @submit.prevent="share">
+                        <input type="email" name="email" placeholder="share with (email — teammates or guests)" required>
+                        <button type="submit" class="btn btn-secondary" :disabled="busy">Share</button>
+                    </form>
+                    <div class="setup-msg setup-msg-ok" x-show="okMsg" x-cloak x-text="okMsg"></div>
+                    <div class="setup-msg setup-msg-error" x-show="errorText" x-cloak x-text="errorText"></div>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="device-empty">No devices yet. Install the {{ brand() }} desktop app and pair it —
+        the device registers as YOURS and stays private until you share it.</p>
+        {% endif %}
+    </section>
+
+    {% if viewer_is_primary %}
+    <section class="integration-add" x-data="addIntegration">
+        <button type="button" class="btn btn-secondary integration-add-toggle" @click="toggle">
+            <span x-show="closed">＋ Add integration</span>
+            <span x-show="open" x-cloak>Cancel</span>
+        </button>
+        <form method="post" action="/integrations/scaffold"
+              class="integration-add-form" x-show="open" x-cloak>
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <p class="integration-add-note">
+                Generates a flag-gated wrapper module, a REGISTRY row, and a
+                test stub. It writes <strong>code only</strong> — no
+                credentials. After it runs you must <strong>restart the
+                process</strong> to load the new wrapper/row, then drop the
+                token via the normal Connect / Add-key flow.
+            </p>
+
+            <label>Display name
+                <input type="text" name="display_name" required
+                       placeholder="e.g. Linear" x-model="displayName"
+                       @input="deriveSlug">
+            </label>
+            <label>Slug
+                <input type="text" name="slug" x-model="slug"
+                       placeholder="auto from name" pattern="[a-z0-9_]+">
+            </label>
+            <label>Kind
+                <select name="kind" x-model="kind">
+                    <option value="api_key">API key</option>
+                    <option value="bearer">Bearer token</option>
+                    <option value="oauth">OAuth</option>
+                    <option value="browser_session">Browser session (no API)</option>
+                </select>
+            </label>
+            <label>Category
+                <select name="category">
+                    {% for cat in category_order %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Icon (optional stem)
+                <input type="text" name="icon" placeholder="e.g. linear">
+            </label>
+            <label>API base URL
+                <input type="url" name="api_base_url" placeholder="https://api.example.com">
+            </label>
+
+            <div class="integration-add-authfields" x-show="kindNeedsKey" x-cloak>
+                <label>Validate endpoint (GET that 200s when key is valid)
+                    <input type="text" name="validate_endpoint" placeholder="/v1/me">
+                </label>
+                <label>Auth header style
+                    <input type="text" name="auth_header_style"
+                           x-model="authHeaderStyle"
+                           placeholder="Bearer {key}">
+                </label>
+                <label>Key help (where to get the key)
+                    <input type="text" name="key_help"
+                           placeholder="In Example: Settings → API → copy your key.">
+                </label>
+                <label>Key URL
+                    <input type="url" name="key_url" placeholder="https://example.com/settings/api">
+                </label>
+            </div>
+
+            <div class="integration-add-oauthfields" x-show="kindIsOauth" x-cloak>
+                <label>Token endpoint
+                    <input type="url" name="token_endpoint" placeholder="https://example.com/oauth/token">
+                </label>
+                <label>Refresh endpoint (defaults to token endpoint)
+                    <input type="url" name="refresh_endpoint" placeholder="https://example.com/oauth/token">
+                </label>
+            </div>
+
+            <p class="integration-add-note" x-show="kindIsBrowser" x-cloak>
+                Browser sessions have no API. This scaffolds a Playwright
+                skeleton (draft-first: read is free, posting/messaging is gated
+                behind explicit approval). After restart you capture a
+                logged-in session once, locally, with
+                <code>python3 -m neo.domain.&lt;slug&gt; capture</code>.
+            </p>
+
+            <button type="submit" class="btn btn-connect">Scaffold integration</button>
+        </form>
+    </section>
+    {% endif %}
+
+    {% for group in groups %}
+    <section class="integration-cat" data-cat="{{ group.title }}">
+        <header class="integration-cat-header">
+            <h2>{{ group.title }}</h2>
+            <span class="integration-cat-counter">{{ group.connected }} of {{ group.total }} connected</span>
+        </header>
+        <ul class="integration-list">
+            {% for row in group.rows %}
+            <li class="integration-row integration-row-{{ row.status }} integration-card"
+                data-slug="{{ row.slug }}"
+                data-category="{{ group.title }}">
+                <div class="integration-card-main">
+                    {{ logo(row) }}
+                    <div class="integration-body">
+                        <div class="integration-name">{{ row.display_name }}
+                            {% if row.identity_mode %}
+                            <span class="identity-mode-badge identity-mode-{{ row.identity_mode }}"
+                                  title="{% if row.identity_mode == 'personal' %}Acts as a specific person — each user connects their own account; {{ brand() }} never uses someone else's.{% elif row.identity_mode == 'org' %}Org-level credential — shared under the sharing policy, every use attributed; never sends as a specific person.{% else %}Split — your own account when connected, org credential otherwise.{% endif %}">{{ row.identity_mode }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="integration-identity">
+                            {% if row.identity %}{{ row.identity }}{% else %}—{% endif %}
+                        </div>
+                        {% if row.status != 'disconnected' %}
+                        <div class="integration-meta">
+                            {%- if row.scopes %}{{ row.scopes|length }} scope{{ 's' if row.scopes|length != 1 else '' }}{% endif -%}
+                            {%- if row.expires_at %} · expires {{ row.expires_at | tsdate }}{% endif -%}
+                            {%- if row.has_refresh_token %} · auto-refreshes{% endif -%}
+                        </div>
+                        {% endif %}
+                        {% if row.note %}
+                        <div class="integration-note">{{ row.note }}</div>
+                        {% endif %}
+                    </div>
+                    {{ status_pill(row) }}
+                </div>
+
+                {% if row.last_refresh_error %}
+                <div class="integration-error">last refresh error: {{ row.last_refresh_error }}</div>
+                {% endif %}
+
+                <div class="integration-card-foot">
+                    <div class="integration-action-primary">
+                        {# Primary action priority: Connect > Refresh > Rotate key.
+                           Secondary actions (Pause/Enable/Disconnect) live in the
+                           kebab menu below to keep cards uncluttered. #}
+                        {% if 'connect' in row.actions and row.start_route and row.status == 'disconnected' %}
+                        <a class="btn btn-connect" href="{{ row.start_route }}">Connect</a>
+                        {% elif 'refresh' in row.actions %}
+                        <form method="post" action="/integrations/{{ row.slug }}/refresh"
+                              class="integration-action-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                            <button type="submit" class="btn btn-refresh">
+                                {% if row.status == 'expired' %}Refresh now{% else %}Refresh{% endif %}
+                            </button>
+                        </form>
+                        {% elif 'rotate_key' in row.actions %}
+                        <div x-data="rotateKey" class="integration-rotate-key">
+                            <button type="button" class="btn btn-rotate" @click="toggle">
+                                {% if row.status == 'disconnected' %}Add key{% else %}Rotate key{% endif %}
+                            </button>
+                            <form method="post" action="/integrations/{{ row.slug }}/key"
+                                  class="integration-action-form integration-action-form-key"
+                                  x-show="open" x-cloak>
+                                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                                <input type="hidden" name="key_for" value="{{ row.key_for or '' }}">
+                                {% if row.needs_address %}
+                                <input type="text" name="address" inputmode="url" required
+                                       aria-label="Web address of your {{ row.display_name }}"
+                                       placeholder="https://name.example.com" value="{{ row.address or '' }}">
+                                {% endif %}
+                                <input type="password" name="api_key" placeholder="paste new key"
+                                       autocomplete="off" required>
+                                <button type="submit" class="btn btn-secondary">Save</button>
+                            </form>
+                        </div>
+                        {% elif 'connect' in row.actions and row.start_route %}
+                        <a class="btn btn-secondary" href="{{ row.start_route }}">Reconnect</a>
+                        {% endif %}
+                    </div>
+
+                    {% set has_secondary = (
+                        ('pause' in row.actions and row.flag_present) or
+                        ('enable' in row.actions and row.flag_required and not row.flag_present and row.token_present) or
+                        ('disconnect' in row.actions and row.token_present)
+                    ) %}
+                    {% if has_secondary %}
+                    <div class="integration-kebab" x-data="kebab" @click.outside="close">
+                        <button type="button" class="integration-kebab-btn"
+                                aria-label="More actions for {{ row.display_name }}"
+                                @click="toggle">
+                            <span class="ui-icon ui-icon-more" aria-hidden="true"></span>
+                        </button>
+                        <div class="integration-kebab-menu" x-show="open" x-cloak x-transition.opacity>
+                            {% if 'pause' in row.actions and row.flag_present %}
+                            <form method="post" action="/integrations/{{ row.slug }}/pause">
+                                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                                <button type="submit" class="kebab-item">Pause</button>
+                            </form>
+                            {% elif 'enable' in row.actions and row.flag_required and not row.flag_present and row.token_present %}
+                            <form method="post" action="/integrations/{{ row.slug }}/enable">
+                                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                                <button type="submit" class="kebab-item">Enable</button>
+                            </form>
+                            {% endif %}
+
+                            {% if 'disconnect' in row.actions and row.token_present %}
+                            <form method="post" action="/integrations/{{ row.slug }}/disconnect">
+                                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                                <button type="submit" class="kebab-item kebab-item-danger" >Disconnect</button>
+                                {% if row.disconnect_note %}<p class="kebab-note">{{ row.disconnect_note }}</p>{% endif %}
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</section>
+<script src="/static/js/integrations.js" defer></script>
+<!-- Does nothing outside the iPhone and iPad app: web/src/native/nativeAuth.ts. -->
+<script type="module" src="/app/native-auth.js?v=4"></script>
+{% endblock %}

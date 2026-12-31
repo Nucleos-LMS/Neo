@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Connect {{ label }} — {{ brand() }}</title>
+  <link rel="stylesheet" href="/static/browser_session.css?v=7">
+  <link rel="icon" type="image/png" href="/app/echo-icon.png">
+  <meta name="theme-color" content="#0b1220">
+</head>
+<body class="bs-body" data-platform="{{ platform }}" data-label="{{ label }}" data-task="{{ task }}" data-runtime="{{ runtime }}" data-cs="{{ cs }}" data-url="{{ url }}">
+  <header class="bs-bar">
+    <button id="bs-close" class="bs-close" type="button" aria-label="Close">✕</button>
+    <div class="bs-title">Sign in to <strong>{{ label }}</strong>
+      <!-- Filled from the "ready" frame: the machine the browser is ACTUALLY
+           on, which `auto` only settles at connect time. -->
+      <span id="bs-where" class="bs-where hidden"></span>
+    </div>
+    <div class="bs-actions">
+      <button id="bs-vault-btn" class="bs-btn ghost bs-vault-btn hidden" type="button"
+              title="Password vault" aria-label="Password vault">
+        🔑<span id="bs-vault-badge" class="bs-vault-badge hidden"></span>
+      </button>
+      <button id="bs-save" class="bs-btn primary" type="button">I'm logged in — Save</button>
+    </div>
+  </header>
+
+  <!-- Browser chrome for the REMOTE tab: back / forward / reload / history /
+       address bar. Every action runs in the streamed browser, not this one. -->
+  <form id="bs-nav" class="bs-nav" autocomplete="off">
+    <button id="bs-back" class="bs-navbtn" type="button" aria-label="Back" title="Back" disabled>&#9664;</button>
+    <button id="bs-fwd" class="bs-navbtn" type="button" aria-label="Forward" title="Forward" disabled>&#9654;</button>
+    <button id="bs-reload" class="bs-navbtn" type="button" aria-label="Reload" title="Reload">&#10227;</button>
+    <button id="bs-hist-btn" class="bs-navbtn" type="button" aria-label="History" title="History"
+            aria-haspopup="listbox" aria-expanded="false">&#9662;</button>
+    <input id="bs-url" class="bs-url" type="text" inputmode="url" enterkeyhint="go"
+           autocorrect="off" autocapitalize="off" spellcheck="false"
+           placeholder="Search or enter address" aria-label="Address">
+  </form>
+  <div id="bs-hist" class="bs-hist hidden" role="listbox" aria-label="History"></div>
+
+  <!-- Before the sign-in, not at Save: what is typed here already runs in a
+       browser that belongs to this account (see neo/web/connect_confirm.py). -->
+  <p class="bs-hint bs-whose">
+    This sign-in is kept for the Neo account <strong>{{ account }}</strong> on {{ server }}.
+    Not your account? Close this window and do not sign in.
+  </p>
+  <p class="bs-hint">
+    <span id="bs-hint-where">This is a real browser.</span> Log in to {{ label }}
+    exactly as you normally would (including any 2-factor step). When your home
+    feed is showing, tap <strong>Save</strong> and {{ brand() }} captures the session.
+    Your password is typed straight into the site and never touches {{ brand() }}.
+  </p>
+
+  <div id="bs-stage" class="bs-stage">
+    <!-- Bitwarden/LastPass-style inline prompt: "we found a login for this
+         site, want to fill it?" The fill itself runs through Neo's own
+         remote CDP automation (Input.insertText), never a native/OS
+         password manager — this is Neo's vault speaking, on Neo's stream. -->
+    <div id="bs-vault-banner" class="bs-vault-banner hidden" role="status"></div>
+    <canvas id="bs-canvas" class="bs-canvas"></canvas>
+    <div id="bs-status" class="bs-status">Starting a browser…</div>
+    <!-- Transient narration ("enter the code", "sign in as you normally
+         would"). Separate from bs-status so it can never park over the
+         form the person is trying to fill in. -->
+    <div id="bs-note" class="bs-note hidden"></div>
+    <!-- Hidden field: captures the iPad on-screen keyboard and forwards
+         keystrokes into the streamed page. -->
+    <input id="bs-keys" class="bs-keys" type="text" autocomplete="off"
+           autocorrect="off" autocapitalize="off" spellcheck="false"
+           aria-label="keyboard input">
+  </div>
+
+  <footer class="bs-foot">
+    <span id="bs-kb-toggle" class="bs-kbtoggle">⌨ Tap here to type</span>
+  </footer>
+
+  <!-- Browse / search / create — opened from the key button or the banner's
+       "Choose a different login". Lives outside #bs-stage so pinch-zoom/scroll
+       transforms on the canvas never touch it. -->
+  <div id="bs-vault-panel" class="bs-vault-panel hidden" role="dialog" aria-label="Password vault">
+    <div class="bs-vault-panel-head">
+      <strong>Password vault</strong>
+      <button id="bs-vault-close" class="bs-vault-x" type="button" aria-label="Close">✕</button>
+    </div>
+    <input id="bs-vault-search" class="bs-vault-search" type="search"
+           placeholder="Search logins…" autocomplete="off">
+    <div id="bs-vault-list" class="bs-vault-list"></div>
+    <div id="bs-vault-new">
+      <button id="bs-vault-new-toggle" class="bs-vault-new-toggle" type="button">+ New login</button>
+      <button id="bs-vault-add-totp" class="bs-vault-new-toggle" type="button">+ Add authenticator</button>
+      <form id="bs-vault-new-form" class="bs-vault-new-form hidden">
+        <input id="bs-vn-label" placeholder="Label (e.g. Acme Portal)" autocomplete="off" required>
+        <input id="bs-vn-url" placeholder="Site URL" autocomplete="off">
+        <input id="bs-vn-user" placeholder="Username or email" autocomplete="off">
+        <input id="bs-vn-pass" type="password" placeholder="Password" autocomplete="new-password">
+        <div class="bs-vault-new-actions">
+          <button type="button" id="bs-vn-cancel" class="bs-btn ghost">Cancel</button>
+          <button type="submit" class="bs-btn primary">Save &amp; fill</button>
+        </div>
+      </form>
+    </div>
+    <p id="bs-vault-note" class="bs-vault-note"></p>
+  </div>
+
+  <script src="/static/browser_session.js?v=14"></script>
+</body>
+</html>

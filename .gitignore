@@ -1,0 +1,109 @@
+.archive/
+
+# Top-level allowlist: only what is listed below is tracked. Anything else at
+# the root (an old runtime home, scratch) stays on disk and out of git.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/NOTICE
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/CODE_OF_CONDUCT.md
+!/CLAUDE.md
+!/tools
+!/mac
+!/bugs
+!/rules
+!/web
+!/desktop
+!/docs
+!/site
+!/.github
+!/codemagic.yaml
+!/SHIMS.md
+!/ARCHITECTURE.md
+!/neo
+!/deploy
+# the `neo` command (bin/neo → tools/neo_cli.py)
+!/bin
+!/requirements.txt
+
+# Instance state of a developer checkout (neo.core.paths: NEO_DATA default)
+# and the layout file install.sh writes into a release.
+/.neo-data/
+/.neo-layout
+
+# Secrets — never commit
+**/.env
+**/.env.bak*
+**/.env.local
+**/*.credentials.json
+
+# Runtime state (per-component databases, workspaces, flags)
+**/state.db
+**/oauth_state.db
+**/state.*
+**/workspaces/
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.pyc
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Build artifacts
+**/dist/
+**/build/
+*.egg-info/
+# Compiled apps are attached to the GitHub release, never kept in git
+*.zip
+*.tgz
+*.tar.gz
+*.exe
+*.msi
+*.dmg
+*.pkg
+*.asar
+*.deb
+*.rpm
+*.AppImage
+*.apk
+*.ipa
+
+# Audio recordings — contain real voices + sensitive call content. NEVER commit.
+**/recordings/
+neo/web/static/desktop/
+desktop/vendor/
+desktop/vendor-cache/
+desktop/dist-pack/
+
+# Live runtime state — NEVER track these. A tracked database gets overwritten
+# by `git checkout` during a deploy, which silently rolls production data back
+# to whenever it was last committed. storage.db had been tracked since
+# the repo's early days; the other four got pulled in by a `git add -A` snapshot
+# of prod's tree and are untracked again here.
+**/storage.db
+**/imessage.db
+**/*.db-wal
+**/*.db-shm
+# The whole runtime dir, not a list of filenames. Naming files one by one
+# meant every NEW runtime artifact (desktop_bridge.json, promotions.jsonl,
+# boot_refusals.json) showed up as untracked drift, and the post-deploy
+# smoke check warned "uncommitted changes to Neo's own code" on a tree
+# that was in fact clean — a warning that cries wolf gets ignored, which
+# is worse than no warning.
+
+# publish-time server stamp (tools/publish_desktop.sh); never committed
+desktop/server-default.json
+desktop/update-policy.json
+
+# Leak gate roster: the org's own names; never commit (template: neo/release/leak_roster.example)
+neo/release/leak_roster.txt
+# Playwright run output (web/e2e)
+web/test-results/
+web/playwright-report/

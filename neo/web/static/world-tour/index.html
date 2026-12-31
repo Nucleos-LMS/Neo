@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>World Tour</title>
+  <link rel="stylesheet" href="leaflet.css">
+  <link rel="stylesheet" href="tour.css">
+</head>
+<body>
+  <!-- The globe engine. Everything trip-specific (stops, legs, photos, the
+       title and strapline) lives in data.js; this copy ships a neutral
+       sample. To publish a real tour, copy this page into an app and give it
+       its own data.js and photos (see tools/add_tour_photos.py). -->
+  <div id="stage">
+    <canvas id="stars"></canvas>
+    <canvas id="terra"></canvas>
+    <canvas id="globe"></canvas>
+
+    <header>
+      <h1></h1>
+      <p></p>
+    </header>
+
+    <div id="card">
+      <button class="close" title="Back to the map">✕</button>
+      <div class="photos"><img alt=""><img alt=""></div>
+      <div class="step"></div>
+      <h2><span class="flag"></span><span class="nm"></span></h2>
+      <div class="place"></div>
+      <span class="dates"></span>
+      <span class="clock"></span>
+      <a class="gmaps" target="_blank" rel="noopener" title="Zoom into this spot on Google Maps">🗺 Google Maps ↗</a>
+      <div class="quick"></div>
+      <div class="towns"></div>
+      <button class="ours" hidden>📸 Our photos</button>
+      <p class="blurb"></p>
+      <div class="travel-h">Getting there</div>
+      <ul class="travel"></ul>
+      <ul class="highlights"></ul>
+      <div class="phrases-h">🗣 Say it like a local</div>
+      <ul class="phrases"></ul>
+      <ul class="facts"></ul>
+    </div>
+
+    <div id="slides" hidden>
+      <button class="s-close" title="Back to the map">✕</button>
+      <div class="s-count"></div>
+      <div class="s-stage"><img alt=""></div>
+      <button class="s-prev" title="Previous">‹</button>
+      <button class="s-next" title="Next">›</button>
+      <div class="s-cap"></div>
+    </div>
+
+    <div id="lightbox" hidden>
+      <img alt="">
+      <div class="lb-hint">tap anywhere to close</div>
+    </div>
+
+    <div id="hint">tap a stop to explore · drag to spin · keep zooming into any spot for street-level satellite</div>
+
+    <div id="controls">
+      <button id="btn-prev" title="Previous stop">‹</button>
+      <button id="btn-play" title="Play the guided tour">▶</button>
+      <button id="btn-next" title="Next stop">›</button>
+    </div>
+
+    <div id="timeline"></div>
+
+    <div id="dive">
+      <div id="divemap"></div>
+      <button id="diveback" title="Zoom back out to the globe">🌍 Back to the globe</button>
+    </div>
+  </div>
+
+  <script src="d3.min.js"></script>
+  <script src="leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="tour.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "open_url": "https://www.easypost.com/account"
+  },
+  "spec": {
+    "slug": "easypost",
+    "display_name": "EasyPost",
+    "kind": "api_key",
+    "identity_mode": "split",
+    "category": "Operations",
+    "icon": "easypost",
+    "token_file": "easypost_token.json",
+    "flag_file": "easypost_enabled.flag",
+    "actions": [
+      "rotate_key",
+      "pause",
+      "enable",
+      "disconnect"
+    ],
+    "key_help": "Create an EasyPost account, fund it, then copy your Production API key from Account Settings > API Keys.",
+    "key_url": "https://www.easypost.com/account/api-keys"
+  }
+}

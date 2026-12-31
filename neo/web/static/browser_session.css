@@ -1,0 +1,308 @@
+:root {
+  --bg: #0b1220;
+  --panel: #131c2e;
+  --line: #24304a;
+  --ink: #e6ecf7;
+  --ink-mute: #93a2bf;
+  --teal: #0099b8;
+  --teal-soft: #2dd4e5;
+  --green: #10b981;
+  --red: #ef4444;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+.bs-body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* excludes the collapsible Safari toolbar; 100vh alone
+                         let the page grow taller than what's actually on
+                         screen, which is what pushed .bs-foot past the fold. */
+}
+.bs-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 16px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 5;
+}
+.bs-title { font-size: 15px; color: var(--ink-mute); }
+.bs-title strong { color: var(--ink); }
+.bs-actions { display: flex; gap: 8px; }
+.bs-close {
+  flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px;
+  width: 30px; height: 30px; font-size: 15px; line-height: 1;
+  color: var(--ink-mute); background: transparent; cursor: pointer;
+  -webkit-appearance: none;
+}
+.bs-close:active { background: #1b2740; color: var(--ink); }
+.bs-btn {
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 14px; font-size: 14px; font-weight: 600;
+  cursor: pointer; color: var(--ink); background: transparent;
+  -webkit-appearance: none;
+}
+.bs-btn.ghost:active { background: #1b2740; }
+.bs-btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.bs-btn.primary:disabled { opacity: .5; }
+.bs-hint {
+  margin: 0; padding: 10px 16px; font-size: 12.5px; color: var(--ink-mute);
+  background: #0e1626; border-bottom: 1px solid var(--line);
+}
+.bs-hint strong { color: var(--ink); }
+.bs-stage {
+  /* min-height: 0 overrides the flex item's default min-height:auto, which
+     otherwise refuses to shrink below the canvas's intrinsic (remote
+     900x1400) height. Without it `flex: 1` + `overflow: auto` do nothing —
+     the whole page grows past the viewport instead of this box scrolling
+     internally, shoving .bs-foot (the "Tap here to type" toggle) below the
+     fold on a phone. */
+  position: relative; flex: 1; min-height: 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 10px; overflow: auto;
+}
+.bs-canvas {
+  max-width: 100%; height: auto; background: #fff;
+  border-radius: 10px; border: 1px solid var(--line);
+  box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  touch-action: none; /* we handle taps ourselves */
+}
+.bs-status {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(11,18,32,.9); border: 1px solid var(--line);
+  color: var(--ink); padding: 12px 18px; border-radius: 10px;
+  font-size: 14px; max-width: 80%; text-align: center;
+  /* Never swallow a tap meant for the page underneath. This box sits dead
+     centre of the canvas, which is also where every login form sits. */
+  pointer-events: none;
+}
+/* NARRATION, not status. Anything said WHILE the page is interactive goes
+   here: bottom-anchored, click-through, and it goes away on its own. Putting
+   "Sign in the way you normally would" in .bs-status parked a permanent
+   panel over a site's username field — the user could neither read the
+   label nor tap it. */
+.bs-note {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  background: rgba(11,18,32,.92); border: 1px solid var(--line);
+  color: var(--ink); padding: 9px 14px; border-radius: 10px;
+  font-size: 13px; line-height: 1.35; max-width: 86%; text-align: center;
+  pointer-events: none;
+}
+.bs-note.hidden { display: none; }
+.bs-status.ok { border-color: var(--green); color: #d1fae5; }
+.bs-status.err { border-color: var(--red); color: #fecaca; }
+.bs-status.hidden { display: none; }
+.bs-keys {
+  position: absolute; opacity: 0; pointer-events: none;
+  width: 1px; height: 1px; left: -9999px;
+}
+.bs-foot {
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel); text-align: center;
+}
+.bs-kbtoggle {
+  display: inline-block; color: var(--teal-soft); font-size: 14px;
+  padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer;
+}
+.bs-kbtoggle.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* Action button inside a status/refusal box (e.g. "Open here instead"). */
+.bs-status-action {
+  display: block;
+  margin: 10px auto 0;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: #2b7a8c;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bs-status-action:active { opacity: .8; }
+
+/* Which machine the stream is coming from. Sits with the title because it is
+   part of what this window IS, not a transient status. */
+.bs-where {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  vertical-align: middle;
+  border: 1px solid var(--line);
+  color: var(--muted, #9fb0c9);
+}
+.bs-where.device { color: #7fd1a8; border-color: #2c6b4f; }
+.bs-where.server { color: #d9b36a; border-color: #6b5a2c; }
+.bs-where.hidden { display: none; }
+
+/* VAULT — password-manager picker on the streamed login page. Key button in
+   the header, an inline match banner over the stage, and a browse/search/
+   create panel. Same dark-theme variables as everything else on this page. */
+.bs-vault-btn { position: relative; padding: 9px 12px; font-size: 16px; line-height: 1; }
+.bs-vault-btn.hidden { display: none; }
+.bs-vault-badge {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 16px; height: 16px; padding: 0 3px;
+  border-radius: 999px; background: var(--teal); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+}
+.bs-vault-badge.hidden { display: none; }
+
+.bs-vault-banner {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 3; max-width: 92%;
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(19,28,46,.96); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.4);
+  font-size: 13px;
+}
+.bs-vault-banner.hidden { display: none; }
+.bs-vault-banner .bs-vb-icon { font-size: 16px; flex-shrink: 0; }
+.bs-vault-banner .bs-vb-text { color: var(--ink); flex: 1; min-width: 0; }
+.bs-vault-banner .bs-vb-text strong { display: block; color: var(--ink); }
+.bs-vault-banner .bs-vb-text span { color: var(--ink-mute); font-size: 12px; }
+.bs-vault-banner .bs-vb-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.bs-vault-banner .bs-btn { padding: 6px 10px; font-size: 12.5px; }
+
+.bs-vault-panel {
+  position: fixed; inset: 0; z-index: 20;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  padding: 0 0 calc(10px + env(safe-area-inset-bottom)) 0;
+}
+.bs-vault-panel.hidden { display: none; }
+.bs-vault-panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 16px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.bs-vault-x {
+  flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px;
+  width: 30px; height: 30px; font-size: 15px; line-height: 1;
+  color: var(--ink-mute); background: transparent; cursor: pointer;
+  -webkit-appearance: none;
+}
+.bs-vault-x:active { background: #1b2740; color: var(--ink); }
+.bs-vault-search {
+  margin: 12px 16px 0 16px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: #0e1626; color: var(--ink); font-size: 14px;
+  -webkit-appearance: none;
+}
+.bs-vault-list {
+  flex: 1; min-height: 0; overflow: auto;
+  margin: 10px 0; padding: 0 16px;
+}
+.bs-vault-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 8px; border-bottom: 1px solid var(--line);
+}
+.bs-vault-row .bs-vr-icon {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: #1b2740; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: var(--ink-mute);
+}
+.bs-vault-row .bs-vr-text { flex: 1; min-width: 0; }
+.bs-vault-row .bs-vr-label { color: var(--ink); font-size: 14px; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-vault-row .bs-vr-user { color: var(--ink-mute); font-size: 12.5px; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-vault-row .bs-btn { flex-shrink: 0; padding: 7px 12px; font-size: 13px; }
+.bs-vault-empty { color: var(--ink-mute); font-size: 13px; padding: 16px 8px; text-align: center; }
+.bs-vault-new { padding: 0 16px; }
+.bs-vault-new-toggle {
+  width: 100%; text-align: left; padding: 10px 8px;
+  background: transparent; border: none; color: var(--teal-soft);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.bs-vault-new-form { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.bs-vault-new-form.hidden { display: none; }
+.bs-vault-new-form input {
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: #0e1626; color: var(--ink); font-size: 14px;
+  -webkit-appearance: none;
+}
+.bs-vault-new-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.bs-vault-note {
+  margin: 0; padding: 0 16px; min-height: 1.3em;
+  color: var(--ink-mute); font-size: 12.5px; text-align: center;
+}
+.bs-vault-note.err { color: #fecaca; }
+.bs-vault-note.ok { color: #d1fae5; }
+
+/* Copy username / password — the fallback when Fill can't
+   place the text. Compact so a phone row still shows the entry's label. */
+.bs-btn.bs-copy { padding: 6px 9px; font-size: 12px; white-space: nowrap; }
+.bs-vault-row .bs-btn.bs-copy { padding: 6px 9px; font-size: 12px; }
+.bs-vault-banner .bs-vb-actions { flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; max-width: 62%; }
+@media (max-width: 520px) {
+  .bs-vault-row { flex-wrap: wrap; }
+  .bs-vault-row .bs-vr-text { flex-basis: calc(100% - 48px); }
+}
+
+/* --- remote-tab browser chrome: back / forward / reload / history / URL --- */
+.bs-nav {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0; padding: 8px 12px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.bs-navbtn {
+  flex-shrink: 0; width: 36px; height: 36px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: transparent; color: var(--ink); font-size: 15px; line-height: 1;
+  cursor: pointer; -webkit-appearance: none; padding: 0;
+}
+.bs-navbtn:active:not(:disabled) { background: #1b2740; }
+.bs-navbtn:disabled { opacity: .35; cursor: default; }
+.bs-url {
+  flex: 1; min-width: 0; height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg); color: var(--ink);
+  font-size: 16px; /* 16px stops iOS Safari zooming on focus */
+  -webkit-appearance: none; outline: none;
+}
+.bs-url:focus { border-color: var(--teal); }
+.bs-hist {
+  position: fixed; z-index: 15; left: 12px; right: 12px; top: 0;
+  max-width: 560px; max-height: 60vh; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+}
+.bs-hist.hidden { display: none; }
+.bs-hist-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; padding: 10px 14px; text-align: left;
+  border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer;
+  -webkit-appearance: none; font: inherit;
+}
+.bs-hist-row:last-child { border-bottom: 0; }
+.bs-hist-row:active { background: #1b2740; }
+.bs-hist-row.current { background: #0e2a35; box-shadow: inset 3px 0 0 var(--teal); }
+.bs-hist-title, .bs-hist-url {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bs-hist-title { font-size: 14px; font-weight: 600; }
+.bs-hist-url { font-size: 12px; color: var(--ink-mute); }
+.bs-hist-empty { padding: 14px; color: var(--ink-mute); font-size: 13px; }
+
+/* save-to-vault prompt */
+.cred-prompt { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 60;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: min(640px, 94vw);
+  padding: 8px 10px; border-radius: 12px; background: #fff; color: #111; font-size: 13px;
+  border: 1px solid rgba(0,0,0,.12); box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.cred-prompt[hidden] { display: none; }
+.cred-text { flex: 1 1 220px; min-width: 0; }
+.cred-btn { border: 1px solid rgba(0,0,0,.15); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.cred-primary { background: #1a5cff; color: #fff; border-color: #1a5cff; }

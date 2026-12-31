@@ -1,0 +1,14 @@
+# neo-github-token.timer -- systemd unit (no placeholders); installed by neo/install/install.sh.
+# OnCalendar + Persistent survives a reboot race (an OnUnitActiveSec-only timer
+# had no next run after boot); OnBootSec/OnUnitActiveSec stay for the first run.
+[Unit]
+Description=Neo GitHub App installation token refresh (every 30 min)
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30min
+OnCalendar=*:0/30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

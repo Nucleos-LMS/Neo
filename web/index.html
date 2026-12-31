@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAFAFC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)" />
+    <title>Neo</title>
+    <!-- PWA: manifest + iOS home-screen meta. Vite (base:/app/) rewrites
+         the manifest href to /app/manifest.webmanifest; the icons below are
+         public assets served under /app/. All of them are the DESIGNED
+         robot (traced from neo-icon.png), never a redraw. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- NO apple-mobile-web-app-status-bar-style meta tag: since iOS 26.1 Apple
+         draws a heavy "Liquid Glass" blur/scrim over the top ~110px of any
+         home-screen web app using black-translucent, and env(safe-area-inset-top)
+         reports 0 in that band so page CSS can't even detect it (WebKit bug
+         317153). Apple's own fix is to drop this tag entirely: the status bar
+         becomes opaque and the page starts cleanly below it, inside the real
+         safe area. iOS only re-reads this at PWA install time, so existing
+         home-screen installs need to be removed and re-added to pick it up. -->
+    <meta name="apple-mobile-web-app-title" content="Neo" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- Fonts are self-hosted via @font-face in src/styles/fonts.css
+         (woff2 in public/fonts/). No external font fetch — CSP-safe. -->
+  </head>
+  <body>
+    <!-- iOS only (styled in index.css): an 11px solid, full-width, fixed cap
+         at the top edge. WebKit decides whether to paint the iOS 26 top-edge
+         fade by hit-testing the top-centre of the viewport and taking the
+         first fixed/sticky box it finds — it must be >=90% of the viewport
+         wide, >10px tall and ONE solid colour. On iPad the screen is split
+         (list + docked task panel), so neither column's header passes and
+         the fade came back there while the iPhone was clean. This box always passes, on every screen. -->
+    <div id="ios-edge-cap" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

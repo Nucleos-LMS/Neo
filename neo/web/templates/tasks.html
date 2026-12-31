@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Tasks — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="tasks">
+    <h1>Tasks</h1>
+
+    <nav class="chip-row chip-row-source" aria-label="Filter tasks by source">
+        {% for s in sources %}
+        {% set is_active = (source_chip == s) or (s == 'all' and source_chip not in sources) %}
+        <a class="chip chip-{{ s }} {% if is_active %}chip-active{% endif %}"
+           href="/tasks?source={{ s }}{% if status_chip %}&status={{ status_chip }}{% endif %}{% if assignee_chip %}&assignee={{ assignee_chip }}{% endif %}">{{ s|title }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if errors %}
+    <ul class="source-errors">
+        {% for src, msg in errors.items() %}
+        <li class="source-error source-error-{{ src }}">{{ src }}: {{ msg }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if not tasks %}
+    <p class="empty">No tasks for this filter.</p>
+    {% else %}
+    <ul class="task-list">
+        {% for t in tasks %}
+        {#
+          Unified aggregator card (vulcan-echo-object-architecture) carrying
+          the source chip + freshness + external "open in <source>" link.
+          Neo-native rows (those with a task_number) ALSO link the card body
+          into the per-task chat detail view (vulcan-task-chat-detail-view);
+          external sources have no the web app thread, so they keep only their
+          source link.
+        #}
+        <li class="task-card task-card-{{ t.source }} task-card-status-{{ t.status }}"
+            data-task-source="{{ t.source }}"
+            data-task-id="{{ t.id }}"
+            {% if t.task_number %}data-task-number="{{ t.task_number }}"{% endif %}>
+            {% if t.task_number %}
+            <a class="task-card-link" href="/tasks/{{ t.task_number }}">
+                <div class="task-head">
+                    <span class="task-source-chip chip-{{ t.source }}">{{ t.source }}</span>
+                    <span class="task-number">#{{ t.task_number }}</span>
+                    <span class="task-status">{{ t.status }}</span>
+                    {% if t.owner %}<span class="task-owner">{{ t.owner }}</span>{% endif %}
+                </div>
+                <div class="task-summary">{{ t.title }}</div>
+                <div class="task-meta">
+                    {% if t.freshness %}
+                    <time datetime="{{ t.freshness }}">{{ t.freshness }}</time>
+                    {% endif %}
+                </div>
+            </a>
+            {% else %}
+            <div class="task-head">
+                <span class="task-source-chip chip-{{ t.source }}">{{ t.source }}</span>
+                <span class="task-status">{{ t.status }}</span>
+                {% if t.owner %}<span class="task-owner">{{ t.owner }}</span>{% endif %}
+            </div>
+            <div class="task-summary">{{ t.title }}</div>
+            <div class="task-meta">
+                {% if t.freshness %}
+                <time datetime="{{ t.freshness }}">{{ t.freshness }}</time>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% if t.url %}
+            <a class="task-source-link" href="{{ t.url }}">open in {{ t.source }}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+{% endblock %}

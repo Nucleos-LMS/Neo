@@ -1,0 +1,49 @@
+{% extends "blog_base.html" %}
+{% block title %}{% if not_found %}Post not found | {% endif %}{{ brand() }} Engineering Blog{% endblock %}
+{% block body %}
+  <header class="hero blog-hero">
+    <div class="hero-sky" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light">Engineering blog</p>
+      <h1>{{ brand() }}, <em>under the hood.</em></h1>
+      <p class="lede">{{ tagline }}</p>
+    </div>
+  </header>
+
+  <main class="blog-main">
+    {% if not_found %}
+    <div class="blog-empty glass-panel">
+      <h2>That post isn&rsquo;t here.</h2>
+      <p>It may have moved, or it was never published. Here is everything we have written so far.</p>
+    </div>
+    {% endif %}
+    {% if posts %}
+    <ul class="post-grid">
+      {% for p in posts %}
+      <li class="post-card{% if loop.first and not not_found %} post-card-lead{% endif %}">
+        <a class="post-card-link" href="/blog/{{ p.slug }}">
+          {% if p.cover %}<img class="post-card-cover" src="{{ p.cover }}" alt="{{ p.cover_alt }}" loading="lazy">{% endif %}
+          <div class="post-card-body">
+            <p class="post-meta"><time datetime="{{ p.iso_date }}">{{ p.date_label }}</time> &middot; {{ p.author }} &middot; {{ p.minutes }} min read</p>
+            <h2>{{ p.title }}</h2>
+            {% if p.summary %}<p class="post-card-summary">{{ p.summary }}</p>{% endif %}
+            <span class="post-card-more">Read the post</span>
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif not not_found %}
+    <div class="blog-empty glass-panel">
+      <h2>The first post is <em>on its way.</em></h2>
+      <p>{{ brand() }} is built and used every day{% if org_name %} at {{ org_name }}{% endif %}. This is where we
+        will write about how it works and what we learn running it. Nothing is
+        here yet.</p>
+      <p class="blog-empty-actions">
+        <a class="btn btn-primary" href="/blog/feed.xml">Follow with RSS</a>
+        <a class="btn btn-ghost" href="/">Back to {{ brand() }}</a>
+      </p>
+    </div>
+    {% endif %}
+  </main>
+{% endblock %}

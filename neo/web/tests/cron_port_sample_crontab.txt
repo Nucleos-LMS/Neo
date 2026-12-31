@@ -1,0 +1,20 @@
+# made up: one job for each line shape cron_port has to read
+MAILTO=ops@example.com
+* * * * * @ROOT@/slackbot/workspaces/thread-web-00000000000000a1/old/check_a.sh
+20 6 * * * @HOME@/key_refresh.sh
+0 */6 * * * /usr/bin/sudo -n /usr/bin/systemctl start example-disk-reaper >>@HOME@/.cache/reaper-cron.log 2>&1
+*/10 * * * * @ROOT@/slackbot/workspaces/mtg-00000000e5/check_b.sh
+0 11 * * 6 @HOME@/bin/example-claude-update.sh
+* * * * * @HOME@/bin/hold-open.sh >/dev/null 2>&1
+*/5 * * * * cd @ROOT@/slackbot/workspaces/thread-web-00000000000000b2/stock && @ROOT@/slackbot/.venv/bin/python sync.py >> @HOME@/.echo-jobs/stock-sync.log 2>&1 # stock-sync
+* * * * * cd @ROOT@/slackbot/workspaces/thread-web-00000000000000b2/stock && /usr/bin/flock -n /tmp/stock-feed.lock @ROOT@/slackbot/.venv/bin/python feed.py --all --once >> @HOME@/.echo-jobs/stock-feed.log 2>&1 # stock-feed
+*/5 * * * * /usr/bin/flock -n /tmp/check-c.lock /usr/bin/python3 @ROOT@/slackbot/workspaces/thread-email-AAQkADAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMAAQAEXAMPLE000000000000AAA=/tools/check_c.py >> @HOME@/.echo-jobs/check-c.log 2>&1 # check-c
+25 * * * * cd @ROOT@/slackbot/workspaces/thread-web-00000000000000c3/report && /usr/bin/flock -n /tmp/report.lock @ROOT@/slackbot/.venv/bin/python report.py --cron >> @ROOT@/slackbot/workspaces/thread-web-00000000000000c3/report/cron.log 2>&1 # report-hourly (hourly; runs only when it is due)
+*/2 * * * * cd @HOME@/.example_tool/ops && /usr/bin/flock -n /tmp/carrier.lock @ROOT@/slackbot/.venv/bin/python carrier.py >> @HOME@/.example_tool/carrier.log 2>&1 # carrier
+0 12 * * * PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/flock -n @ROOT@/slackbot/workspaces/thread-email-AAQkADAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMAAQAEXAMPLE000000000000AAA=/weekly/.weekly.lock /bin/bash @ROOT@/slackbot/workspaces/thread-email-AAQkADAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMAAQAEXAMPLE000000000000AAA=/weekly/weekly.sh >> @HOME@/.echo-jobs/weekly.log 2>&1 # weekly-list
+50 * * * * cd @ROOT@/slackbot/workspaces/thread-web-00000000000000c3/report && /usr/bin/flock -w 1200 /tmp/report.lock @ROOT@/slackbot/.venv/bin/python nightly.py --publish >> @ROOT@/slackbot/workspaces/thread-web-00000000000000c3/report/nightly.log 2>&1 # report-nightly (hourly; read-only, task 34)
+*/15 * * * * cd @ROOT@/slackbot/workspaces/thread-web-00000000000000d4/runner/app && /usr/bin/flock -n /tmp/runner.lock @ROOT@/slackbot/.venv/bin/python runner.py tick >> @ROOT@/slackbot/workspaces/thread-web-00000000000000d4/runner/app/../state/cron.log 2>&1 # runner-tick (task 12)
+* * * * * cd @HOME@/echo-apps/example_app && /usr/bin/flock -n /tmp/example-app.lock @ROOT@/slackbot/.venv/bin/python collector.py >> @HOME@/.echo-jobs/example-app.log 2>&1 # example-app-collector
+12 4,16 * * * @HOME@/acme/renew.sh >> @HOME@/acme/logs/renew-cron.log 2>&1 # cert-renew
+*/2 * * * * cd @ROOT@/slackbot/workspaces/thread-web-00000000000000c3/report && /usr/bin/flock -n /tmp/report.lock @ROOT@/slackbot/.venv/bin/python report.py --run-request >> @ROOT@/slackbot/workspaces/thread-web-00000000000000c3/report/cron.log 2>&1 # report-now (the app's "Run now": same lock as the schedule)
+* * * * * NEO_DETACH_SPOOL=@HOME@/.echo-jobs/spool /usr/bin/python3 @ROOT@/tools/detach.py spool >> @HOME@/.echo-jobs/spool.log 2>&1 # echo-detach-spool:@HOME@/.echo-jobs/spool

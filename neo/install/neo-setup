@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# neo-setup: email the one-time setup link to the administrator address pinned
+# at install (never to any other address). Installed as /usr/local/bin/neo-setup.
+# The link is one half; the other is a setup code printed HERE, never emailed.
+#   sudo neo-setup resend          a fresh link AND code (the old ones stop working)
+#   sudo neo-setup code            a fresh code for the link already emailed (a lost code)
+#   sudo neo-setup resend --print  show the link here instead (the setup page then asks for a code)
+#   sudo neo-setup link            the same: a fresh link shown here, no mail
+#   sudo neo-setup show-code       the setup page's code, when the server has no mail
+#                                  (press "make a code on the server" on the page first)
+#   sudo neo-setup reset-password <email>
+#                                  print a fresh one-time password reset link HERE
+#                                  (no mail; for when mail is broken or you are locked out)
+#   sudo neo-setup vault           turn the vault on (once; an existing key is kept,
+#                                  and no key is ever shown)
+#   sudo neo-setup restore <backup.tar.gz> [--apply]
+#   sudo neo-setup restore --from-legacy <old checkout> [--apply]
+#                                  import an old source-checkout box (an archive of it,
+#                                  or the checkout on this disk) into this packaged
+#                                  install; a dry-run plan unless --apply
+#   sudo neo-setup restore-backup <folder> [--apply]
+#                                  put back the copy made by hand (docs/SELF-HOST.md,
+#                                  "Removing Neo"); only shows the plan unless --apply
+#
+# install.sh renders this file into /usr/local/bin (the @NEO_*@ placeholders
+# are its --etc / --home); neo.env then names the layout.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "neo-setup: run as root (sudo neo-setup ...)" >&2; exit 3; }
+NEO_ETC="${NEO_ETC:-@NEO_ETC@}"
+# Read as systemd reads it, never run as shell: some values in it come from files
+# the service user can write (a restored backup, the pinned address).
+while IFS= read -r line || [ -n "$line" ]; do
+  [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]] || continue
+  key="${BASH_REMATCH[2]}" val="${BASH_REMATCH[3]%"${BASH_REMATCH[3]##*[![:space:]]}"}"
+  case "$val" in \"*\") val="${val:1:-1}" ;; \'*\') val="${val:1:-1}" ;; esac
+  case "$key" in UID|EUID|PPID|SHELLOPTS|BASHOPTS|BASH_VERSINFO) continue ;; esac   # bash's own, read-only
+  export "$key=$val"
+done < "$NEO_ETC/neo.env"
+NEO_HOME="${NEO_HOME:-@NEO_HOME@}"
+# This runs as root: use the signed release, never one with local changes.
+if [ -d "@NEO_PREFIX@/vendor" ]; then
+  NEO_HOME="@NEO_PREFIX@/vendor"
+else
+  NEO_HOME="$(readlink -f "$NEO_HOME")"
+  NEO_HOME="${NEO_HOME%%+local.*}"   # the signed release a local change was built on
+  [ -d "$NEO_HOME" ] || { echo "neo-setup: the signed release $NEO_HOME is missing; run Neo's installer again" >&2; exit 3; }
+fi
+cd "$NEO_HOME"
+PY="$NEO_HOME/.venv/bin/python"
+RESET='import sys, os; sys.path.insert(0, os.environ["NEO_HOME"]); from neo.core.password_reset import main; sys.exit(main(sys.argv[1:]))'
+export NEO_HOME
+VAULT='import sys, os; sys.path.insert(0, os.environ["NEO_HOME"]); from neo.core.vault import main; sys.exit(main(["init"]))'
+plain() {
+  tr -d '\000' | { iconv -f UTF-8 -t UTF-8 -c 2>/dev/null || true; } \
+    | LC_ALL=C sed $'s/\xc2[\x80-\x9f]/?/g; s/[\x01-\x08\x0b-\x1f\x7f]/?/g'
+}
+# Runs Neo's Python as the service user, so root never owns the DB, its
+# -wal/-shm files or a credential file (the web app must keep using them).
+# Its own session, and never root's terminal: it can neither type there, nor read
+# what is typed later, nor steer it. Files, not pipes, and a time limit: nothing
+# it does or leaves behind keeps root waiting.
+as_service() {
+  local o e rc=0
+  o="$(mktemp)" && e="$(mktemp)" || exit 1
+  exec 4>"$o" 5<"$o" 6>"$e" 7<"$e"
+  rm -f "$o" "$e"
+  setsid -w timeout -k 10 600 runuser -u "${NEO_USER:-@NEO_USER@}" -- env NEO_SETUP_ALLOW_NONROOT=1 \
+    "$PY" "$@" </dev/null >&4 2>&6 4>&- 5<&- 6>&- 7<&- || rc=$?
+  head -c 1000000 <&5 | plain
+  head -c 1000000 <&7 | plain >&2
+  exit "$rc"
+}
+case "${1:-}" in
+  reset-password)
+    [ "$#" = 2 ] || { echo "usage: sudo neo-setup reset-password <email>" >&2; exit 2; }
+    as_service -c "$RESET" link "$2"
+    ;;
+  vault)
+    [ "$#" = 1 ] || { echo "usage: sudo neo-setup vault" >&2; exit 2; }
+    as_service -c "$VAULT"
+    ;;
+  password-mail)
+    exec "$PY" -c "$RESET" drain
+    ;;
+  app-keys)      # neo-app-keys.service: restart the apps whose key was taken away
+    exec "$PY" -I "$NEO_HOME/neo/install/app_key_changes.py" "${NEO_DATA:?}/app-key-changes" "@NEO_USER@"
+    ;;
+  restore)
+    # Plan by default; --apply refuses while any neo-* unit is active.
+    shift
+    exec "$PY" -I "$NEO_HOME/neo/install/neo_restore.py" "$@"
+    ;;
+  restore-backup)
+    shift
+    exec "$PY" -I "$NEO_HOME/neo/install/restore_backup.py" "$@"
+    ;;
+esac
+exec "$PY" -c \
+  'import sys, os; sys.path.insert(0, os.environ["NEO_HOME"]); from neo.install.neo_update import plain_output; plain_output(); from neo.core.setup_link import main; sys.exit(main(sys.argv[1:]))' "$@"

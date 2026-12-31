@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neo Browser Bridge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/app/echo-icon.png">
+<!-- Styles live in bridge.css, not an inline <style>: the server's CSP is
+     style-src 'self', which blocks inline styles and left this page as raw
+     unstyled text. -->
+<link rel="stylesheet" href="/static/desktop/bridge.css">
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<main class="card">
+  <header>
+    <img class="logo" src="/app/echo-icon.png" alt="Neo">
+    <p class="status"><span class="dot"></span>Browser bridge connected</p>
+    <h1>This is Neo's <em>browser</em></h1>
+    <p class="lede">A separate Chrome profile on your <span id="computer">Mac</span> that Neo uses for
+      browser work, from your home connection and with the logins you save here.
+      Your everyday Chrome isn't touched.</p>
+  </header>
+
+  <section class="steps">
+    <div class="step">
+      <span class="num">1</span>
+      <div>
+        <h2>Sign in to the sites Neo should use</h2>
+        <p>Log in once in <strong>this</strong> window. The session stays in
+          this profile, so Neo can work there without asking for passwords.</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="num">2</span>
+      <div>
+        <h2>Let it run in the background</h2>
+        <p>Windows only show up while Neo is working, and you'll see pages act
+          on their own. The Neo <span class="dot-name">menu-bar dot</span> turns <span class="blue">blue</span>
+          while it's in use.</p>
+      </div>
+    </div>
+    <div class="step">
+      <span class="num">3</span>
+      <div>
+        <h2>Close this window anytime</h2>
+        <p>The bridge keeps running. To come back here, click the Neo
+          <span class="dot-name">menu-bar dot</span> and choose <kbd>Open bridge browser</kbd>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/static/desktop/bridge_platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,1451 @@
+{
+ "hosts": {
+  "channels/email_channel.py": [
+   "outlook.office.com"
+  ],
+  "channels/voice/server.py": [
+   "abc.ngrok.app",
+   "api.twilio.com"
+  ],
+  "cloud/provision.py": [
+   "api.digitalocean.com"
+  ],
+  "core/approvals.py": [
+   "api.twilio.com"
+  ],
+  "core/conn_providers/google.py": [
+   "accounts.google.com",
+   "console.cloud.google.com",
+   "mail.google.com",
+   "oauth2.googleapis.com",
+   "www.googleapis.com"
+  ],
+  "core/conn_providers/microsoft.py": [
+   "login.microsoftonline.com",
+   "portal.azure.com"
+  ],
+  "core/conn_providers/slack.py": [
+   "api.slack.com",
+   "slack.com"
+  ],
+  "core/hooks/pretooluse_email_send.py": [
+   "slack.com"
+  ],
+  "core/integrations_registry.py": [
+   "acme.my.salesforce.com",
+   "api.clickup.com",
+   "api.notion.com",
+   "app.clickup.com",
+   "github.com",
+   "login.microsoftonline.com",
+   "login.salesforce.com",
+   "mail.google.com",
+   "myaccount.google.com",
+   "myapps.microsoft.com",
+   "oauth2.googleapis.com",
+   "portal.azure.com",
+   "www.googleapis.com",
+   "www.notion.so"
+  ],
+  "core/oauth_identity.py": [
+   "mail.google.com"
+  ],
+  "core/oauth_personal_calendar.py": [
+   "www.googleapis.com"
+  ],
+  "core/providers.py": [
+   "api.anthropic.com",
+   "api.groq.com",
+   "api.openai.com",
+   "generativelanguage.googleapis.com",
+   "openrouter.ai"
+  ],
+  "core/seat_token.py": [
+   "api.anthropic.com"
+  ],
+  "core/transmit.py": [
+   "api.twilio.com"
+  ],
+  "domain/app_harness.py": [
+   "photos.google.com"
+  ],
+  "domain/app_image.py": [
+   "archive.ubuntu.com",
+   "cdimage.ubuntu.com"
+  ],
+  "domain/app_installs.py": [
+   "accounts.google.com",
+   "admin.googleapis.com",
+   "oauth2.googleapis.com",
+   "openidconnect.googleapis.com",
+   "www.googleapis.com"
+  ],
+  "domain/buffer.py": [
+   "api.buffer.com"
+  ],
+  "domain/clickup.py": [
+   "api.clickup.com"
+  ],
+  "domain/doc_convert.py": [
+   "openoffice.org"
+  ],
+  "domain/draft_send.py": [
+   "oauth2.googleapis.com"
+  ],
+  "domain/email_app.py": [
+   "graph.microsoft.com",
+   "login.microsoftonline.com"
+  ],
+  "domain/github_app.py": [
+   "api.github.com",
+   "github.com"
+  ],
+  "domain/held_google.py": [
+   "gmail.googleapis.com",
+   "www.googleapis.com"
+  ],
+  "domain/held_graph.py": [
+   "outlook.office365.com"
+  ],
+  "domain/mail_adapters.py": [
+   "mail.google.com",
+   "oauth2.googleapis.com",
+   "www.googleapis.com"
+  ],
+  "domain/ms_graph.py": [
+   "graph.microsoft.com",
+   "login.microsoftonline.com",
+   "teams.microsoft.com"
+  ],
+  "domain/notion.py": [
+   "api.notion.com"
+  ],
+  "domain/salesforce.py": [
+   "acme.my.salesforce.com",
+   "login.salesforce.com"
+  ],
+  "domain/sms_setup.py": [
+   "api.twilio.com",
+   "messaging.twilio.com",
+   "support.twilio.com",
+   "trusthub.twilio.com",
+   "www.twilio.com"
+  ],
+  "domain/social_browser.py": [
+   "account.booking.com",
+   "login.salesforce.com",
+   "secure.booking.com",
+   "www.airbnb.com",
+   "www.facebook.com",
+   "www.hotels.com",
+   "www.linkedin.com",
+   "x.com"
+  ],
+  "domain/triage.py": [
+   "outlook.office365.com",
+   "slack.com"
+  ],
+  "domain/youtube.py": [
+   "oauth2.googleapis.com",
+   "studio.youtube.com",
+   "www.youtube.com"
+  ],
+  "install/source_install.py": [
+   "deb.nodesource.com"
+  ],
+  "web/app.py": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "www.youtube-nocookie.com",
+   "www.youtube.com"
+  ],
+  "web/attachment_preview.py": [
+   "schemas.openxmlformats.org"
+  ],
+  "web/auth.py": [
+   "accounts.google.com",
+   "login.microsoftonline.com"
+  ],
+  "web/ms_tenant.py": [
+   "login.microsoftonline.com"
+  ],
+  "web/neo_aggregator.py": [
+   "oauth2.googleapis.com",
+   "slack.com",
+   "www.googleapis.com"
+  ],
+  "web/org_logos.py": [
+   "icon.horse",
+   "icons.duckduckgo.com",
+   "img.logo.dev",
+   "www.google.com"
+  ],
+  "web/routes/api.py": [
+   "api.twilio.com",
+   "app.clickup.com",
+   "app.slack.com",
+   "console.anthropic.com",
+   "drive.google.com",
+   "github.com",
+   "login.salesforce.com",
+   "mail.google.com",
+   "oauth2.googleapis.com",
+   "studio.youtube.com",
+   "www.notion.so",
+   "www.office.com"
+  ],
+  "web/routes/app_installs.py": [
+   "developers.google.com",
+   "www.googleapis.com"
+  ],
+  "web/routes/auth.py": [
+   "oauth2.googleapis.com",
+   "www.googleapis.com"
+  ],
+  "web/routes/browser_session.py": [
+   "www.google.com"
+  ],
+  "web/routes/contacts.py": [
+   "mail.google.com",
+   "teams.microsoft.com",
+   "www.googleapis.com"
+  ],
+  "web/routes/github.py": [
+   "api.github.com",
+   "github.com"
+  ],
+  "web/routes/neo_releases.py": [
+   "github.com"
+  ],
+  "web/routes/notion.py": [
+   "api.notion.com"
+  ],
+  "web/routes/pwa.py": [
+   "fcm.googleapis.com"
+  ],
+  "web/routes/setup.py": [
+   "accounts.google.com",
+   "oauth2.googleapis.com"
+  ],
+  "web/routes/site.py": [
+   "server.arcgisonline.com"
+  ],
+  "web/routes/teams.py": [
+   "api.botframework.com",
+   "login.botframework.com",
+   "login.microsoftonline.com"
+  ],
+  "web/transcribe.py": [
+   "api.deepgram.com"
+  ],
+  "web/transcribe_live.py": [
+   "api.deepgram.com"
+  ],
+  "web/tts.py": [
+   "api.elevenlabs.io"
+  ]
+ },
+ "imports": [
+  "PIL",
+  "anthropic",
+  "anyio",
+  "app_ui",
+  "argon2",
+  "authlib",
+  "bcrypt",
+  "claude_agent_sdk",
+  "context_compact",
+  "cron_port",
+  "cryptography",
+  "dotenv",
+  "fastapi",
+  "flask",
+  "google",
+  "google_auth_oauthlib",
+  "googleapiclient",
+  "httplib2",
+  "httpx",
+  "itsdangerous",
+  "jwt",
+  "legacy_map",
+  "neo_leakcheck",
+  "neo_localmods",
+  "neo_promote",
+  "neo_restore",
+  "neo_update",
+  "net_reach",
+  "org_config",
+  "pipecat",
+  "playwright",
+  "pytest",
+  "pywebpush",
+  "requests",
+  "slack_bolt",
+  "slack_sdk",
+  "spendmon",
+  "stage_deploy",
+  "starlette",
+  "tools",
+  "twilio",
+  "urllib3",
+  "uvicorn",
+  "websockets",
+  "yaml"
+ ],
+ "modules": [
+  "channels/slack/",
+  "channels/slack_host.py",
+  "core/conn_providers/google.py",
+  "core/conn_providers/microsoft.py",
+  "core/conn_providers/slack.py",
+  "core/org_keys/slack_apps.py",
+  "core/org_keys/slack_intake.py",
+  "core/org_keys/slack_names.py",
+  "domain/booking_browser.py",
+  "domain/buffer.py",
+  "domain/clickup.py",
+  "domain/github_app.py",
+  "domain/held_google.py",
+  "domain/hotels_browser.py",
+  "domain/ms_graph.py",
+  "domain/notion.py",
+  "domain/salesforce.py",
+  "domain/youtube.py",
+  "web/routes/clickup.py",
+  "web/routes/github.py",
+  "web/routes/notion.py",
+  "web/routes/teams.py",
+  "web/teams_worker.py"
+ ],
+ "refs": {
+  "channels/channel_membership.py": {
+   "slack": 31
+  },
+  "channels/email/send_poll.py": {
+   "slack": 21
+  },
+  "channels/email/watchdog.py": {
+   "slack": 13
+  },
+  "channels/email_channel.py": {
+   "google": 2,
+   "microsoft": 2,
+   "slack": 46,
+   "teams": 2
+  },
+  "channels/message_shortcut.py": {
+   "slack": 39
+  },
+  "channels/share_handler.py": {
+   "slack": 42
+  },
+  "channels/share_intent.py": {
+   "slack": 8
+  },
+  "channels/share_judgment.py": {
+   "hubspot": 2,
+   "slack": 1
+  },
+  "channels/slack/bot.py": {
+   "microsoft": 1,
+   "teams": 5
+  },
+  "channels/sms_handler.py": {
+   "slack": 17,
+   "twilio": 18
+  },
+  "channels/text_silent_mode.py": {
+   "slack": 13
+  },
+  "channels/thread_forward.py": {
+   "slack": 8
+  },
+  "channels/voice/auth.py": {
+   "elevenlabs": 1,
+   "twilio": 32
+  },
+  "channels/voice/phone_auth.py": {
+   "twilio": 3
+  },
+  "channels/voice/pstn.py": {
+   "elevenlabs": 1,
+   "slack": 1,
+   "twilio": 2
+  },
+  "channels/voice/pstn_bridge.py": {
+   "slack": 1
+  },
+  "channels/voice/recorder.py": {
+   "elevenlabs": 1,
+   "twilio": 5
+  },
+  "channels/voice/server.py": {
+   "elevenlabs": 13,
+   "openai": 1,
+   "twilio": 50
+  },
+  "channels/voice/sms_verify.py": {
+   "twilio": 14
+  },
+  "cloud/provision.py": {
+   "google": 5
+  },
+  "core/activity_line.py": {
+   "clickup": 1,
+   "drata": 1,
+   "figma": 1,
+   "github": 1,
+   "google": 5,
+   "hubspot": 1,
+   "microsoft": 3,
+   "notion": 1,
+   "quickbooks": 1,
+   "salesforce": 1,
+   "slack": 1,
+   "stripe": 1,
+   "superhuman": 1,
+   "teams": 1,
+   "webflow": 1
+  },
+  "core/agent_loop.py": {
+   "buffer": 2,
+   "google": 1,
+   "openai": 4,
+   "slack": 7,
+   "teams": 5
+  },
+  "core/ai_consent.py": {
+   "elevenlabs": 1
+  },
+  "core/anthropic_messages.py": {
+   "openai": 8
+  },
+  "core/app_secrets.py": {
+   "google": 4,
+   "microsoft": 5,
+   "slack": 13
+  },
+  "core/approval_resolver.py": {
+   "buffer": 2,
+   "slack": 3,
+   "teams": 3,
+   "youtube": 3
+  },
+  "core/approvals.py": {
+   "microsoft": 1,
+   "teams": 4,
+   "twilio": 7
+  },
+  "core/card_state.py": {
+   "buffer": 8,
+   "youtube": 3
+  },
+  "core/claude_tools.py": {
+   "buffer": 8,
+   "slack": 10,
+   "teams": 1,
+   "youtube": 4
+  },
+  "core/conn_providers/__init__.py": {
+   "google": 6,
+   "microsoft": 3,
+   "slack": 4
+  },
+  "core/conn_providers/google.py": {
+   "youtube": 4
+  },
+  "core/conn_providers/microsoft.py": {
+   "teams": 12
+  },
+  "core/connections.py": {
+   "airbnb": 1,
+   "clickup": 2,
+   "github": 1,
+   "google": 5,
+   "microsoft": 2,
+   "slack": 18,
+   "teams": 1
+  },
+  "core/db_telemetry.py": {
+   "slack": 1
+  },
+  "core/devices.py": {
+   "google": 2
+  },
+  "core/engine.py": {
+   "openai": 1,
+   "slack": 4
+  },
+  "core/engines.py": {
+   "openai": 3
+  },
+  "core/env_guard.py": {
+   "slack": 14
+  },
+  "core/gate.py": {
+   "teams": 1
+  },
+  "core/guard_rules.py": {
+   "google": 1
+  },
+  "core/hooks/pretooluse_email_send.py": {
+   "google": 4,
+   "sendgrid": 1,
+   "slack": 61,
+   "superhuman": 2
+  },
+  "core/hooks/pretooluse_shared_post.py": {
+   "slack": 12
+  },
+  "core/hooks/run_guard.py": {
+   "slack": 1
+  },
+  "core/host_isolation.py": {
+   "google": 1
+  },
+  "core/identity.py": {
+   "slack": 21,
+   "teams": 1
+  },
+  "core/integrations_registry.py": {
+   "airbnb": 11,
+   "booking": 4,
+   "brex": 1,
+   "clickup": 13,
+   "drata": 2,
+   "dropbox_sign": 1,
+   "easypost": 3,
+   "facebook": 9,
+   "facebook_marketplace": 1,
+   "github": 16,
+   "google": 125,
+   "hotels": 4,
+   "hubspot": 1,
+   "linkedin": 10,
+   "metabase": 2,
+   "microsoft": 35,
+   "notion": 21,
+   "salesforce": 29,
+   "slack": 9,
+   "youtube": 12
+  },
+  "core/intelligence.py": {
+   "slack": 2
+  },
+  "core/internal_auth.py": {
+   "slack": 1
+  },
+  "core/legacy_names.py": {
+   "slack": 3
+  },
+  "core/model_prices.py": {
+   "google": 2,
+   "openai": 3
+  },
+  "core/ms_app_secret.py": {
+   "microsoft": 10
+  },
+  "core/notify_user.py": {
+   "buffer": 3,
+   "slack": 68,
+   "teams": 2,
+   "youtube": 3
+  },
+  "core/oauth_identity.py": {
+   "google": 10
+  },
+  "core/oauth_personal_calendar.py": {
+   "google": 15
+  },
+  "core/org_config.py": {
+   "google": 3,
+   "microsoft": 3,
+   "slack": 1
+  },
+  "core/org_keys/A_connect.py": {
+   "google": 4,
+   "microsoft": 10,
+   "slack": 5
+  },
+  "core/org_keys/H1.py": {
+   "twilio": 1
+  },
+  "core/org_keys/H2.py": {
+   "microsoft": 3,
+   "salesforce": 3,
+   "slack": 12
+  },
+  "core/org_keys/H3.py": {
+   "clickup": 2,
+   "google": 2,
+   "microsoft": 1
+  },
+  "core/org_keys/ai_companies.py": {
+   "elevenlabs": 2,
+   "google": 1,
+   "openai": 2
+  },
+  "core/org_keys/phone.py": {
+   "twilio": 2
+  },
+  "core/org_keys/sms.py": {
+   "twilio": 2
+  },
+  "core/org_keys/suggest.py": {
+   "github": 1
+  },
+  "core/org_rows.py": {
+   "google": 1
+  },
+  "core/org_skills.py": {
+   "slack": 1,
+   "teams": 1
+  },
+  "core/pane_pilot.py": {
+   "bitwarden": 2,
+   "google": 13,
+   "microsoft": 5,
+   "teams": 1
+  },
+  "core/passwords.py": {
+   "google": 1,
+   "microsoft": 1,
+   "slack": 1
+  },
+  "core/person_seal.py": {
+   "slack": 1
+  },
+  "core/personal_accounts.py": {
+   "openai": 1
+  },
+  "core/privacy_posture.py": {
+   "slack": 15
+  },
+  "core/progress_rows.py": {
+   "google": 2
+  },
+  "core/providers.py": {
+   "google": 4,
+   "openai": 30,
+   "superhuman": 1
+  },
+  "core/quick_react.py": {
+   "slack": 1
+  },
+  "core/recall_summary.py": {
+   "slack": 11
+  },
+  "core/removed_members.py": {
+   "slack": 36
+  },
+  "core/requester_channel.py": {
+   "slack": 11,
+   "teams": 6
+  },
+  "core/runner.py": {
+   "clickup": 1,
+   "google": 1,
+   "notion": 1,
+   "readai": 2,
+   "slack": 12,
+   "superhuman": 1,
+   "teams": 1
+  },
+  "core/scaffold_integration.py": {
+   "brex": 1,
+   "clickup": 3,
+   "hubspot": 2,
+   "notion": 2
+  },
+  "core/secret_write.py": {
+   "notion": 1,
+   "slack": 5
+  },
+  "core/self_improve.py": {
+   "slack": 14
+  },
+  "core/send_questions.py": {
+   "slack": 14
+  },
+  "core/sensitivity.py": {
+   "google": 1,
+   "hubspot": 1,
+   "slack": 2,
+   "teams": 1
+  },
+  "core/service_send.py": {
+   "google": 1,
+   "slack": 5
+  },
+  "core/shared_prompts.py": {
+   "clickup": 12,
+   "drata": 1,
+   "figma": 4,
+   "github": 7,
+   "google": 21,
+   "hubspot": 9,
+   "microsoft": 7,
+   "notion": 11,
+   "quickbooks": 5,
+   "salesforce": 1,
+   "stripe": 1,
+   "superhuman": 4,
+   "teams": 4,
+   "webflow": 4,
+   "youtube": 2
+  },
+  "core/skills_loader.py": {
+   "clickup": 2,
+   "dropbox_sign": 2,
+   "google": 2,
+   "microsoft": 10,
+   "notion": 2,
+   "teams": 1
+  },
+  "core/spawn_options.py": {
+   "google": 1,
+   "microsoft": 1,
+   "slack": 9,
+   "twilio": 1
+  },
+  "core/storage.py": {
+   "clickup": 2,
+   "github": 5,
+   "google": 10,
+   "hubspot": 2,
+   "microsoft": 8,
+   "readai": 79,
+   "slack": 153,
+   "teams": 36,
+   "youtube": 1
+  },
+  "core/stream_scrubber.py": {
+   "github": 4,
+   "google": 3,
+   "openai": 1,
+   "slack": 1
+  },
+  "core/thread_context.py": {
+   "slack": 3,
+   "teams": 1
+  },
+  "core/topic_router.py": {
+   "slack": 15,
+   "teams": 6
+  },
+  "core/transmit.py": {
+   "slack": 1,
+   "twilio": 14
+  },
+  "core/turn_api.py": {
+   "clickup": 1
+  },
+  "core/turn_clock.py": {
+   "openai": 1
+  },
+  "core/turn_send.py": {
+   "slack": 1
+  },
+  "core/turn_trailer.py": {
+   "google": 1
+  },
+  "core/turn_user.py": {
+   "teams": 1
+  },
+  "core/units.py": {
+   "github": 2,
+   "readai": 2,
+   "slack": 2
+  },
+  "core/vault.py": {
+   "bitwarden": 1,
+   "clickup": 1,
+   "facebook": 2,
+   "facebook_marketplace": 2,
+   "microsoft": 1,
+   "slack": 1
+  },
+  "core/vault_import.py": {
+   "bitwarden": 37,
+   "google": 4
+  },
+  "core/voice_sessions.py": {
+   "github": 1
+  },
+  "core/workspace_guard.py": {
+   "slack": 7,
+   "teams": 4
+  },
+  "domain/access_requests.py": {
+   "slack": 1
+  },
+  "domain/app_actions.py": {
+   "google": 2
+  },
+  "domain/app_auth.py": {
+   "google": 1,
+   "microsoft": 1,
+   "slack": 2
+  },
+  "domain/app_client.py": {
+   "booking": 1,
+   "hotels": 1
+  },
+  "domain/app_credentials.py": {
+   "clickup": 1,
+   "slack": 3
+  },
+  "domain/app_harness.py": {
+   "google": 3
+  },
+  "domain/app_installs.py": {
+   "google": 42
+  },
+  "domain/app_leftovers.py": {
+   "google": 2
+  },
+  "domain/app_seed.py": {
+   "slack": 1
+  },
+  "domain/app_service.py": {
+   "slack": 1
+  },
+  "domain/app_setup.py": {
+   "slack": 6
+  },
+  "domain/bots_loop.py": {
+   "teams": 1
+  },
+  "domain/browser_broker.py": {
+   "microsoft": 1
+  },
+  "domain/browser_recorder.py": {
+   "github": 1
+  },
+  "domain/browser_rule.py": {
+   "airtable": 1,
+   "asana": 1,
+   "buffer": 1,
+   "calendly": 1,
+   "clickup": 1,
+   "discord": 1,
+   "docusign": 2,
+   "dropbox_sign": 2,
+   "ein_presswire": 1,
+   "facebook": 1,
+   "figma": 1,
+   "github": 1,
+   "gitlab": 1,
+   "google": 23,
+   "hubspot": 1,
+   "intercom": 2,
+   "linkedin": 1,
+   "mailchimp": 1,
+   "microsoft": 19,
+   "notion": 2,
+   "salesforce": 1,
+   "sendgrid": 1,
+   "slack": 2,
+   "superhuman": 1,
+   "teams": 4,
+   "telegram": 2,
+   "trello": 1,
+   "twilio": 1,
+   "wellfound": 1,
+   "whatsapp": 1,
+   "youtube": 1,
+   "zendesk": 1
+  },
+  "domain/browser_stealth.py": {
+   "google": 2,
+   "microsoft": 1
+  },
+  "domain/buffer.py": {
+   "facebook": 3,
+   "linkedin": 1,
+   "slack": 1,
+   "teams": 1
+  },
+  "domain/calendar_adapters.py": {
+   "google": 9,
+   "microsoft": 9
+  },
+  "domain/calendars.py": {
+   "google": 4,
+   "microsoft": 2
+  },
+  "domain/capabilities.py": {
+   "google": 6,
+   "microsoft": 1
+  },
+  "domain/clickup.py": {
+   "teams": 13
+  },
+  "domain/draft_send.py": {
+   "google": 77,
+   "linkedin": 4,
+   "microsoft": 33,
+   "slack": 49,
+   "teams": 7
+  },
+  "domain/email_addressing.py": {
+   "slack": 2
+  },
+  "domain/email_app.py": {
+   "microsoft": 20
+  },
+  "domain/email_footer.py": {
+   "google": 4,
+   "microsoft": 4
+  },
+  "domain/email_html.py": {
+   "microsoft": 1
+  },
+  "domain/git_push.py": {
+   "github": 3
+  },
+  "domain/github_app.py": {
+   "readai": 1,
+   "slack": 2
+  },
+  "domain/held_common.py": {
+   "google": 1
+  },
+  "domain/held_graph.py": {
+   "microsoft": 30,
+   "teams": 8
+  },
+  "domain/home_vm.py": {
+   "google": 3
+  },
+  "domain/mail.py": {
+   "google": 8,
+   "microsoft": 9,
+   "teams": 1
+  },
+  "domain/mail_adapters.py": {
+   "google": 45,
+   "microsoft": 10
+  },
+  "domain/meeting_scan.py": {
+   "microsoft": 1,
+   "slack": 2
+  },
+  "domain/model_routing.py": {
+   "openai": 4
+  },
+  "domain/ms_graph.py": {
+   "clickup": 1,
+   "google": 4,
+   "readai": 3,
+   "slack": 5,
+   "superhuman": 4,
+   "teams": 30
+  },
+  "domain/org_apps.py": {
+   "airbnb": 1,
+   "clickup": 5,
+   "ein_presswire": 1,
+   "facebook": 2,
+   "github": 3,
+   "google": 9,
+   "hubspot": 2,
+   "linkedin": 1,
+   "metabase": 1,
+   "microsoft": 8,
+   "slack": 8,
+   "wellfound": 1
+  },
+  "domain/org_people.py": {
+   "slack": 18
+  },
+  "domain/provider_breaker.py": {
+   "google": 1,
+   "microsoft": 1,
+   "slack": 1
+  },
+  "domain/salesforce.py": {
+   "clickup": 1
+  },
+  "domain/sms_setup.py": {
+   "twilio": 47
+  },
+  "domain/social_browser.py": {
+   "airbnb": 14,
+   "bitwarden": 1,
+   "booking": 11,
+   "facebook": 19,
+   "facebook_marketplace": 3,
+   "google": 3,
+   "hotels": 11,
+   "linkedin": 31,
+   "microsoft": 4,
+   "salesforce": 14,
+   "slack": 1
+  },
+  "domain/triage.py": {
+   "clickup": 1,
+   "google": 2,
+   "microsoft": 20,
+   "notion": 1,
+   "readai": 1,
+   "slack": 61,
+   "superhuman": 2
+  },
+  "domain/turn_http.py": {
+   "google": 7,
+   "microsoft": 1
+  },
+  "domain/usage_report.py": {
+   "slack": 12,
+   "teams": 3
+  },
+  "domain/vm_lease.py": {
+   "google": 1
+  },
+  "domain/vm_pool.py": {
+   "google": 1
+  },
+  "domain/vm_profiles.py": {
+   "google": 7
+  },
+  "domain/vm_windows.py": {
+   "google": 1
+  },
+  "domain/youtube.py": {
+   "google": 28,
+   "teams": 1
+  },
+  "install/legacy_map.py": {
+   "github": 1,
+   "slack": 22
+  },
+  "install/neo_restore.py": {
+   "clickup": 1,
+   "elevenlabs": 1,
+   "github": 3,
+   "google": 2,
+   "hubspot": 1,
+   "metabase": 1,
+   "microsoft": 2,
+   "notion": 1,
+   "openai": 2,
+   "readai": 1,
+   "salesforce": 1,
+   "slack": 7,
+   "stripe": 1,
+   "teams": 1,
+   "twilio": 2
+  },
+  "install/neo_update.py": {
+   "slack": 1
+  },
+  "web/__init__.py": {
+   "google": 1
+  },
+  "web/account_deletion.py": {
+   "readai": 1,
+   "slack": 2,
+   "teams": 1
+  },
+  "web/app.py": {
+   "clickup": 4,
+   "github": 7,
+   "google": 4,
+   "hubspot": 1,
+   "linkedin": 1,
+   "microsoft": 2,
+   "notion": 4,
+   "salesforce": 1,
+   "slack": 15,
+   "teams": 13,
+   "twilio": 2,
+   "youtube": 3
+  },
+  "web/app_catalog.py": {
+   "airbnb": 9,
+   "booking": 1,
+   "clickup": 7,
+   "facebook": 8,
+   "github": 7,
+   "google": 35,
+   "hotels": 1,
+   "microsoft": 10,
+   "notion": 7,
+   "salesforce": 9,
+   "slack": 7,
+   "teams": 1,
+   "youtube": 7
+  },
+  "web/attachment_refs.py": {
+   "slack": 2
+  },
+  "web/auth.py": {
+   "google": 13,
+   "microsoft": 29,
+   "teams": 6
+  },
+  "web/automations.py": {
+   "clickup": 3,
+   "microsoft": 1,
+   "readai": 7,
+   "slack": 4,
+   "teams": 1
+  },
+  "web/card_seen.py": {
+   "slack": 2,
+   "youtube": 1
+  },
+  "web/connect_confirm.py": {
+   "google": 14,
+   "microsoft": 1
+  },
+  "web/connect_flow.py": {
+   "salesforce": 2
+  },
+  "web/connect_session.py": {
+   "plaid": 1
+  },
+  "web/cut_access.py": {
+   "slack": 2
+  },
+  "web/draft_gate.py": {
+   "slack": 6
+  },
+  "web/fast_lane.py": {
+   "slack": 1
+  },
+  "web/header_budget.py": {
+   "google": 3
+  },
+  "web/ms_tenant.py": {
+   "google": 1,
+   "microsoft": 9
+  },
+  "web/native_auth.py": {
+   "google": 2,
+   "microsoft": 1
+  },
+  "web/native_return.py": {
+   "google": 2
+  },
+  "web/neo_aggregator.py": {
+   "clickup": 65,
+   "figma": 3,
+   "github": 3,
+   "google": 24,
+   "hubspot": 3,
+   "microsoft": 34,
+   "notion": 14,
+   "quickbooks": 3,
+   "readai": 2,
+   "slack": 26,
+   "superhuman": 5,
+   "webflow": 3
+  },
+  "web/neo_session.py": {
+   "microsoft": 2,
+   "slack": 3
+  },
+  "web/neo_worker.py": {
+   "slack": 5
+  },
+  "web/oauth_state.py": {
+   "github": 2,
+   "google": 6,
+   "microsoft": 2,
+   "notion": 5
+  },
+  "web/oauth_state_cache.py": {
+   "google": 3
+  },
+  "web/org_logos.py": {
+   "booking": 1,
+   "calendly": 1,
+   "clickup": 1,
+   "github": 1,
+   "google": 13,
+   "hubspot": 2,
+   "microsoft": 6,
+   "notion": 1,
+   "readai": 3,
+   "salesforce": 1,
+   "slack": 1,
+   "teams": 1,
+   "twilio": 1
+  },
+  "web/org_settings.py": {
+   "google": 9
+  },
+  "web/origin_guard.py": {
+   "twilio": 1
+  },
+  "web/owner_handover.py": {
+   "slack": 9
+  },
+  "web/pane_credentials.py": {
+   "bitwarden": 1
+  },
+  "web/pane_passkeys.py": {
+   "microsoft": 1
+  },
+  "web/queued_posts.py": {
+   "buffer": 4
+  },
+  "web/reconcile.py": {
+   "slack": 46
+  },
+  "web/routes/account_deletion.py": {
+   "google": 1,
+   "microsoft": 1
+  },
+  "web/routes/api.py": {
+   "airbnb": 3,
+   "buffer": 9,
+   "clickup": 4,
+   "elevenlabs": 6,
+   "facebook": 1,
+   "github": 4,
+   "google": 124,
+   "microsoft": 93,
+   "notion": 7,
+   "salesforce": 7,
+   "slack": 55,
+   "superhuman": 11,
+   "teams": 38,
+   "twilio": 11,
+   "youtube": 3
+  },
+  "web/routes/app_auth.py": {
+   "google": 1,
+   "microsoft": 1,
+   "notion": 1
+  },
+  "web/routes/app_installs.py": {
+   "google": 28
+  },
+  "web/routes/approvals.py": {
+   "slack": 10,
+   "teams": 1
+  },
+  "web/routes/auth.py": {
+   "clickup": 1,
+   "google": 235,
+   "microsoft": 112,
+   "salesforce": 1,
+   "slack": 9,
+   "teams": 1,
+   "youtube": 11
+  },
+  "web/routes/broker.py": {
+   "microsoft": 7,
+   "slack": 39
+  },
+  "web/routes/browser_session.py": {
+   "bitwarden": 5,
+   "buffer": 1,
+   "facebook": 3,
+   "github": 1,
+   "gitlab": 1,
+   "google": 16,
+   "linkedin": 2,
+   "microsoft": 1,
+   "salesforce": 1,
+   "slack": 1,
+   "teams": 1
+  },
+  "web/routes/calls.py": {
+   "elevenlabs": 1,
+   "slack": 8
+  },
+  "web/routes/chat.py": {
+   "github": 1,
+   "notion": 1,
+   "slack": 18
+  },
+  "web/routes/connect.py": {
+   "google": 7,
+   "microsoft": 5,
+   "slack": 1
+  },
+  "web/routes/contacts.py": {
+   "google": 41,
+   "microsoft": 16,
+   "teams": 1
+  },
+  "web/routes/files.py": {
+   "microsoft": 4,
+   "notion": 1
+  },
+  "web/routes/first_run.py": {
+   "google": 5,
+   "microsoft": 2
+  },
+  "web/routes/github.py": {
+   "notion": 1
+  },
+  "web/routes/home.py": {
+   "google": 2,
+   "microsoft": 2
+  },
+  "web/routes/imessage.py": {
+   "slack": 1
+  },
+  "web/routes/integrations.py": {
+   "clickup": 1
+  },
+  "web/routes/legacy_static.py": {
+   "youtube": 3
+  },
+  "web/routes/legal.py": {
+   "elevenlabs": 1,
+   "google": 3,
+   "microsoft": 2,
+   "openai": 1,
+   "slack": 1,
+   "stripe": 2,
+   "teams": 4,
+   "twilio": 2
+  },
+  "web/routes/neo_releases.py": {
+   "github": 4
+  },
+  "web/routes/neo_updates.py": {
+   "github": 1
+  },
+  "web/routes/org.py": {
+   "microsoft": 2,
+   "notion": 1,
+   "slack": 8,
+   "teams": 3
+  },
+  "web/routes/org_config.py": {
+   "google": 3,
+   "microsoft": 2
+  },
+  "web/routes/password_auth.py": {
+   "google": 2,
+   "microsoft": 2
+  },
+  "web/routes/pstn.py": {
+   "twilio": 15
+  },
+  "web/routes/pwa.py": {
+   "google": 1,
+   "microsoft": 1
+  },
+  "web/routes/selfmod.py": {
+   "github": 55,
+   "slack": 24
+  },
+  "web/routes/send_answer.py": {
+   "slack": 17
+  },
+  "web/routes/send_approval.py": {
+   "slack": 17
+  },
+  "web/routes/setup.py": {
+   "google": 19,
+   "slack": 1,
+   "youtube": 1
+  },
+  "web/routes/site.py": {
+   "microsoft": 1
+  },
+  "web/routes/skills.py": {
+   "clickup": 4,
+   "figma": 2,
+   "github": 2,
+   "google": 16,
+   "hubspot": 2,
+   "microsoft": 5,
+   "notion": 4,
+   "quickbooks": 2,
+   "slack": 4,
+   "superhuman": 6,
+   "webflow": 2
+  },
+  "web/routes/sms.py": {
+   "twilio": 8
+  },
+  "web/routes/tasks.py": {
+   "buffer": 42,
+   "clickup": 7,
+   "facebook": 3,
+   "google": 44,
+   "linkedin": 4,
+   "microsoft": 56,
+   "notion": 1,
+   "readai": 1,
+   "slack": 203,
+   "superhuman": 4,
+   "teams": 111,
+   "youtube": 40
+  },
+  "web/routes/teams.py": {
+   "microsoft": 16,
+   "slack": 34
+  },
+  "web/routes/vault.py": {
+   "bitwarden": 3,
+   "slack": 3
+  },
+  "web/session_worker.py": {
+   "slack": 60,
+   "teams": 1
+  },
+  "web/teams_worker.py": {
+   "slack": 1
+  },
+  "web/tts.py": {
+   "elevenlabs": 19
+  },
+  "web/turn_auth.py": {
+   "teams": 2
+  },
+  "web/turn_meta.py": {
+   "clickup": 5,
+   "drata": 4,
+   "github": 4,
+   "google": 10,
+   "hubspot": 4,
+   "microsoft": 12,
+   "notion": 4,
+   "quickbooks": 4,
+   "salesforce": 4,
+   "slack": 5,
+   "teams": 5
+  },
+  "web/user_tokens.py": {
+   "microsoft": 1
+  },
+  "web/vault_card.py": {
+   "paypal": 2,
+   "shopify": 1,
+   "stripe": 12
+  },
+  "web/vault_signin.py": {
+   "microsoft": 4
+  }
+ },
+ "rows": [
+  "airbnb_browser",
+  "booking_browser",
+  "clickup",
+  "facebook_browser",
+  "github",
+  "google_admin",
+  "google_drive_sa",
+  "google_gmail_compose",
+  "google_personal",
+  "google_primary",
+  "google_youtube",
+  "hotels_browser",
+  "linkedin_browser",
+  "ms_graph",
+  "notion",
+  "salesforce",
+  "salesforce_browser",
+  "x_browser"
+ ]
+}

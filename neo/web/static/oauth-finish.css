@@ -1,0 +1,162 @@
+/* OAuth / connect "finish" page — the popup/sheet a provider redirects back
+   to after consent. Served from 'self' so it loads under the web app's strict CSP
+   (style-src 'self', no 'unsafe-inline') instead of the inline <style> this
+   replaces, which the CSP silently dropped. Tokens match neo/web/static/style.css. */
+
+:root {
+    --bg: #0e1116;
+    --fg: #e6e7eb;
+    --muted: #9aa3b2;
+    --accent: #5b8def;
+    --card: #161b22;
+    --border: #1f2630;
+    --ok: #29c46b;
+    --danger: #f97583;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #f5f6f8;
+        --fg: #1a1f29;
+        --muted: #5b6472;
+        --accent: #2f5fd0;
+        --card: #ffffff;
+        --border: #dde1e8;
+        --ok: #15803d;
+        --danger: #b91c1c;
+    }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { overscroll-behavior-y: contain; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+.finish-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.75rem;
+    text-align: center;
+}
+
+.finish-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.finish-icon-ok { background: rgba(41, 196, 107, 0.14); color: var(--ok); }
+.finish-icon-err { background: rgba(249, 117, 131, 0.14); color: var(--danger); }
+
+.finish-heading {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.finish-heading-ok { color: var(--ok); }
+.finish-heading-err { color: var(--danger); }
+
+.finish-body {
+    color: var(--fg);
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.finish-body p { margin: 0 0 0.75rem; }
+.finish-body p:last-child { margin-bottom: 0; }
+
+.finish-body code, .finish-body pre {
+    background: var(--border);
+    color: var(--fg);
+    border-radius: 6px;
+    font-size: 0.85em;
+}
+
+.finish-body code { padding: 0.1rem 0.35rem; }
+
+.finish-body pre {
+    padding: 0.75rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.finish-closing {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.finish-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+}
+
+.finish-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.finish-btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+/* The question before a connection is kept (connect_confirm.py). Its buttons
+   come a moment late, so a tap meant for the page before cannot land on them. */
+.finish-ask { display: contents; }
+
+.finish-ask .finish-btn {
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    visibility: hidden;
+    animation: finish-ask-ready 0s linear 0.8s forwards;
+}
+
+.finish-ask .finish-btn-secondary { border-color: var(--border); color: var(--fg); }
+
+@keyframes finish-ask-ready { to { visibility: visible; } }
+
+@media (max-width: 480px) {
+    .finish-card { padding: 1.75rem 1.25rem; border-radius: 14px; }
+    .finish-actions { flex-direction: column; }
+    .finish-btn { width: 100%; text-align: center; }
+}

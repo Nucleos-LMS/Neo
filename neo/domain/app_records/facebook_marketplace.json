@@ -1,0 +1,22 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "id": "facebook", "domain": "facebook.com"
+  },
+  "spec": {
+    "slug": "facebook_marketplace",
+    "display_name": "Facebook Marketplace",
+    "kind": "browser_session",
+    "identity_mode": "personal",
+    "category": "Commerce",
+    "icon": "facebook",
+    "token_file": "facebook_marketplace_session.json",
+    "flag_file": "facebook_marketplace_enabled.flag",
+    "actions": [
+      "pause",
+      "enable",
+      "disconnect"
+    ],
+    "note": "Uses your own signed-in browser session (Playwright). Check the site's terms on automated use. Capture once locally: python3 -m neo.domain.app_plugins.facebook_marketplace capture"
+  }
+}

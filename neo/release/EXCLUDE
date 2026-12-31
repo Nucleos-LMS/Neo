@@ -1,0 +1,103 @@
+# Paths that never ship in a Neo release artifact.
+#
+# One glob per line, matched against the path relative to the tree root
+# (fnmatch; a trailing "/" means "this directory and everything under it";
+# a leading "!" keeps that one path even when a broader line drops it).
+# Each block says WHY, so the next person can tell data from code. The leak
+# gate (tools/neo_leakcheck.py) still scans whatever survives this list: this
+# file is the cheap first cut, the gate is the guarantee.
+
+# --- secrets + live state (also gitignored; listed so a careless commit never ships)
+.env
+*/.env
+.env.*
+*/.env.*
+*.db
+*.db-*
+*.sqlite
+*.credentials.json
+*/workspaces/
+*/attachments/
+attachments/
+*/recordings/
+
+# --- the publishing org's own data: per-user skills, local site previews.
+# (The org's static sites left the tree: they are runtime apps now.)
+skills/users/
+neo/web/static/site-preview/
+neo/channels/teams_app_manifest.json
+tools/product_shots/
+tools/browser/
+# Two files the old /static tree served that apps cannot hold (a .docx is
+# outside the app file allowlist; a 12.9 MB image is over the 4 MB cap). They
+# stay in the tree so their URLs keep serving; they are this org's content.
+neo/web/static/collateral/
+tools/smoke/state.json
+neo/domain/client_registry.json
+neo/domain/client_health_map.json
+tools/author_backfill_revert-*.json
+
+# --- internal history, notes and runbooks about ONE deployment
+CLAUDE.md
+bugs/
+docs/
+# ...except the self-host guide: an operator installing from the export needs it.
+!docs/SELF-HOST.md
+rules/
+# a one-deployment migration runbook (host move for this org's domain)
+tools/RUNBOOK-*.md
+codemagic.yaml
+.github/
+
+# --- leak-gate pass: this org's own ops material. Prod runs from the
+# repo checkout, not from an artifact, so excluding these changes nothing there.
+# Its production nginx server blocks (hostnames + cert paths); instances get
+# their web config from the installer.
+tools/nginx/
+# ...except the web-standby upstream: tools/install_web_standby.sh (shipped)
+# installs it, and it carries no hostnames or cert paths.
+!tools/nginx/neo-web-upstream.conf
+# Twilio quick-tunnel flip for this org's phone number.
+tools/flip_twilio.py
+tools/restore_voice_tunnel.sh
+tools/voice_tunnel_run.sh
+# Native shells (iOS/Android/Capacitor) are built per org from source, not
+# shipped in the server artifact; they pin the org's hostname.
+web/capacitor.config.ts
+web/native-plugin/
+web/native-audio-session/android/
+web/native-audio-session/ios/
+web/ios/
+web/android/
+web/BUILD.md
+web/CLOUDBUILD.md
+# neo/web/static/desktop/ SHIPS: install.sh,
+# install.ps1 and bridge.html are neutral (the server fills __NEO_SERVER__ at
+# request time), and the signed list of the prebuilt neutral apps joins them
+# via `neo_release.py build --desktop DIR`. Excluding the dir made every other
+# instance's "install the desktop app" command a 404. Locally published
+# binaries are gitignored, so git archive never picks them up here.
+# One-off account/data migrations run once for this org.
+tools/migrate_account.py
+tools/migrate_google_contacts.py
+tools/migrate_slack_user_token.py
+tools/migrate_device_owners.py
+# Smoke harnesses pinned to this org's accounts.
+tools/smoke/
+# tools/preflight_smoke.sh SHIPS: the shipped tools/postdeploy_smoke.sh (wired into
+# the slack and voice units) calls it, and it is env-driven with no org literals.
+# Internal runbooks for this deployment.
+tools/README-readonly-tree.md
+
+# Deep audit (swarm 2, X): this deployment's own ops files, which nothing in the
+# shipped code reads. neo/install/units/ carries the product's units.
+tools/prod_promote.sh
+tools/prod_clear_workers.sh
+# org-content tests: they assert this deployment's own bots and the absence of
+# its literals, so they name the very terms a public copy must not carry
+neo/web/tests/test_bots_evals.py
+neo/web/tests/test_no_org_literals.py
+
+# This deployment's deploy-branch name. The OSS default is
+# "main" (neo.core.config.deploy_branch); a fork names its own trunk here.
+deploy/DEPLOY_BRANCH

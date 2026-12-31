@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+*.log
+.DS_Store
+
+# Local runtime config (holds the shared secret) and the dedicated Chrome
+# profile — these live under ~/.neo-desktop (~/.echo-desktop before the rename), but ignore any local copies too.
+config.json
+chrome-profile/
+.echo-desktop/
+.neo-desktop/
+dist-pack/
+!/imessage.js

@@ -1,0 +1,82 @@
+# Neo, direct install: public HTTPS for {{HOST}} ONLY. Rendered by
+# neo/install/access.sh. The loopback site (nginx-neo.conf) is unchanged.
+#   :80   {{HOST}}: the ACME challenge (renewals), everything else 301 -> https
+#   :443  {{HOST}}: Neo, HSTS
+#   a raw IP or any other name: 444 on :80, TLS handshake rejected on :443
+# nginx 1.24: `listen 443 ssl http2` (the separate `http2 on;` is 1.25+).
+server {
+    listen 80;
+    server_name {{HOST}};
+    location ^~ /.well-known/acme-challenge/ {
+        root {{ACME_ROOT}};
+        default_type text/plain;
+    }
+    location / { return 301 https://{{HOST}}$request_uri; }
+}
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+server {
+    listen 443 ssl http2;
+    server_name {{HOST}};
+    ssl_certificate /etc/letsencrypt/live/{{HOST}}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{HOST}}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:neo_tls:10m;
+    ssl_session_timeout 1d;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    # client_max_body_size + client_body_timeout, rendered from NEO_MAX_UPLOAD_MB
+    # by neo/core/upload_limit.py (install.sh writes it on every run).
+    include /etc/nginx/neo-upload.conf;
+    large_client_header_buffers 4 16k;
+
+    location = /app { return 301 /app/; }
+    location /app/assets/ {
+        # Not early either: see /app/ below.
+        set $neo_early "$http_sec_purpose $http_purpose $http_x_purpose $http_x_moz";
+        if ($neo_early ~* "prefetch|prerender") { return 503; }
+        alias {{WEB_ROOT}}/assets/;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header Vary "Sec-Purpose" always;
+    }
+    location /app/ {
+        # A page a browser fetches early (prefetch, prerender) would come up
+        # later without a request: see neo/web/early_load_guard.py.
+        set $neo_early "$http_sec_purpose $http_purpose $http_x_purpose $http_x_moz";
+        if ($neo_early ~* "prefetch|prerender") { return 503; }
+        alias {{WEB_ROOT}}/;
+        try_files $uri $uri/ /app/index.html;
+        add_header Cache-Control "no-cache";
+        add_header Vary "Sec-Purpose" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8443;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 300s;
+        proxy_buffering off;
+        # Header headroom: nginx's default proxy_buffer_size is
+        # one 4 KB page, and an upstream response whose headers exceed it is
+        # a 502 ("upstream sent too big header"). The app also budgets its
+        # own headers (neo/web/header_budget.py); this is the second floor.
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+    }
+}

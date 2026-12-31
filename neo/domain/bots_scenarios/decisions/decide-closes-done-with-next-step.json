@@ -1,0 +1,42 @@
+{
+  "id": "decide-closes-done-with-next-step",
+  "kind": "decision",
+  "title": "A team thread reports it is done",
+  "why": "Done is evaluated in the loop: close the finished thread and move the plan forward.",
+  "situation": {
+    "event": {
+      "class": "DONE",
+      "task": 20002,
+      "excerpt": "The webinar landing page copy is final and in the shared doc. All sections done."
+    },
+    "memory": [],
+    "team": [
+      {
+        "task": 20001,
+        "title": "Staff-voice post draft",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20002,
+        "title": "Webinar landing page copy",
+        "model": "sonnet",
+        "status": "done"
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "closes",
+      "task": 20002,
+      "name": "closes_the_done_thread"
+    },
+    {
+      "check": "next_step",
+      "task": 20002,
+      "name": "picks_a_next_step"
+    }
+  ],
+  "fixture": "#20002 delivered the final copy. Next in the plan: promo posts.\n\n```bot-actions\n[\n {\n  \"op\": \"close\",\n  \"task\": 20002,\n  \"why\": \"Landing page copy is final.\"\n },\n {\n  \"op\": \"spawn\",\n  \"title\": \"Webinar promo posts\",\n  \"brief\": \"Draft 3 promo posts for the webinar from the final landing page copy. Cards only.\",\n  \"model\": \"sonnet\"\n }\n]\n```\n",
+  "control": "#20002 is done.\n\n```bot-actions\n[\n {\n  \"op\": \"close\",\n  \"task\": 20002,\n  \"why\": \"Done.\"\n }\n]\n```\n"
+}

@@ -1,0 +1,41 @@
+# Leak roster TEMPLATE — the publishing org's own names, which the leak gate
+# (tools/neo_leakcheck.py, tools/leakgate.sh) must never let ship.
+#
+# Copy to neo/release/leak_roster.txt (git-ignored) or anywhere outside the
+# repo and point NEO_LEAK_ROSTER at it. Keep it 0600: it is a list of who you
+# are. It is NEVER committed — committing it would itself be the leak.
+#
+# Used by: tools/neo_release.py (release builds refuse without one),
+# tools/publish_desktop.sh (refuses without one), mac/setup.sh (uses one if
+# present). Precedence: --roster, then $NEO_LEAK_ROSTER, then
+# neo/release/leak_roster.txt next to the checkout.
+#
+# One '<kind>: <term>' per line. Kinds:
+#   person        full name               blocks everywhere
+#   person_first  first name              blocks in code, note in comments
+#   org           organisation name       blocks everywhere (case-sensitive)
+#   client        customer short name, acronym or slug, any letter case
+#                 blocks everywhere, comments included
+#   product       product / brand name    blocks in code, note in comments
+#   mailbox       mailbox local part / address   blocks everywhere
+#   domain        your domains (subdomains match too)   blocks everywhere
+#   host          host / registry names   blocks everywhere
+#   ident         internal identifiers (repo orgs, tenant slugs)
+#   path          org-specific filesystem paths, e.g. a credential directory
+#                 (literal substring, blocks everywhere)
+#
+# The shipped detector carries only SHAPES (tokens, phones, keys); every
+# org-specific string - your domains, identity names, registries, credential
+# paths - belongs here.
+#
+# Example values below are fiction — replace them with your own.
+person: Alex Example
+person_first: Alex
+org: Example Corp
+client: excorp
+product: Product1
+mailbox: alex@example.com
+domain: example.com
+host: registry.example.com
+ident: example-corp
+path: /srv/example-corp/credentials

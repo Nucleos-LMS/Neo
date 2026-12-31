@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ brand() }}: the open source AI teammate that does the work and waits for your yes</title>
+  <meta name="description" content="{{ brand() }} connects to your email, calendar, CRM, files and any site you can sign in to, does the work in threads your team shares, and turns every outward action into a card you approve. Open source (Apache-2.0) and self-hostable. Web, Mac and Windows.">
+  <link rel="icon" href="/static/icons/neo-robot.png">
+  <link rel="stylesheet" href="/static/echo-landing/styles.css">
+  <script src="/static/echo-landing/landing.js" defer></script>
+</head>
+<body>
+  <div class="page-aurora" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <nav class="nav">
+    <a class="nav-brand" href="#top">
+      <img src="/static/icons/neo-robot.png" alt="{{ brand() }}" class="nav-logo">
+      <span>{{ brand() }}</span>
+    </a>
+    <div class="nav-links">
+      <a href="#benefits">Why {{ brand() }}</a>
+      <a href="#abilities">Features</a>
+      <a href="#apps">Connections</a>
+      <a href="#security">Security</a>
+      <a href="#open-source">Open source</a>
+      <a href="/blog">Blog</a>
+      <a href="#download">Download</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="#download">Get {{ brand() }}</a>
+    </div>
+  </nav>
+
+  <!-- ============ 01 HERO ============ -->
+  <header class="hero" id="top">
+    <div class="hero-copy">
+      <p class="eyebrow">Your AI teammate</p>
+      <h1>Give {{ brand() }} the work.<br><em>Keep the final say.</em></h1>
+      <p class="lede">{{ brand() }} is an AI teammate that works in the tools
+        you already use: your inbox, calendar, files, CRM and any site you can
+        sign in to. It does the legwork in threads your team can share, and
+        every message, invite or post to anyone else waits for your yes.
+        Open source, and yours to self-host.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="/login">Open in your browser</a>
+        <a class="btn btn-ghost btn-lg" href="#download">Download {{ brand() }}</a>
+      </div>
+      <p class="hero-platforms">Web &middot; macOS{% if dl.win or dl.win_installer %} &middot; Windows{% endif %} &middot; Apache-2.0 &middot; {% if not dl.win and not dl.win_installer %}Windows, {% endif %}iOS and Android coming soon</p>
+    </div>
+    <div class="hero-stage">
+      <div class="screen-frame hero-main">
+        <img src="/static/echo-landing/shots/feature/hero-pane.webp" width="2400" height="1500" fetchpriority="high"
+             alt="{{ brand() }} working in a live browser on a supplier portal while the task thread shows its progress">
+      </div>
+      <div class="phone-frame hero-companion">
+        <img src="/static/echo-landing/shots/feature/hero-phone.webp" width="780" height="1688"
+             alt="Another task on a phone: {{ brand() }} found a meeting time and drafted the email for approval">
+      </div>
+    </div>
+    <p class="hero-note">Real product screens. Demo account, fictional data.</p>
+  </header>
+
+
+  <!-- ============ 01b BENEFITS ============ -->
+  <section class="feature" id="benefits">
+    <div class="feature-head">
+      <p class="eyebrow">Why {{ brand() }}</p>
+      <h2>An assistant you can <em>actually hand work to</em>.</h2>
+      <p class="lede">Most assistants answer questions. {{ brand() }} finishes
+        the job, then stops at the line you drew.</p>
+    </div>
+    <div class="ed-grid">
+      <div class="ed"><h3>You stay in control</h3><p>Anything that goes to someone else, an email, a chat message, an invite or a post, arrives as a card first. You edit, send, schedule or discard it.</p></div>
+      <div class="ed"><h3>It works where you work</h3><p>Ask from the web app, Slack, email or a phone call. It is one assistant with one memory, so a thread started on your laptop can be finished from your phone.</p></div>
+      <div class="ed"><h3>It keeps going without you</h3><p>Long jobs run in the background with a live progress card, and recurring work runs on a schedule. When something needs you, it says so in the thread.</p></div>
+      <div class="ed"><h3>No API required</h3><p>If a site has no connector, {{ brand() }} can use it the way you do, in a real browser on your own computer, signed in from your vault.</p></div>
+      <div class="ed"><h3>Your team, in the same thread</h3><p>Share a task thread with colleagues, or with one outside guest who verifies by email and sees only that thread.</p></div>
+      <div class="ed"><h3>You own the stack</h3><p>{{ brand() }} is Apache-2.0 open source. Run it on your own server, and choose which model does the work.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 BROWSER ============ -->
+  <section class="feature feature-dark" id="browser">
+    <div class="feature-head">
+      <p class="eyebrow">Live browser</p>
+      <h2>The web is your <em>workspace</em>.</h2>
+      <p class="lede">{{ brand() }} works in a real Chrome on your own connected
+        computer, on sites you can sign in to, API or not. Watch every run
+        live and take over whenever you want.</p>
+    </div>
+    <div class="closeup topo-card topo-card-night">
+      <div class="screen-frame glass-panel screen-frame-glow closeup-main reveal">
+        <img src="/static/echo-landing/shots/feature/browser.webp" width="1430" height="1190" loading="lazy"
+             alt="{{ brand() }} driving a supplier portal in a live browser, three invoices downloaded, with Take over and Neo is driving controls">
+      </div>
+      <div class="closeup-side">
+        <figure class="closeup-detail glass-pop reveal">
+          <div class="screen-frame glass-panel"><img src="/static/echo-landing/shots/feature/browser-thread.webp" width="1370" height="750" loading="lazy"
+               alt="The request in the thread and {{ brand() }}'s progress report: three invoices filed, two still open"></div>
+          <figcaption>You ask in the thread. {{ brand() }} reports back while it works.</figcaption>
+        </figure>
+        <p class="closeup-note">Pick the computer it runs on. One tap on <strong>Take over</strong> hands you the wheel.</p>
+      </div>
+    </div>
+    <ul class="pill-row">
+      <li>Runs on your machine, from your network</li>
+      <li>Signs in from your vault without seeing the password</li>
+      <li>Runs recorded for replay</li>
+    </ul>
+  </section>
+
+  <!-- ============ 03 APPROVAL ============ -->
+  <section class="feature split" id="approval">
+    <div class="split-copy">
+      <p class="eyebrow">Approval cards</p>
+      <h2>Done by {{ brand() }}.<br>Decided by you.</h2>
+      <p>Every email, Slack or Teams message, calendar invite or text to
+        anyone else, and every social post, arrives as a card in the thread.
+        Edit it, send it, schedule it or toss it.</p>
+      <p>Ask {{ brand() }} a question in a Slack or Teams group chat and it answers there
+        directly. When you have it write to a group from anywhere else, it
+        drafts and you decide.</p>
+    </div>
+    <div class="split-visual topo-card">
+      <div class="screen-frame glass-panel reveal"><img src="/static/echo-landing/shots/feature/approval.webp" width="2400" height="1500" loading="lazy"
+           alt="A task thread with an email draft card and a calendar invite card waiting for approval"></div>
+      <div class="screen-frame glass-panel glass-pop split-detail reveal"><img src="/static/echo-landing/shots/feature/approval-card.webp" width="1279" height="1017" loading="lazy"
+           alt="Close-up of the email draft card with Discard, Schedule and Send buttons"></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 APPS ============ -->
+  <section class="feature" id="apps">
+    <div class="feature-head">
+      <p class="eyebrow">Connections and apps</p>
+      <h2>Your tools. <em>Working together.</em></h2>
+      <p class="lede">Connect the apps you already use, or describe a new one
+        and {{ brand() }} builds it for you, sandboxed on its own domain and
+        private until you share it.</p>
+    </div>
+    <div class="duo duo-wide">
+      <figure class="reveal">
+        <div class="screen-frame"><img src="/static/echo-landing/shots/feature/apps.webp" width="1600" height="840" loading="lazy"
+             alt="The Apps screen: built-in tools, apps {{ brand() }} built, and eight connected services"></div>
+        <figcaption>Built-in tools, apps {{ brand() }} built, and every connected service in one place.</figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="screen-frame"><img src="/static/echo-landing/shots/feature/add-app.webp" width="1600" height="1016" loading="lazy"
+             alt="Add app: connect an app, build a Neo app, or connect any site or API"></div>
+        <figcaption>No connector? Connect any site or API, or have {{ brand() }} build the app.</figcaption>
+      </figure>
+    </div>
+    <div class="logo-strip" aria-label="Apps {{ brand() }} connects to">
+      <img src="/static/icons/gmail.svg" alt="Gmail">
+      <img src="/static/icons/microsoft.svg" alt="Microsoft 365">
+      <img src="/static/icons/slack.svg" alt="Slack">
+      <img src="/static/icons/google-drive.svg" alt="Google Drive">
+      <img src="/static/icons/notion.svg" alt="Notion">
+      <img src="/static/icons/hubspot.svg" alt="HubSpot">
+      <img src="/static/icons/clickup.svg" alt="ClickUp">
+      <img src="/static/icons/salesforce.svg" alt="Salesforce">
+      <img src="/static/icons/github.svg" alt="GitHub">
+      <img src="/static/icons/youtube.svg" alt="YouTube">
+    </div>
+  </section>
+
+
+  <!-- ============ 04b ABILITIES ============ -->
+  <section class="feature security" id="abilities">
+    <div class="feature-head">
+      <p class="eyebrow">What {{ brand() }} can do</p>
+      <h2>One agent. <em>Every channel.</em></h2>
+      <p class="lede">The same engine answers on every surface, with the same
+        tools, memory and approval cards.</p>
+    </div>
+    <div class="ed-grid topo-card topo-card-night">
+      <div class="ed glass-tile"><h3>Web, email, Slack and phone</h3><p>Start a request anywhere. Phone calls are turned into ordinary threads, so what you say aloud lands in the same place as what you type.</p></div>
+      <div class="ed glass-tile"><h3>Approval cards</h3><p>Email, Slack and Teams messages, calendar holds, texts and social posts are all drafted as cards. {{ brand() }} drafts and you decide.</p></div>
+      <div class="ed glass-tile"><h3>A live browser pane</h3><p>Watch {{ brand() }} work in a browser beside the thread, and take over for the steps only you can do, such as a CAPTCHA.</p></div>
+      <div class="ed glass-tile"><h3>A home VM</h3><p>For sites that do not work from a server, {{ brand() }} can work in a virtual machine on your own Mac, shown as a tab in the same pane, with keyboard and clipboard.</p></div>
+      <div class="ed glass-tile"><h3>Apps it builds for you</h3><p>Describe the tool you wish you had. {{ brand() }} builds it, runs it in a sandbox on its own domain, and keeps it private until you share it.</p></div>
+      <div class="ed glass-tile"><h3>Background work</h3><p>Hours-long jobs run detached, show a live progress card, and wake the thread when they finish. Schedules and reminders run the same way.</p></div>
+      <div class="ed glass-tile"><h3>A credential vault</h3><p>Secrets are entered in the vault, never in chat. {{ brand() }} can sign in with them without reading them back.</p></div>
+      <div class="ed glass-tile"><h3>It can improve itself, with your approval</h3><p>On a self-hosted install, once the owner turns it on, an admin can ask {{ brand() }} to change its own code. The change lands on a branch, passes the test gate, and ships only with an admin&rsquo;s approval, given each time or switched on in advance. A failed deploy rolls back.</p></div>
+      <div class="ed glass-tile"><h3>Skills and memory</h3><p>Say &ldquo;remember this&rdquo; and it becomes a standing rule. Teach a procedure once and it is read back every time it applies.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 TASKS ============ -->
+  <section class="feature feature-tint" id="tasks">
+    <div class="feature-head">
+      <p class="eyebrow">Tasks and schedules</p>
+      <h2>Work that <em>keeps moving</em>.</h2>
+      <p class="lede">Every request becomes a task thread your team can share.
+        Long jobs run in the background and report back in the same thread.</p>
+    </div>
+    <div class="duo topo-card">
+      <figure class="reveal">
+        <div class="screen-frame glass-panel"><img src="/static/echo-landing/shots/feature/tasks.webp" width="1600" height="1056" loading="lazy"
+             alt="The task list: kickoff scheduling, vendor invoices, a launch plan and a morning brief"></div>
+        <figcaption class="glass-callout"><strong>Delegate:</strong> schedule a kickoff, collect invoices or pull CRM numbers for a board deck.</figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="screen-frame glass-panel"><img src="/static/echo-landing/shots/feature/scheduled.webp" width="1600" height="968" loading="lazy"
+             alt="Scheduled tasks: a weekday morning brief, monthly invoice filing, a weekly pipeline summary"></div>
+        <figcaption class="glass-callout"><strong>Automate:</strong> morning briefs, monthly invoice filing and weekly pipeline summaries.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 06 VOICE AND MOBILE ============ -->
+  <section class="feature split split-reverse" id="voice">
+    <div class="split-copy">
+      <p class="eyebrow">Voice and mobile</p>
+      <h2>Just tell {{ brand() }}<br>what you need.</h2>
+      <p>Talk to {{ brand() }} hands-free while you drive or walk, call your
+        team&rsquo;s {{ brand() }} line by phone, or pick up any thread on
+        another device. One memory across the web app, the desktop app, Slack,
+        email and the phone.</p>
+      <p class="fine">Shown: {{ brand() }} in a mobile browser. Native iPhone and Android apps are coming soon.</p>
+    </div>
+    <div class="phones topo-card">
+      <div class="phone-frame reveal"><img src="/static/echo-landing/shots/feature/voice-phone.webp" width="780" height="1688" loading="lazy"
+           alt="Hands-free voice mode on a phone"></div>
+    </div>
+  </section>
+
+  <!-- ============ 07 SECURITY ============ -->
+  <section class="feature security" id="security">
+    <div class="feature-head">
+      <p class="eyebrow">Security and ownership</p>
+      <h2>Your work stays <em>in your hands</em>.</h2>
+    </div>
+    <div class="ed-grid topo-card topo-card-night">
+      <div class="ed glass-tile"><h3>A vault it can use, not read</h3><p>{{ brand() }} signs in to sites from your encrypted vault without ever seeing the password.</p></div>
+      <div class="ed glass-tile"><h3>You control what gets sent</h3><p>Messages to anyone else and public posts arrive as approval cards. Ask {{ brand() }} a question in a group chat and it answers there without a card.</p></div>
+      <div class="ed glass-tile"><h3>Pick your model</h3><p>Run a task on Claude, GPT, Gemini or Groq. {{ brand() }}&rsquo;s own tools and cards work with all of them.</p></div>
+      <div class="ed glass-tile"><h3>Your own instance</h3><p>Your connections and history live in your instance. Apps stay private unless you share them.</p></div>
+      <div class="ed glass-tile"><h3>Memory and skills</h3><p>Say &ldquo;remember this&rdquo; and it becomes a standing rule. Teach a procedure once and it follows it every time.</p></div>
+      <div class="ed glass-tile"><h3>Shared threads, guest links</h3><p>Bring your team into a thread. Share one thread with an outside guest who verifies by email and sees only that.</p></div>
+    </div>
+  </section>
+
+  {% if screenshots %}
+  <!-- ============ MORE SCREENSHOTS ============ -->
+  <section class="shots" id="screenshots">
+    <p class="eyebrow">See it</p>
+    <h2>Built for real work.</h2>
+    <div class="shot-grid">
+      {% for shot in screenshots %}
+      <figure class="shot">
+        <img src="{{ shot.src }}" alt="{{ shot.caption or brand() ~ ' screenshot' }}" loading="lazy">
+        {% if shot.caption %}<figcaption>{{ shot.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ============ DOWNLOAD ============ -->
+  <section class="download" id="download">
+    <div class="download-inner">
+    <p class="eyebrow">Download</p>
+    <h2>Put {{ brand() }} to work.</h2>
+    <p class="lede">The desktop app is the full web app plus the local browser
+      {{ brand() }} uses to work on sites that need your sign-in. It keeps itself
+      up to date{% if dl.version %} (current version {{ dl.version }}){% endif %}.</p>
+
+    <div class="dl-grid">
+      <div class="dl-card">
+        <div class="dl-os">Browser</div>
+        <p>Nothing to install. Works in Chrome, Safari, Edge and Firefox, and
+          can be installed as an app from the browser menu.</p>
+        <a class="btn btn-primary" href="/login">Open {{ brand() }}</a>
+      </div>
+
+      <div class="dl-card">
+        <div class="dl-os">macOS</div>
+        {% if dl.mac %}
+        <p>Apple Silicon and Intel. Paste this into Terminal; it picks the right
+          build and installs to Applications.</p>
+        <div class="dl-cmd">
+          <code id="cmd-mac">curl -fsSL {{ install_origin }}/static/desktop/install.sh | bash</code>
+          <button class="copy-btn" type="button" data-copy="cmd-mac">Copy</button>
+        </div>
+        {% if dl.mac_zip_arm64 or dl.mac_zip_x64 %}
+        <p class="dl-note">Or download the app:
+          {% if dl.mac_zip_arm64 %}<a href="/static/desktop/{{ dl.mac_zip_arm64 }}">Apple Silicon</a>{% endif %}
+          {% if dl.mac_zip_arm64 and dl.mac_zip_x64 %}&middot;{% endif %}
+          {% if dl.mac_zip_x64 %}<a href="/static/desktop/{{ dl.mac_zip_x64 }}">Intel</a>{% endif %}</p>
+        {% endif %}
+        {% else %}
+        <p class="dl-unavailable">The Mac app is not published on this server yet.
+          Use {{ brand() }} in your browser for now.</p>
+        {% endif %}
+      </div>
+
+      <div class="dl-card">
+        <div class="dl-os">Windows{% if not dl.win and not dl.win_installer %} <span class="soon-chip">Coming soon</span>{% endif %}</div>
+        {% if dl.win_installer %}
+        <p>Windows 10 and 11, x64. Download and follow the short installer. No admin
+          rights needed.</p>
+        <a class="btn btn-primary" href="/static/desktop/{{ dl.win_installer }}">Download for Windows</a>
+        {% endif %}
+        {% if dl.win %}
+        <p class="dl-note">{% if dl.win_installer %}Rolling out to a team? {% endif %}In PowerShell:</p>
+        <div class="dl-cmd">
+          <code id="cmd-win">irm {{ install_origin }}/static/desktop/install.ps1 | iex</code>
+          <button class="copy-btn" type="button" data-copy="cmd-win">Copy</button>
+        </div>
+        {% endif %}
+        {% if not dl.win and not dl.win_installer %}
+        <p class="dl-unavailable">Use {{ brand() }} in your browser for now.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dl-soon-row">
+      <div class="dl-card dl-card-soon">
+        <div class="dl-os">iPhone and iPad <span class="soon-chip">Coming soon</span></div>
+        <p>Use it today: open {{ brand() }} in Safari, tap Share, then
+          <strong>Add to Home Screen</strong>.</p>
+      </div>
+
+      <div class="dl-card dl-card-soon">
+        <div class="dl-os">Android <span class="soon-chip">Coming soon</span></div>
+        <p>Use it today: open {{ brand() }} in Chrome and tap
+          <strong>Install app</strong>.</p>
+      </div>
+    </div>
+
+    <figure class="devices-shot reveal">
+      <div class="screen-frame"><img src="/static/echo-landing/shots/feature/devices.webp" width="1375" height="605" loading="lazy" alt="Connected devices in {{ brand() }} settings: a MacBook and a Windows PC, both online"></div>
+    </figure>
+    </div>
+  </section>
+
+  <!-- ============ OPEN SOURCE ============ -->
+  <section class="feature feature-tint" id="open-source">
+    <div class="feature-head">
+      <p class="eyebrow">Open source</p>
+      <h2>Run it on <em>your own server</em>.</h2>
+      <p class="lede">{{ brand() }} is licensed under the Apache License 2.0
+        and is being published as open source. Self-host it, read every line,
+        and change what you need.</p>
+    </div>
+    <div class="ed-grid">
+      <div class="ed"><h3>Self-host in one install</h3><p>Install on a fresh Ubuntu 24.04 server from source in a few commands. The release is signed with a key made on your own server.</p></div>
+      <div class="ed"><h3>Signed releases</h3><p>The installer refuses any release whose signature or checksum does not verify, and refuses one older than what you already run.</p></div>
+      <div class="ed"><h3>Your data stays with you</h3><p>Your connections, threads and files live on your server. Security reports go to the contact in the repository&rsquo;s security policy.</p></div>
+    </div>
+    <ul class="pill-row">
+      <li>Apache-2.0</li>
+      <li>Self-hosted</li>
+      <li><a href="https://yourneo.ai/docs/self-host/">Set up your own server</a></li>
+      <li><a href="https://yourneo.ai/docs/">Docs</a></li>
+      <li><a href="https://github.com/Nucleos-LMS/Neo">github.com/Nucleos-LMS/Neo</a></li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <img src="/static/icons/neo-robot.png" alt="" class="nav-logo">
+      <span>{{ brand() }}{% if org_name %}, a {{ org_name }} product{% endif %}</span>
+    </div>
+    <div class="footer-links">
+      <a href="/login">Sign in</a>
+      <a href="#download">Download</a>
+      <a href="#security">Security</a>
+      <a href="#open-source">Open source</a>
+      <a href="/blog">Engineering blog</a>
+      <a href="/privacy">Privacy policy</a>
+      {% if org_name and org_domain %}<a href="https://www.{{ org_domain }}">{{ org_name }}</a>{% endif %}
+    </div>
+  </footer>
+
+</body>
+</html>

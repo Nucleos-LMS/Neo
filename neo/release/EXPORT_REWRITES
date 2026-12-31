@@ -1,0 +1,4 @@
+# Literal rewrites applied to every text file of a SOURCE export
+# (tools/neo_release.py rewrite DIR). One "old<TAB>new" per line.
+# This deployment's deploy branch is not the public default.
+unify/identity-vault-p0	main

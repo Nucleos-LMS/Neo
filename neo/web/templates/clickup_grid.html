@@ -1,0 +1,52 @@
+<div id="clickup-grid" class="clickup-grid">
+    {% if error %}
+    <p class="empty warn">{{ error }}</p>
+    {% elif not cards %}
+    <p class="empty">No ClickUp tasks for the current filters.</p>
+    {% else %}
+    <ul class="clickup-card-list">
+        {% for c in cards %}
+        <li class="clickup-card clickup-card-{{ c.status | replace(' ', '-') }}"
+            data-task-id="{{ c.id }}">
+            <div class="clickup-head">
+                {% if c.url %}
+                <a class="clickup-title" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.name }}</a>
+                {% else %}
+                <span class="clickup-title">{{ c.name }}</span>
+                {% endif %}
+                {% if c.priority %}
+                <span class="clickup-priority clickup-priority-{{ c.priority }}">{{ c.priority }}</span>
+                {% endif %}
+                <span class="clickup-status"
+                      {% if c.status_color %}style="border-color: {{ c.status_color }};"{% endif %}>
+                    {{ c.status }}
+                </span>
+            </div>
+            <div class="clickup-body">
+                {% if c.assignees %}
+                <span class="clickup-assignees">
+                    {% for a in c.assignees %}
+                    <span class="clickup-avatar" title="{{ a.name }}">{{ a.initials }}</span>
+                    {% endfor %}
+                </span>
+                {% endif %}
+                {% if c.due_date %}
+                <time class="clickup-due" datetime="{{ c.due_date_raw }}">due {{ c.due_date }}</time>
+                {% endif %}
+                {% if c.folder_name or c.list_name %}
+                <span class="clickup-breadcrumb">
+                    {% if c.folder_name %}{{ c.folder_name }} /{% endif %}
+                    {% if c.list_name %}{{ c.list_name }}{% endif %}
+                </span>
+                {% endif %}
+            </div>
+            {% if c.url %}
+            <div class="clickup-actions">
+                <a class="clickup-open-link" href="{{ c.url }}" target="_blank" rel="noopener">Open in ClickUp →</a>
+            </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ brand() }}{% endblock %}
+{% block content %}
+<section class="home">
+    <h1>{{ brand() }}</h1>
+
+    <ul class="home-stats">
+        <li class="home-stat home-stat-in-flight" data-stat="tasks_in_flight">
+            <a href="/tasks">
+                <span class="home-stat-num">{{ summary.tasks_in_flight }}</span>
+                <span class="home-stat-label">tasks in flight</span>
+            </a>
+        </li>
+        <li class="home-stat home-stat-drafts" data-stat="drafts_pending">
+            <a href="/tasks?type=drafts">
+                <span class="home-stat-num">{{ summary.drafts_pending }}</span>
+                <span class="home-stat-label">drafts pending send</span>
+            </a>
+        </li>
+        <li class="home-stat home-stat-new" data-stat="new_since_triage">
+            <a href="/tasks?status=new">
+                <span class="home-stat-num">{{ summary.new_since_triage }}</span>
+                <span class="home-stat-label">new since last triage</span>
+            </a>
+        </li>
+        <li class="home-stat home-stat-meetings" data-stat="meetings_today">
+            <a href="/files?since=today">
+                <span class="home-stat-num">{{ summary.meetings_today }}</span>
+                <span class="home-stat-label">meetings today</span>
+            </a>
+        </li>
+    </ul>
+
+    <section class="home-recent">
+        <h2>Last activity</h2>
+        {% if not summary.recent %}
+        <p class="empty">Nothing recent yet.</p>
+        {% else %}
+        <ul class="task-list task-list-compact">
+            {% for t in summary.recent %}
+            <li class="task-card task-card-{{ t.source }}" data-task-source="{{ t.source }}">
+                <span class="task-source-chip chip-{{ t.source }}">{{ t.source }}</span>
+                <span class="task-summary">{{ t.title }}</span>
+                {% if t.freshness %}<time datetime="{{ t.freshness }}">{{ t.freshness }}</time>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

@@ -1,0 +1,186 @@
+/* Neo engineering blog. Sits on styles.css (tokens, nav, footer, buttons,
+ * the ocean-topo backdrop and aurora); this file only adds the blog's own
+ * pieces. Same CSP rule: all styling lives in a file, never inline. */
+
+.blog .nav-links a[aria-current="page"] { color: #fff; }
+
+/* ---------- Header band: the landing's night sky, shorter ---------- */
+.blog-hero { padding: clamp(3rem, 7vw, 5.2rem) var(--pad-x) clamp(2.6rem, 5vw, 3.8rem); }
+.blog-hero .hero-sky { height: 100%; }
+.blog-hero .hero-sky { background-image:
+  radial-gradient(60% 55% at 50% 0%, rgba(0, 153, 184, 0.30) 0%, rgba(0, 153, 184, 0) 70%),
+  url('img/ocean-topo-dark.svg'),
+  linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%); }
+.blog-hero .hero-sky::after { top: auto; bottom: 0; }
+.blog-hero h1 { font-size: clamp(2.3rem, 5.2vw, 4rem); }
+.blog-hero .lede { margin: 1.1rem auto 0; }
+.blog-hero-post h1.post-title { font-size: clamp(2rem, 4.6vw, 3.2rem); max-width: 22em; margin: 0 auto; }
+.blog-hero-post .lede { font-size: clamp(1.02rem, 1.5vw, 1.18rem); }
+.crumb { color: var(--teal-glow); }
+.crumb:hover { color: #fff; }
+.post-byline { margin-top: 1.4rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.72); }
+.post-byline span { color: #fff; font-weight: 600; }
+
+/* ---------- Layout ---------- */
+.blog-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.4rem) var(--pad-x) clamp(3rem, 7vw, 5rem);
+}
+.glass-panel {
+  background: var(--glass-sheen), var(--glass-fill);
+  border-radius: 24px;
+  box-shadow: var(--glass-edge), var(--glass-drop);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+}
+
+/* ---------- Index ---------- */
+.post-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+.post-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--glass-sheen), var(--article-fill);
+  box-shadow: var(--glass-edge), var(--glass-drop);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.post-card:hover { transform: translateY(-2px); }
+.post-card::before {
+  content: "";
+  position: absolute; left: 1.5rem; top: 0;
+  width: 2.4rem; height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--stripe);
+  z-index: 1;
+}
+.post-card-lead { grid-column: 1 / -1; }
+.post-card-link { display: block; color: inherit; height: 100%; }
+.post-card-lead .post-card-link { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.post-card-lead .post-card-cover { height: 100%; aspect-ratio: auto; }
+.post-card-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.post-card-body { padding: 1.5rem 1.6rem 1.7rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.post-card h2 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.18; }
+.post-card-lead h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.post-card-summary { color: var(--ink-soft); font-size: 0.98rem; }
+.post-card-more { margin-top: 0.4rem; font-weight: 600; font-size: 0.92rem; color: var(--accent-text); }
+.post-card:hover .post-card-more { text-decoration: underline; }
+.post-meta { font-size: 0.82rem; color: var(--ink-muted); letter-spacing: 0.01em; }
+
+.blog-empty { text-align: center; padding: clamp(2.2rem, 6vw, 4rem) var(--pad-x); max-width: 720px; margin: 0 auto 1.6rem; background: var(--glass-sheen), var(--article-fill); }
+.blog-empty h2 { margin-bottom: 0.9rem; }
+.blog-empty p { color: var(--ink-soft); max-width: 34em; margin: 0 auto; }
+.blog-empty-actions { margin-top: 1.6rem !important; display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Post ---------- */
+.post {
+  max-width: 760px;
+  margin: calc(-1 * clamp(2.6rem, 5vw, 3.8rem) + 0px) auto 0;
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--glass-sheen), var(--article-fill);
+}
+.post-cover { width: 100%; border-radius: 14px; margin-bottom: 1.8rem; box-shadow: var(--shadow-soft); }
+.post-back { max-width: 760px; margin: 1.6rem auto 0; }
+
+.prose { font-size: 1.1rem; line-height: 1.75; color: var(--ink); overflow-wrap: break-word; }
+.prose > * + * { margin-top: 1.15em; }
+.prose h2, .prose h3, .prose h4 { color: var(--ink); line-height: 1.2; letter-spacing: -0.02em; margin-top: 2.1em; scroll-margin-top: 80px; }
+.prose h2 { font-size: 1.7rem; }
+.prose h3 { font-size: 1.3rem; }
+.prose h4 { font-size: 1.1rem; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.6em; }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prose a:hover { text-decoration-thickness: 2px; }
+.prose ul, .prose ol { padding-left: 1.5em; }
+.prose li + li { margin-top: 0.4em; }
+.prose li > ul, .prose li > ol { margin-top: 0.4em; }
+.prose blockquote {
+  border-left: 3px solid var(--teal);
+  padding: 0.2em 0 0.2em 1.2em;
+  color: var(--ink-soft);
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 1.3em; line-height: 1.5;
+}
+.prose hr { border: 0; height: 2px; background: var(--stripe); opacity: 0.6; margin: 2.4em 0; }
+.prose img { border-radius: 12px; margin-inline: auto; box-shadow: var(--shadow-soft); }
+.prose code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--teal-tint);
+  color: var(--ink);
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+}
+.prose pre {
+  background: var(--code-bg);
+  color: #E6EEF8;
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  box-shadow: var(--glass-edge);
+  -webkit-overflow-scrolling: touch;
+}
+.prose pre code { background: none; color: inherit; padding: 0; font-size: inherit; border-radius: 0; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.96rem; display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line2); }
+.prose th { font-weight: 700; color: var(--ink); }
+
+/* ---------- Footer extra ---------- */
+.footer-legal { flex-basis: 100%; font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); }
+
+/* ---------- Tokens used above ---------- */
+:root { --article-fill: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.74)); }
+@media (prefers-color-scheme: dark) {
+  :root { --article-fill: linear-gradient(150deg, rgba(10, 26, 47, 0.78), rgba(10, 26, 47, 0.62)); }
+  .prose code { background: rgba(34, 211, 238, 0.14); color: #BDEFF8; }
+}
+
+@media (max-width: 900px) {
+  .post-grid { grid-template-columns: minmax(0, 1fr); }
+  .post-card-lead .post-card-link { display: block; }
+  .post-card-lead .post-card-cover { aspect-ratio: 16 / 9; height: auto; }
+}
+@media (max-width: 520px) {
+  .prose { font-size: 1.04rem; line-height: 1.7; }
+  .post { border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .post-card { transition: none; } }
+
+/* ---------- Landing v3 base ----------
+ * The landing stylesheet now draws a light hero on the ocean-topo + aurora
+ * backdrop (no dark night sky). The blog was first cut against the older
+ * sheet, so it carries the few tokens it relies on and wears the same light
+ * hero in both colour schemes. */
+.blog {
+  --night: #071426;
+  --night-2: #0D2140;
+  --teal-glow: #22D3EE;
+  --teal-tint: #CFFAFE;
+  --line2: #CBD5E1;
+  --stripe: linear-gradient(90deg, #0099B8 0%, #119A96 28%, #10B981 52%, #F59E0B 80%, #EF6C3A 100%);
+  --shadow-soft: 0 2px 12px rgba(16, 46, 80, 0.07);
+  --pad-x: clamp(1.2rem, 5vw, 4rem);
+}
+@media (prefers-color-scheme: dark) {
+  .blog {
+    --line2: rgba(255, 255, 255, 0.22);
+    --teal-tint: rgba(34, 211, 238, 0.16);
+  }
+}
+.blog .nav-links a[aria-current="page"] { color: var(--accent-text); }
+.blog-hero .hero-sky { display: none; }
+.crumb { color: var(--accent-text); }
+.crumb:hover { color: var(--ink); }
+.post-byline { color: var(--ink-muted); }
+.post-byline span { color: var(--ink); }
+.footer-legal { color: var(--ink-muted); }

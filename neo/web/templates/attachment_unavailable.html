@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Can't open this file — {{ brand() }}</title>
+  <link rel="stylesheet" href="/static/login.css?v=8">
+  <link rel="icon" type="image/png" href="/app/echo-icon.png">
+  <meta name="theme-color" content="#FBFAF7">
+</head>
+<body class="login-page" data-neo-page="attachment-unavailable">
+  <div class="login-orbs" aria-hidden="true"><span class="orb"></span><span class="orb"></span><span class="orb"></span></div>
+  <main class="login-card">
+    <img class="login-logo" src="/app/echo-icon.png" alt="{{ brand() }}">
+
+    <span class="deny-badge"><span class="dot"></span> Can't open this file</span>
+
+    <h1 class="login-title">This file isn't available <em>here</em></h1>
+    <p class="login-lede">
+      {% if email %}
+      It may have been removed, or it belongs to a thread this account
+      isn&rsquo;t on. If it&rsquo;s yours, switch to the account that owns
+      the thread.
+      {% else %}
+      This link has expired or the file was removed. Open {{ brand() }} to
+      find it in its thread.
+      {% endif %}
+    </p>
+
+    {% if email %}
+    <p style="margin: 0 0 24px;">
+      Signed in as <span class="deny-email">{{ email }}</span>
+    </p>
+    {% endif %}
+
+    <div class="providers">
+      {% if switch_url %}
+      <a class="provider accent" href="{{ switch_url }}">Switch account</a>
+      {% endif %}
+      <a class="provider" href="/app/">Open {{ brand() }}</a>
+    </div>
+  </main>
+  <script src="/static/login-orbs.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+# {{LEGACY_HOST}} — where this instance USED to live. Browser page loads
+# (GET/HEAD of /, /app/..., /t/..., /static/ pages) 301 to {{BASE}}. EVERYTHING ELSE keeps
+# being served right here, unredirected: /api/*, OAuth callbacks (one
+# exception: a session-less connect callback, below), webhooks
+# (Slack, Twilio, Teams, mail), the desktop bridge, WebSockets, /healthz,
+# installers, and links already sent in email (/approve, /deny, /mail).
+# A redirect would turn a webhook POST into a GET and drop its body.
+server {
+    server_name {{LEGACY_HOST}};
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'" always;
+
+    location = / {
+        if ($neo_page_method) { return 301 {{BASE}}$request_uri; }
+{{PROXY}}
+    }
+    location = /app { return 301 {{BASE}}/app/; }
+    # Open tabs still running old JS fetch their (module) chunks from here; a
+    # cross-origin redirect would fail CORS and white-screen them. Serve them.
+    location /app/assets/ {
+        # Not to a browser that fetches early: see neo/web/early_load_guard.py.
+        set $neo_early "$http_sec_purpose $http_purpose $http_x_purpose $http_x_moz";
+        if ($neo_early ~* "prefetch|prerender") { return 503; }
+        root {{SPA_ROOT}};
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Vary "Sec-Purpose" always;
+    }
+    # Update-check files of an installed PWA (the service worker itself is
+    # /sw.js, proxied below, never redirected: a SW script may not redirect).
+    location ~ ^/app/(version\.json|manifest\.webmanifest)$ {
+        # Not to a browser that fetches early: see neo/web/early_load_guard.py.
+        set $neo_early "$http_sec_purpose $http_purpose $http_x_purpose $http_x_moz";
+        if ($neo_early ~* "prefetch|prerender") { return 503; }
+        root {{SPA_ROOT}};
+        try_files $uri =404;
+        add_header Cache-Control "no-cache" always;
+        add_header Vary "Sec-Purpose" always;
+    }
+    location /app/ {
+        if ($neo_page_method) { return 301 {{BASE}}$request_uri; }
+        root {{SPA_ROOT}};
+        try_files $uri $uri/ /app/index.html;
+        add_header Cache-Control "no-cache" always;
+    }
+    # OAuth "connect" callbacks whose provider still has THIS host's redirect
+    # URI registered. The flow's state lives in the HOST-ONLY vulcan_session
+    # cookie, so a connect started on {{BASE}} arrives here with no session
+    # and would 401. No session here = it came from the public host: 302 to
+    # the same URL (code + state intact) there, where the cookie is. A browser
+    # that still has a session on this host is served here as before.
+    # Drop once every provider's redirect URI points at the public host.
+    location ~ ^/(auth/(slack|notion|salesforce|github)|connections/github)/callback$ {
+        if ($cookie_vulcan_session = "") { return 302 {{BASE}}$request_uri; }
+{{PROXY}}
+    }
+    # Published static pages (site previews, newsletters) are page loads too:
+    # links agents wrote with this host move to {{BASE}}. Their CSS/JS/images
+    # (anything not ending in .html/.htm or /) keep being served here.
+    location ~ ^/static/.*(\.html?|/)$ {
+        if ($neo_page_method) { return 301 {{BASE}}$request_uri; }
+{{PROXY}}
+    }
+    location /t/ {
+        if ($neo_page_method) { return 301 {{BASE}}$request_uri; }
+{{PROXY}}
+    }
+
+    location / {
+{{PROXY}}
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    listen 443 ssl http2;
+{{TLS:LEGACY_HOST}}
+}
+
+server {
+    listen 80;
+    server_name {{LEGACY_HOST}};
+    return 301 https://$host$request_uri;
+}

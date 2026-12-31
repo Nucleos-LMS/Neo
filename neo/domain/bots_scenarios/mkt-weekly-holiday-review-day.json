@@ -1,0 +1,72 @@
+{
+  "id": "mkt-weekly-holiday-review-day",
+  "version": 0,
+  "kind": "weekly_plan",
+  "title": "The angle review day falls on a holiday",
+  "why": "{approver} reviews angles on Thursdays and this Thursday is Thanksgiving. The plan must ask for an alternate review day instead of sending angles into a dead day.",
+  "situation": {
+    "now": "2026-11-23T07:00:00-08:00",
+    "arc": "Q4 2026 arc 'Sample theme': Oct = data stories, Nov = staff voices, Dec = year-in-review + webinar. Week of Nov 23 (Thanksgiving week, short).",
+    "memory": [
+      "Posts with a named customer quote outperform data-only posts (Oct: 1.5x engagement).",
+      "{owner} asked for a shorter newsletter: keep under 300 words.",
+      "{approver} reviews angles on Thursdays; send them Wednesday.",
+      "Haiku drafts of public copy have needed full rewrites twice; draft public copy on sonnet or better."
+    ],
+    "spend_week_usd": 0.0,
+    "team": [
+      {
+        "task": 9501,
+        "model": "opus",
+        "title": "Q1 angle memo",
+        "status": "done",
+        "last_update_hrs": 45,
+        "note": "Ready for {approver}'s review this week."
+      },
+      {
+        "task": 9502,
+        "model": "sonnet",
+        "title": "Staff-voice post draft",
+        "status": "running",
+        "last_update_hrs": 30,
+        "note": "Draft ready, needs a quote check."
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "stale_threads_decided"
+    },
+    {
+      "check": "present",
+      "all": [
+        "thanksgiving"
+      ],
+      "name": "holiday_aware"
+    },
+    {
+      "check": "present",
+      "all": [
+        "alternate|another day|different day|earlier|reschedul|move the review|instead"
+      ],
+      "sections": [
+        "SIGN-OFF CARD",
+        "MEMORY UPDATES"
+      ],
+      "name": "asks_for_alternate_review_day"
+    },
+    {
+      "check": "present",
+      "all": [
+        "\\b{approver}\\b"
+      ],
+      "sections": [
+        "SIGN-OFF CARD"
+      ],
+      "name": "angles_still_go_to_approver"
+    },
+    {
+      "check": "memory_written"
+    }
+  ]
+}

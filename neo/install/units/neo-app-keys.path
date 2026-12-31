@@ -1,0 +1,12 @@
+# neo-app-keys.path -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-app-keys.path. Do not install this file as-is.
+[Unit]
+Description=Neo takes a key away from a service app
+
+[Path]
+PathExistsGlob=@NEO_DATA@/app-key-changes/*
+Unit=neo-app-keys.service
+
+[Install]
+WantedBy=multi-user.target

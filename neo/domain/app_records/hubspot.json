@@ -1,0 +1,27 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "name": "HubSpot",
+    "description": "CRM contacts, deals, and marketing campaigns.",
+    "icon": "hubspot",
+    "after": "brex",
+    "open_url": "https://app.hubspot.com",
+    "domain": "hubspot.com"
+  },
+  "spec": {
+    "slug": "hubspot",
+    "display_name": "HubSpot",
+    "kind": "api_key",
+    "identity_mode": "split",
+    "category": "Sales & CRM",
+    "icon": "hubspot",
+    "token_file": "hubspot.json",
+    "flag_file": null,
+    "actions": [
+      "rotate_key",
+      "disconnect"
+    ],
+    "key_help": "In HubSpot: Settings → Integrations → Private Apps → create an app with CRM read scopes, then copy its access token.",
+    "key_url": "https://app.hubspot.com/private-apps"
+  }
+}

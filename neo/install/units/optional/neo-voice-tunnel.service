@@ -1,0 +1,27 @@
+# neo-voice-tunnel.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-voice-tunnel.service. Do not install this file as-is.
+[Unit]
+Description=Neo voice cloudflared quick-tunnel (auto Twilio re-point, self-healing)
+# Not while a restore of the data is half done (neo_restore.py)
+AssertPathExists=!@NEO_PREFIX@/restore-not-finished.json
+After=network-online.target neo-voice.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@NEO_USER@
+Group=@NEO_USER@
+Environment=NEO_HOME=@NEO_HOME@
+Environment=NEO_DATA=@NEO_DATA@
+Environment=HOME=@NEO_DATA@/home
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=@NEO_ETC@/neo.env
+WorkingDirectory=@NEO_HOME@
+ExecStart=@NEO_HOME@/tools/voice_tunnel_run.sh
+Restart=always
+RestartSec=5
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

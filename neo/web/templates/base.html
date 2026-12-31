@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    {# viewport-fit=cover — opt in to the iPhone notch / safe-area-inset
+       padding the iOS-polish CSS reads. Without it the page sits inside
+       the safe area and the dark bg doesn't bleed under the notch. #}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block title %}{{ brand() }}{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css?v={{ asset_version }}">
+
+    {# --- PWA: manifest + iOS home-screen polish (ticket
+         vulcan-cross-platform-pwa-then-native, acceptance #4 + #8) --- #}
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0e1116">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png">
+    {# The apple-prefixed form is deprecated as of 2026 — Safari logs a
+       console warning. Keep both during the transition: older iOS
+       Safari still wants the apple-prefixed one, current Safari +
+       Chromium read the unprefixed name. #}
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="{{ brand() }}">
+
+    <script src="/static/htmx.min.js" defer></script>
+    {# CSP-safe Alpine build: refuses inline expression evaluation, lets
+       us drop 'unsafe-eval' / 'unsafe-inline' from script-src. All
+       x-data references must resolve to a component registered in
+       /static/js/alpine-init.js — keep that file in sync.
+
+       LOAD ORDER MATTERS: alpine-init.js MUST come before the Alpine
+       CDN so its `alpine:init` listener registers BEFORE Alpine
+       dispatches that event. Defer scripts run in document order;
+       reversing this breaks every x-data="kebab" / "rotateKey" block
+       and leaves kebab dropdowns rendering open (incident). #}
+    <script src="/static/js/alpine-init.js" defer></script>
+    <script src="/static/js/alpine-csp-3.17.6.min.js" defer></script>
+    {# xterm.js is intentionally loaded but unused in V1 — V3 wires PTY tabs against it. #}
+</head>
+<body{% if user %} data-user-authed="1"{% endif %}>
+    <header class="topbar">
+        <span class="brand">{{ brand() }}</span>
+        {% if user %}
+            {# Neo Object IA (vulcan-echo-object-architecture): top-level
+               surfaces are Home / Tasks / Files / Skills / Integrations.
+               Per-source tabs (ClickUp, etc.) are intentionally NOT here —
+               they fold into Tasks/Files via source chips. /clickup
+               survives as a 301 → /tasks?source=clickup. #}
+            <nav class="topnav">
+                <a href="/"
+                   class="topnav-link {% if request.url.path == '/' %}topnav-link-active{% endif %}">Home</a>
+                <a href="/tasks"
+                   class="topnav-link {% if request.url.path == '/tasks' %}topnav-link-active{% endif %}">Tasks</a>
+                <a href="/files"
+                   class="topnav-link {% if request.url.path == '/files' %}topnav-link-active{% endif %}">Files</a>
+                <a href="/skills"
+                   class="topnav-link {% if request.url.path == '/skills' %}topnav-link-active{% endif %}">Skills</a>
+                <a href="/integrations"
+                   class="topnav-link {% if request.url.path.startswith('/integrations') %}topnav-link-active{% endif %}">Integrations</a>
+                <a href="/vault"
+                   class="topnav-link {% if request.url.path.startswith('/vault') %}topnav-link-active{% endif %}">Vault</a>
+            </nav>
+            <span class="who">{{ user.email }}</span>
+            <form action="/logout" method="post" class="logout-form">
+                <button type="submit">Sign out</button>
+            </form>
+        {% endif %}
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {# --- Install prompt banners (acceptance #6) --- #}
+    {% if user %}
+    <div id="echo-install-ios" class="pwa-install pwa-install-ios" hidden>
+        <span>Install {{ brand() }}: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</span>
+        <button type="button" data-action="dismiss">Dismiss</button>
+    </div>
+    <div id="echo-install-android" class="pwa-install pwa-install-android" hidden>
+        <span>Install {{ brand() }} as an app for faster access.</span>
+        <button type="button" data-action="install">Install</button>
+        <button type="button" data-action="dismiss">Not now</button>
+    </div>
+    {% endif %}
+
+    {# Service worker registration + install + push (PWA acceptances
+       #5/#6/#7). Extracted to /static/js/pwa.js so we can ship under a
+       strict CSP — the auth gate now reads <body data-user-authed>
+       instead of `{% if user %}` interpolated into JS. #}
+    <script src="/static/js/pwa.js" defer></script>
+</body>
+</html>

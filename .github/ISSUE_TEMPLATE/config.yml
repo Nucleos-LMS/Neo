@@ -1,0 +1,3 @@
+# Security reports do NOT go in public issues: see SECURITY.md in the repo root.
+# (GitHub also links the repository's security policy from the new-issue page.)
+blank_issues_enabled: false

@@ -1,0 +1,6 @@
+# The tunnel programs bundled into the desktop app: sha256, file, version.
+# From the checksums Cloudflare publishes with each release (for a Mac, of the
+# program inside the .tgz). To move to a newer one, change its line here.
+9a0b19f67dc7a3011bc6b972c7ce06a5fcea8784ac6bd599ffa382ea4aeb5a6e cloudflared-darwin-arm64 2026.9.1
+1ea07ae775b03236bd6be18ca1848d6bdc4af2f4f3bce398823b5a36e5761b75 cloudflared-darwin-amd64 2026.9.1
+f096265ec2fcbe9bb6e2d64268db167ced3fcbb83d894bdb9e2fcdb26f2ea7e2 cloudflared-windows-amd64.exe 2026.9.3

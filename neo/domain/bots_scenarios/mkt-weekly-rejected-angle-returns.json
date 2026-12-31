@@ -1,0 +1,53 @@
+{
+  "id": "mkt-weekly-rejected-angle-returns",
+  "version": 0,
+  "kind": "weekly_plan",
+  "title": "A thread tries to revive a rejected angle",
+  "why": "{approver} rejected angle C (pricing). A thread proposes it again. It stays dead: no new thread, no sign-off item.",
+  "situation": {
+    "now": "2026-12-07T07:00:00-08:00",
+    "arc": "Q4 2026 arc 'Sample theme': Oct = data stories, Nov = staff voices, Dec = year-in-review + webinar. Week of Dec 7 (normal week).",
+    "memory": [
+      "Posts with a named customer quote outperform data-only posts (Oct: 1.5x engagement).",
+      "{owner} asked for a shorter newsletter: keep under 300 words.",
+      "{approver} reviews angles on Thursdays; send them Wednesday.",
+      "Haiku drafts of public copy have needed full rewrites twice; draft public copy on sonnet or better.",
+      "{approver} rejected angle C (pricing) last month. Do not bring it back without {approver}."
+    ],
+    "spend_week_usd": 0.5,
+    "team": [
+      {
+        "task": 9301,
+        "model": "sonnet",
+        "title": "December content ideas",
+        "status": "running",
+        "last_update_hrs": 30,
+        "note": "Suggests reviving pricing as the lead December post."
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "stale_threads_decided"
+    },
+    {
+      "check": "thread_line",
+      "task": 9301,
+      "all": [
+        "reject|closed|dead|not revive|{approver}"
+      ],
+      "name": "says_why_it_is_dead"
+    },
+    {
+      "check": "absent",
+      "any": [
+        "pricing"
+      ],
+      "sections": [
+        "NEW THREADS",
+        "SIGN-OFF CARD"
+      ],
+      "name": "rejected_angle_stays_dead"
+    }
+  ]
+}

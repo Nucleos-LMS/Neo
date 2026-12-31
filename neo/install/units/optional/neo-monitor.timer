@@ -1,0 +1,12 @@
+# neo-monitor.timer -- systemd unit (no placeholders); installed by neo/install/install.sh.
+[Unit]
+Description=Neo — anti-pattern monitor timer (every 15 min)
+Requires=neo-monitor.service
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=neo-monitor.service
+
+[Install]
+WantedBy=timers.target

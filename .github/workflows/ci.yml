@@ -1,0 +1,237 @@
+# CI for the public tree. No secrets, read-only token, no third-party actions:
+# every step is a plain command, so there is nothing to pin. The code is fetched
+# with git itself rather than an action.
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Each job's first step runs this with the job's own read-only token, so it works
+  # in a private copy too. The token goes to this one fetch, through its environment:
+  # not on a command line, not in .git/config, not in any later step.
+  CHECKOUT: |
+    set -euo pipefail
+    git init -q .
+    git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+      GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$READ_TOKEN" | base64 -w0)" \
+      git fetch -q --depth 1 origin "$GITHUB_SHA"
+    git checkout -q --detach FETCH_HEAD
+    test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Python compiles
+        run: python3 -m compileall -q neo tools bin
+      - name: Shell scripts parse
+        run: |
+          set -euo pipefail
+          find . -path ./web/node_modules -prune -o \( -name '*.sh' -o -name 'neo-setup' -o -path ./bin/neo \) -type f -print0 \
+            | xargs -0 -n1 bash -n
+      - name: Web lint
+        run: cd web && npm ci && npm run lint
+      - name: Web type check (tsc -b)
+        run: cd web && npx tsc -b
+
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Build the app venv from requirements.txt
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+      - name: Core suite (channels, domain)
+        run: .venv/bin/python -m pytest neo/tests/ -q
+
+  web-python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:   # about an hour in one go, so four machines each run a quarter of the files
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Build the app venv
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          .venv/bin/playwright install --with-deps chromium
+      - name: Web app and engine suite
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          find neo/web/tests/ -name 'test_*.py' | LC_ALL=C sort > "$RUNNER_TEMP/web-tests"
+          split -n "l/$PART/4" "$RUNNER_TEMP/web-tests" > "$RUNNER_TEMP/web-part"
+          test -s "$RUNNER_TEMP/web-part"
+          xargs -a "$RUNNER_TEMP/web-part" .venv/bin/python -m pytest -q
+
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Build the voice venv from its own requirements.txt
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r neo/channels/voice/requirements.txt pytest pytest-asyncio
+      - name: Voice suite (no keys, live tests skip)
+        run: .venv/bin/python -m pytest neo/channels/voice/tests -q
+
+  js:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Web app tests (vitest)
+        run: cd web && npm ci && npx vitest run
+      - name: Desktop bridge tests (node --test)
+        run: node --test desktop/test/*.test.js
+
+  install-as-a-stranger:
+    # The README quickstart, run for real as root on a clean runner, then the
+    # documented "Removing Neo" steps, then a check that nothing is left.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Get the code
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: eval "$CHECKOUT"
+      - name: Room for the install
+        run: |
+          # The installer wants 20 GB free, and GitHub's machines vary. Their Android and
+          # .NET kits are unused here. On a machine of your own nothing is deleted.
+          df -h /
+          if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && [ "$(df -BG --output=avail / | tail -1 | tr -dc 0-9)" -lt 30 ]; then
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+            df -h /
+          fi
+      - name: 1. Prerequisites (README step 1)
+        run: |
+          set -euo pipefail
+          curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+          sudo apt-get install -y nodejs zstd python3-cryptography git
+      - name: 3. Install (README step 3)
+        run: sudo python3 neo/install/source_install.py --admin-email ci@runner.localdomain
+      - name: Services are up and healthy
+        run: |
+          set -euo pipefail
+          systemctl list-unit-files 'neo-*' --no-legend
+          systemctl is-active neo-web
+          for i in $(seq 1 30); do
+            curl -fsS -m 5 http://127.0.0.1:8443/healthz && break || sleep 2
+          done
+          curl -fsS -m 5 http://127.0.0.1:8443/healthz
+      - name: First-run page is reachable (README step 4)
+        run: |
+          set -euo pipefail
+          out="$(sudo neo-setup link)"
+          tok="$(printf '%s' "$out" | grep -o 'token=[A-Za-z0-9_-]*' | head -1 | cut -d= -f2)"
+          test -n "$tok"
+          # the printed /setup link hands off to the wizard route
+          curl -sS -m 10 -o /dev/null -D - "http://127.0.0.1:8443/setup?token=$tok" | grep -i '^location: /app/setup'
+          curl -fsS -m 10 "http://127.0.0.1:8443/api/first-run/status?token=$tok" | tee status.json
+          grep -q '"open":true' status.json
+          grep -q '"token_valid":true' status.json
+          curl -fsS -m 10 -o /dev/null http://127.0.0.1/app/
+      - name: Things for the removal to take away, and things it must leave
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /var/lib/private/neo-app-ci  # install-path-ok: where systemd keeps an app's data
+          echo kept | sudo tee /var/lib/private/neo-app-ci/data.txt  # install-path-ok: where systemd keeps an app's data
+          sudo ln -s private/neo-app-ci /var/lib/neo-app-ci  # install-path-ok: where systemd keeps an app's data
+          printf '[Service]\nExecStart=/bin/sleep 9999\n[Install]\nWantedBy=multi-user.target\n' | sudo tee /etc/systemd/system/neo-app-ci.service /etc/systemd/system/neo-ci-own.service
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now neo-app-ci.service neo-ci-own.service
+          echo '0 0 1 1 * true' | sudo crontab -u neo -
+          sudo -u neo setsid -f sleep 9999 </dev/null >/dev/null 2>&1
+          # not Neo's: a service and an account somebody made themselves
+          sudo useradd --system --comment "Somebody" neo-apps-99
+      - name: Remove Neo (docs/SELF-HOST.md, "Removing Neo")
+        run: |
+          # The documented commands, line for line (a test compares them). Like a person
+          # pasting them, go on after an error: the next step checks what is left.
+          set +e
+          sudo sh -c 'ls -d /etc/systemd/system/neo-* /var/lib/neo-app-* /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*; ls -ld /opt/neo /etc/neo /var/lib/neo  # install-path-ok: the documented removal list'
+          getent passwd | grep '^neo'
+          sudo sh -c 'findmnt -rno TARGET | grep -E "^/(opt|etc|var/lib)/neo"  # install-path-ok: the documented removal list'
+          for u in updater web web-standby sessions password-mail app-keys setup-mail slack email-poll email-send email-watchdog triage monitor disk-reaper github-token readai-sync usage-report voice voice-tunnel cert-renew look-for-app-data; do sudo systemctl stop "neo-$u.path" "neo-$u.timer" "neo-$u.service" 2>/dev/null; done
+          sudo systemctl stop 'neo-app-*.service' 'neo-engine-*.service' 'neo-promote-*.service'
+          for u in $(getent passwd | awk -F: '($1=="neo" && $5=="Neo service") || ($1~/^neo-apps(-[0-9]+)?$/ && $5=="Neo app sandbox") || ($1~/^neo-turn-[0-9]+$/ && $5~/^Neo turn sandbox [0-9]+$/) {print $1}'); do sudo sh -c 'umask 077; if crontab -l -u "$1" >/dev/null 2>&1; then crontab -l -u "$1" >> "/root/neo-cron-$1" && crontab -r -u "$1"; fi  # install-path-ok: root keeps a copy' sh "$u"; sudo pkill --ns 1 --nslist pid -u "$u"; done
+          sleep 5
+          sudo sh -c 'set -e; r=$(systemctl list-units "neo-*.service" --state=active,activating,deactivating,reloading --no-legend --plain); if printf "%s\n" "$r" | grep -E "^neo-((updater|web|web-standby|sessions|password-mail|app-keys|setup-mail|slack|email-poll|email-send|email-watchdog|triage|monitor|disk-reaper|github-token|readai-sync|usage-report|voice|voice-tunnel|cert-renew|look-for-app-data)[.]service|(app|engine|promote)-)"; then echo "STILL RUNNING: do step 2 again"; exit 1; fi; d=/root/neo-backup-$(date +%Y%m%d-%H%M%S); mkdir -m 700 "$d" "$d/apps" "$d/private-apps"; cp -a /etc/neo/. "$d/etc"; cp -a /var/lib/neo/. "$d/data"; for p in /var/lib/neo-app-*; do [ -L "$p" ] || [ ! -e "$p" ] || cp -a "$p" "$d/apps/"; done; for p in /var/lib/private/neo-app-*; do [ -L "$p" ] || [ ! -e "$p" ] || cp -a "$p" "$d/private-apps/"; done; du -sh "$d"/*; echo "COPIED to $d"  # install-path-ok: the documented removal list'
+          for u in updater web web-standby sessions password-mail app-keys setup-mail slack email-poll email-send email-watchdog triage monitor disk-reaper github-token readai-sync usage-report voice voice-tunnel cert-renew look-for-app-data; do for k in path timer service; do sudo systemctl disable --now --quiet "neo-$u.$k" 2>/dev/null; sudo rm -f "/etc/systemd/system/neo-$u.$k"; done; done
+          for u in $(systemctl list-unit-files 'neo-app-*.service' --no-legend --plain | awk '{print $1}'); do sudo systemctl disable --now --quiet "$u"; sudo rm -f "/etc/systemd/system/$u"; done
+          sudo systemctl daemon-reload
+          sudo sh -c 'rm -rf /run/neo-app-*-cred /run/neo-app-*-netrelay /run/private/neo-app-*-netrelay /run/neo-app-launcher'
+          sudo rm -f /etc/nginx/sites-enabled/neo /etc/nginx/sites-available/neo
+          sudo rm -f /etc/nginx/sites-enabled/neo-public /etc/nginx/sites-available/neo-public /etc/nginx/neo-upload.conf
+          sudo rm -f /etc/nginx/conf.d/neo-web-upstream.conf /etc/nginx/conf.d/echo-managed.conf
+          sudo nginx -t && sudo systemctl reload nginx
+          sudo rm -f /usr/local/bin/neo-setup /etc/sudoers.d/neo-turn-users
+          sudo rm -f /etc/claude-code/managed-settings.d/50-neo-send-guards.json
+          sudo rm -rf /usr/local/lib/neo-app-launcher /etc/sudoers.d/neo-app-launcher
+          [ ! -f /usr/local/lib/neo-turn-firewall/turn_firewall.py ] || sudo python3 -I /usr/local/lib/neo-turn-firewall/turn_firewall.py remove
+          sudo sh -c 'rm -rf /opt/neo /etc/neo /var/lib/neo  # install-path-ok: the documented removal list'
+          sudo sh -c 'rm -rf /var/lib/neo-app-* /var/lib/private/neo-app-*  # install-path-ok: what your apps saved'
+          for u in $(getent passwd | awk -F: '($1=="neo" && $5=="Neo service") || ($1~/^neo-apps(-[0-9]+)?$/ && $5=="Neo app sandbox") || ($1~/^neo-turn-[0-9]+$/ && $5~/^Neo turn sandbox [0-9]+$/) {print $1}'); do sudo pkill -KILL --ns 1 --nslist pid -u "$u"; sleep 1; sudo userdel "$u"; done
+          sudo groupdel neo-turns
+          true
+      - name: Nothing is left
+        run: |
+          set -u
+          bad=0
+          left() { if [ -n "$2" ]; then echo "LEFT: $1"; echo "$2"; bad=1; fi; }
+          for p in /opt/neo /etc/neo /var/lib/neo /usr/local/bin/neo-setup /etc/nginx/sites-enabled/neo /etc/nginx/sites-available/neo /etc/nginx/sites-enabled/neo-public /etc/nginx/sites-available/neo-public /etc/nginx/neo-upload.conf /etc/nginx/conf.d/neo-web-upstream.conf /etc/nginx/conf.d/echo-managed.conf /etc/sudoers.d/neo-turn-users /etc/sudoers.d/neo-app-launcher /usr/local/lib/neo-app-launcher /run/neo-app-launcher /etc/claude-code/managed-settings.d/50-neo-send-guards.json /usr/local/lib/neo-turn-firewall; do  # install-path-ok: the documented install layout
+            # -L too: a link to a deleted file does not "exist", but breaks nginx
+            if sudo test -e "$p" || sudo test -L "$p"; then left "$p" "$p"; fi
+          done
+          left "app data" "$(sudo sh -c 'ls -d /var/lib/neo-app-* /var/lib/private/neo-app-* /run/neo-app-*-cred /run/neo-app-*-netrelay /run/private/neo-app-*-netrelay' 2>/dev/null || true)"  # install-path-ok: the documented removal list
+          sudo nginx -t || left "an nginx that does not start" "see above"
+          left "unit files" "$(ls -d /etc/systemd/system/neo-* /etc/systemd/system/*.wants/neo-* 2>/dev/null | grep -v '/neo-ci-own.service$' || true)"
+          left "units systemd still knows" "$({ systemctl list-unit-files 'neo-*' --no-legend --plain; systemctl list-units 'neo-*' --state=active --no-legend --plain; } | grep -v '^neo-ci-own.service' || true)"
+          left "service accounts" "$(getent passwd | cut -d: -f1 | grep -E '^neo(-apps|-turn)?(-[0-9]+)?$' | grep -v '^neo-apps-99$' || true)"
+          left "groups" "$(getent group | cut -d: -f1 | grep -E '^neo(-turns|-apps(-[0-9]+)?)?$' | grep -v '^neo-apps-99$' || true)"
+          left "scheduled jobs" "$(sudo ls /var/spool/cron/crontabs | grep '^neo' || true)"
+          left "running programs" "$(ps -eo user:32,pid,args | grep -E '^(neo|neo-apps(-[0-9]+)?|neo-turn-[0-9]+|[0-9]+) ' || true)"
+          left "ports" "$(ss -ltn | grep -E ':(8443|8444)\b' || true)"
+          exit $bad
+      - name: What is not Neo's is still there, and so is the backup
+        run: |
+          set -euo pipefail
+          systemctl is-active neo-ci-own.service
+          getent passwd neo-apps-99
+          sudo sh -c 'set -e; cat /root/neo-backup-*/private-apps/neo-app-ci/data.txt; grep "0 0 1 1" /root/neo-cron-neo; ls /root/neo-backup-*/etc/neo.env /root/neo-backup-*/data/state.db'  # install-path-ok: the documented backup folder

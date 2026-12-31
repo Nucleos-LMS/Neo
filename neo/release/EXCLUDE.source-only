@@ -1,0 +1,48 @@
+# Paths a PUBLIC SOURCE tree drops on top of EXCLUDE (tools/neo_release.py,
+# profile "source"). The server artifact does not read this file.
+
+# --- mocks and design previews: mock data and stub APIs, not the product
+web/src/__preview__/
+web/src/scenes/
+web/preview*.html
+web/vite.preview*.config.ts
+web/src/pages/bots/preview.html
+web/src/pages/bots/preview.tsx
+# e2e drives the preview harness above (vite.preview.config.ts)
+web/e2e/
+web/playwright.config.ts
+
+# --- marketing / personal sites served as static copies
+neo/web/static/site-*/
+neo/web/static/echo-landing/
+neo/web/static/world-tour/
+tools/add_tour_photos.py
+tools/fetch_tour_patches.py
+neo/web/tests/test_landing_page.py
+neo/web/tests/test_legacy_static.py
+
+# --- one org's tenant tooling
+tools/teams_install_all.py
+
+# --- tests whose subject is excluded above (rules/, bugs/, tools/nginx/, tools/journeys/, CLAUDE.md, preflight_smoke.sh)
+neo/tests/test_share_judgment.py
+neo/tests/test_preflight_smoke.py
+neo/tests/test_dispatch_smoke.py
+neo/tests/test_nginx_security_headers.py
+neo/tests/test_journeys.py
+neo/tests/test_tree_drift.py
+neo/web/tests/test_gate_alias.py
+neo/web/tests/test_neo_env_rename.py
+neo/web/tests/test_zero_downtime_cutover.py
+neo/web/tests/test_nginx_http2_listeners.py
+neo/web/tests/test_nginx_templates_set_xff.py
+web/src/native/capacitorServers.test.ts
+
+# Private-fixture cleaner: rewrites the publishing org's names in an export. Nothing in the public tree needs it.
+tools/neo_neutralize_fixtures.py
+neo/web/tests/test_neutralize_fixtures.py
+
+# --- community files: the public tree keeps its issue forms, PR template and CI.
+# EXCLUDE drops .github/ from the server artifact (it is repo metadata, not product).
+# A "!" keeps a path that a broader line drops; the artifact profile never reads this file.
+!.github/*

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Neo self-modification commits must record WHO ASKED FOR THEM.
+#
+# WHY: every change needs a recorded approver.
+# Neo's own commits credit `Co-Authored-By: Claude Opus 5` — the MODEL. There
+# was no record of the human whose request authorised the change, so "who
+# approved this?" was unanswerable from the repo.
+#
+# Scope is deliberately narrow. This fires ONLY on a `selfmod/*` branch, which
+# is where Neo commits its own edits. Ordinary human work on a deploy branch
+# is untouched.
+#
+# Install (one line, versioned so every box gets the same hooks):
+#   git config core.hooksPath tools/githooks
+set -euo pipefail
+
+MSG_FILE="$1"
+# symbolic-ref first: it reports the branch even on an UNBORN one (before
+# the first commit), where rev-parse --abbrev-ref returns 'HEAD' and the
+# hook would silently skip. Found while testing this hook.
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')"
+
+case "$BRANCH" in
+  selfmod/*) ;;
+  *) exit 0 ;;   # not a self-modification branch: nothing to enforce
+esac
+
+if grep -qiE '^Authorized-By:[[:space:]]*[^[:space:]]+@[^[:space:]]+' "$MSG_FILE"; then
+  exit 0
+fi
+
+cat >&2 <<'MSG'
+
+REFUSING THIS COMMIT: a selfmod/* commit must record who authorised it.
+
+Neo's commits credit the MODEL as co-author, which leaves "who asked for
+this?" unanswerable from the repo. Add a trailer naming the requester:
+
+    Authorized-By: someone@example.com
+
+That is the turn's REQUESTER — the person whose request produced this edit —
+not whoever happens to be logged in. If you genuinely cannot attribute it,
+that is itself the signal to stop and ask.
+
+MSG
+exit 1

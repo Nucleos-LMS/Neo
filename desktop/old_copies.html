@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Other copies of Neo found</title>
+<style>
+  body { font: 14px -apple-system, "Segoe UI", sans-serif; background: #0A1A2F; color: #e6edf6;
+         margin: 0; padding: 24px 28px; }
+  h2 { margin: 0 0 8px; font-size: 19px; }
+  p { color: #b8c4d4; line-height: 1.45; margin: 0 0 14px; }
+  ul { list-style: none; margin: 0 0 14px; padding: 0; max-height: 300px; overflow-y: auto;
+       border: 1px solid #22344d; border-radius: 10px; }
+  li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-top: 1px solid #22344d; }
+  li:first-child { border-top: 0; }
+  li input { margin-top: 3px; }
+  .name { font-weight: 600; }
+  .run { color: #fbbf24; font-weight: 500; }
+  .where { color: #8ea0b8; font-size: 12.5px; margin-top: 2px; word-break: break-all; }
+  .res { font-size: 12.5px; margin-top: 4px; }
+  .ok { color: #86efac; } .bad { color: #fca5a5; }
+  .reveal { background: none; border: 0; color: #93c5fd; padding: 0; font-size: 12.5px; cursor: pointer;
+            text-decoration: underline; margin-left: 6px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .spacer { flex: 1; }
+  label.dont { color: #b8c4d4; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  button.btn { padding: 8px 16px; font-size: 14px; border-radius: 8px; border: 0; cursor: pointer; }
+  .primary { background: #3b82f6; color: white; }
+  .secondary { background: #1d3150; color: #e6edf6; }
+  button:disabled { opacity: .6; cursor: default; }
+</style>
+</head>
+<body>
+  <h2>Other copies of Neo found</h2>
+  <p>We found one or more older Neo or Echo apps on this Mac. Old copies can open the wrong server.
+    Select what to remove.</p>
+  <ul id="list"></ul>
+  <div class="row">
+    <label class="dont"><input type="checkbox" id="dont"> Don't ask again</label>
+    <span class="spacer"></span>
+    <button class="btn secondary" id="later">Not now</button>
+    <button class="btn primary" id="go">Remove selected</button>
+  </div>
+  <p id="foot" style="margin-top:12px;font-size:12.5px;color:#8ea0b8">Removed items go to the Trash, so you can
+    put them back.</p>
+<script>
+  const api = window.neoOldCopies;
+  const list = document.getElementById('list');
+  const go = document.getElementById('go');
+  const later = document.getElementById('later');
+  const dont = document.getElementById('dont');
+  let items = [];
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function render() {
+    list.textContent = '';
+    for (const it of items) {
+      const li = el('li');
+      li.dataset.id = it.id;
+      const box = el('input');
+      box.type = 'checkbox';
+      box.checked = !!it.checked;
+      box.id = 'cb-' + items.indexOf(it);
+      box.addEventListener('change', () => { it.checked = box.checked; sync(); });
+      const body = el('label');
+      body.htmlFor = box.id;
+      const title = el('div');
+      title.appendChild(el('span', 'name', it.name));
+      if (it.version) title.appendChild(document.createTextNode(' ' + it.version));
+      if (it.running) title.appendChild(el('span', 'run', ' (running)'));
+      body.appendChild(title);
+      let where = it.where;
+      if (it.note) where += ' · ' + it.note;
+      body.appendChild(el('div', 'where', where));
+      if (it.result) {
+        const r = el('div', 'res ' + (it.result.ok ? 'ok' : 'bad'), it.result.message);
+        if (it.result.canReveal) {
+          const b = el('button', 'reveal', 'Show in Finder');
+          b.addEventListener('click', () => api.reveal(it.id));
+          r.appendChild(b);
+        }
+        body.appendChild(r);
+        box.disabled = true;
+      }
+      li.appendChild(box);
+      li.appendChild(body);
+      list.appendChild(li);
+    }
+    sync();
+  }
+
+  function sync() {
+    const n = items.filter((i) => i.checked && !i.result).length;
+    go.disabled = n === 0;
+  }
+
+  go.addEventListener('click', async () => {
+    const ids = items.filter((i) => i.checked && !i.result).map((i) => i.id);
+    if (!ids.length) return;
+    go.disabled = true; later.disabled = true;
+    go.textContent = 'Removing…';
+    let results = [];
+    try { results = (await api.remove(ids, dont.checked)) || []; } catch (_e) { results = []; }
+    for (const r of results) {
+      const it = items.find((i) => i.id === r.id);
+      if (it) it.result = r;
+    }
+    go.textContent = 'Remove selected';
+    later.disabled = false;
+    later.textContent = 'Done';
+    render();
+  });
+  later.addEventListener('click', () => api.notNow(dont.checked));
+
+  (async () => {
+    items = (await api.list()) || [];
+    render();
+  })();
+</script>
+</body>
+</html>

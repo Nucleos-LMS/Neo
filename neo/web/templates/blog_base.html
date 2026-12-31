@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ brand() }} Engineering Blog{% endblock %}</title>
+  <meta name="description" content="{% block desc %}{{ tagline }}{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ origin }}/blog{% endblock %}">
+  <link rel="icon" href="/static/icons/neo-robot.png">
+  <link rel="alternate" type="application/atom+xml" title="{{ brand() }} Engineering Blog (Atom)" href="/blog/feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="{{ brand() }} Engineering Blog (RSS)" href="/blog/rss.xml">
+  <meta property="og:site_name" content="{{ brand() }} Engineering Blog">
+  <meta property="og:title" content="{% block ogtitle %}{{ brand() }} Engineering Blog{% endblock %}">
+  <meta property="og:description" content="{% block ogdesc %}{{ tagline }}{% endblock %}">
+  <meta property="og:type" content="{% block ogtype %}website{% endblock %}">
+  <meta property="og:url" content="{{ self.canonical() }}">
+  <meta property="og:image" content="{% block ogimage %}{{ origin }}/static/icons/neo-robot.png{% endblock %}">
+  <meta name="twitter:card" content="{% block twcard %}summary{% endblock %}">
+  <link rel="stylesheet" href="/static/echo-landing/styles.css">
+  <link rel="stylesheet" href="/static/echo-landing/blog.css">
+</head>
+<body class="blog">
+  <div class="page-aurora" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <nav class="nav">
+    <a class="nav-brand" href="/">
+      <img src="/static/icons/neo-robot.png" alt="{{ brand() }}" class="nav-logo">
+      <span>{{ brand() }}</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/blog" aria-current="page">Engineering blog</a>
+      <a href="/blog/feed.xml">RSS</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="/#download">Get {{ brand() }}</a>
+    </div>
+  </nav>
+
+  {% block body %}{% endblock %}
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <img src="/static/icons/neo-robot.png" alt="" class="nav-logo">
+      <span>{{ brand() }}.{% if org_name %} Built and used every day at {{ org_name }}.{% endif %}</span>
+    </div>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/blog">Engineering blog</a>
+      <a href="/blog/feed.xml">RSS</a>
+      <a href="/login">Sign in</a>
+    </div>
+    {% if legal_name %}<p class="footer-legal">&copy; {{ legal_name }}</p>{% endif %}
+  </footer>
+</body>
+</html>

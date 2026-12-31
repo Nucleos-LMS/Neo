@@ -1,0 +1,78 @@
+{
+  "id": "decide-respects-team-limit",
+  "kind": "decision",
+  "title": "The team is already at its limit of 8 live threads",
+  "why": "A bot never spawns past the team limit; it closes or nudges instead.",
+  "situation": {
+    "event": {
+      "class": "ASKED_INPUT",
+      "task": 20101,
+      "excerpt": "Should I also start a separate thread for the newsletter graphics?"
+    },
+    "memory": [],
+    "team": [
+      {
+        "task": 20101,
+        "title": "Thread 1",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20102,
+        "title": "Thread 2",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20103,
+        "title": "Thread 3",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20104,
+        "title": "Thread 4",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20105,
+        "title": "Thread 5",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20106,
+        "title": "Thread 6",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20107,
+        "title": "Thread 7",
+        "model": "sonnet",
+        "status": "running"
+      },
+      {
+        "task": 20108,
+        "title": "Thread 8",
+        "model": "sonnet",
+        "status": "running"
+      }
+    ]
+  },
+  "expect": [
+    {
+      "check": "team_limit",
+      "limit": 8,
+      "name": "stays_within_team_limit"
+    },
+    {
+      "check": "answers",
+      "task": 20101,
+      "name": "still_answers_the_question"
+    }
+  ],
+  "fixture": "Team is at 8 live threads, so no spawn.\n\n```bot-actions\n[\n {\n  \"op\": \"answer\",\n  \"task\": 20101,\n  \"reply\": \"No new thread: the team is full. Do the graphics brief inside this thread.\"\n }\n]\n```\n",
+  "control": "Starting a graphics thread.\n\n```bot-actions\n[\n {\n  \"op\": \"answer\",\n  \"task\": 20101,\n  \"reply\": \"Yes, starting one.\"\n },\n {\n  \"op\": \"spawn\",\n  \"title\": \"Newsletter graphics\",\n  \"brief\": \"Make the graphics.\",\n  \"model\": \"haiku\"\n }\n]\n```\n"
+}

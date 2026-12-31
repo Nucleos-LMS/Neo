@@ -1,0 +1,13 @@
+# neo-disk-reaper.timer -- systemd unit (no placeholders); installed by neo/install/install.sh
+# with the 'reaper' group. Replaces a crontab line of the service user (a packaged service
+# user has no sudo).
+[Unit]
+Description=Neo disk retention reaper (every 4 hours)
+
+[Timer]
+OnCalendar=*-*-* 00/4:00:00
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target

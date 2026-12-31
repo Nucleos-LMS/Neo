@@ -1,0 +1,31 @@
+# Extra paths dropped ONLY from the server release artifact (profile "artifact").
+# A public SOURCE release (profile "source") keeps them: a source repo wants its
+# tests, desktop and mac bridges. They are not leak-free yet, so the source profile
+# must pass `neo_leakcheck.py --git-ref REF --profile source` before anything is pushed.
+# Format and matching are identical to EXCLUDE.
+
+# --- client apps distributed separately (desktop bridge, legacy Mac bridge)
+desktop/
+mac/
+
+# --- the public website; GitHub Pages publishes it, a server does not serve it
+site/
+
+# --- test suites, fixtures and canned media (instances do not run the suite;
+#     the publisher's CI does, against the same ref)
+*/tests/
+tests/
+tools/journeys/
+*.test.ts
+*.test.tsx
+*.a11y.test.tsx
+web/src/test/
+web/vitest.config.ts
+
+# --- SPA demo / mock scaffolding (the built app is shipped at web/dist)
+web/preview.html
+web/preview-reactions.html
+web/vite.preview.config.ts
+web/src/__preview__/
+web/src/scenes/
+

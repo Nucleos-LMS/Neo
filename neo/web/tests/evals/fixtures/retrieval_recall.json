@@ -1,0 +1,241 @@
+{
+  "_doc": "Golden set for Store.search_tasks_fts. The corpus is inserted OLDEST FIRST, then 'filler' tasks newer than all of it — the shape that defeats a recency window, where the genuinely-relevant old thread is evicted from a recency-ordered candidate window before any ranking happens. 'outside_window' marks the cases that must be unreachable through the legacy LIKE pool at the stated window size; a separate test asserts that precondition, because an eval whose 'before' case silently started passing is measuring nothing.",
+  "filler": {
+    "count": 80,
+    "message": "Deal review number {i} for the regional pipeline"
+  },
+  "corpus": [
+    {
+      "id": "quillfern",
+      "message": "Quillfern pricing for the Acme deal"
+    },
+    {
+      "id": "tamarind",
+      "message": "Tamarind logistics deal review for the Q3 shipment"
+    },
+    {
+      "id": "projector",
+      "message": "New conversation",
+      "summary": "Venue form still 429 at the last probe",
+      "title": "Projector Rental"
+    },
+    {
+      "id": "zanzibar",
+      "message": "Planning notes for the week",
+      "title": "Weekly Planning",
+      "body": [
+        "also can you price out the Zanzibar itinerary for the offsite"
+      ]
+    },
+    {
+      "id": "vpat",
+      "message": "Accessibility conformance report",
+      "summary": "VPAT scope for the SAMPLE-SITE deployment, existing tooling covers the rest"
+    },
+    {
+      "id": "payroll",
+      "message": "Payroll reconciliation for September",
+      "body": [
+        "the accrual summary still has one wrong line"
+      ]
+    },
+    {
+      "id": "mailbox",
+      "message": "MailBox partnership with Acme",
+      "title": "Product1 Secure Email",
+      "body": [
+        "the reseller terms were agreed on the call"
+      ]
+    },
+    {
+      "id": "backup",
+      "message": "Backup invoice question",
+      "body": [
+        "the receipt shows 50.00 which is five seats at 10.00"
+      ]
+    },
+    {
+      "id": "labels",
+      "message": "Shipping labels for the hardware return",
+      "summary": "Label purchase is draft-first and waits for approval"
+    },
+    {
+      "id": "dashboard",
+      "message": "Usage numbers for the flyer",
+      "body": [
+        "The dashboard says 500 items across all sites"
+      ]
+    },
+    {
+      "id": "tunnel",
+      "message": "Phone line test",
+      "summary": "the tunnel closed, so the webhook points at a dead host"
+    },
+    {
+      "id": "calendars",
+      "message": "Calendar cleanup",
+      "body": [
+        "the old shared calendars still hold their events"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "rare-term-buried-under-80-newer-threads",
+      "why": "THE case full-text search exists for. 'quillfern deal' matches 82 rows by token; the Quillfern thread is the oldest of them, so a recency-ordered 60-row window never contains it and no amount of reranking recovers a row the model never saw. BOTH gold rows containing 'deal' are labelled — OR-ing tokens for recall is the design, and an eval that pretended otherwise would be scoring a precision this layer never promised.",
+      "given": {
+        "q": "quillfern deal",
+        "k": 200,
+        "window": 60,
+        "outside_window": true
+      },
+      "expect": [
+        "quillfern",
+        "tamarind"
+      ]
+    },
+    {
+      "id": "rare-term-ranks-first-not-merely-present",
+      "why": "Recall alone is not enough: the candidate list is cut to a ceiling before the model sees it, so a gold row near the bottom is one corpus-growth away from being evicted again. BM25 must put the rare term at position one, ahead of the 81 rows that merely share 'deal'.",
+      "given": {
+        "q": "quillfern deal",
+        "k": 200,
+        "top": 1
+      },
+      "expect": [
+        "quillfern"
+      ]
+    },
+    {
+      "id": "tamarind-also-buried",
+      "why": "A second independent row with the same shape, so the first case cannot be passing by coincidence of one document's term statistics.",
+      "given": {
+        "q": "tamarind deal review",
+        "k": 200,
+        "window": 60,
+        "outside_window": true
+      },
+      "expect": [
+        "tamarind",
+        "quillfern"
+      ]
+    },
+    {
+      "id": "the-full-term-match-outranks-the-common-token",
+      "why": "The ranking half of the case above: 'deal' is in 82 rows and 'tamarind' in one, so the row matching every term must lead.",
+      "given": {
+        "q": "tamarind deal review",
+        "k": 200,
+        "top": 1
+      },
+      "expect": [
+        "tamarind"
+      ]
+    },
+    {
+      "id": "title-only-match",
+      "why": "The title-only bug. The thread's user_message is the literal 'New conversation' and its summary drifted to a different sub-topic, so the sticky title is the ONLY on-topic field in the row.",
+      "given": {
+        "q": "projector",
+        "k": 50
+      },
+      "expect": [
+        "projector"
+      ]
+    },
+    {
+      "id": "summary-only-match",
+      "why": "The rolling summary is often where a long thread's actual subject ends up; it must be retrievable, not just displayable.",
+      "given": {
+        "q": "VPAT SAMPLE-SITE",
+        "k": 50
+      },
+      "expect": [
+        "vpat"
+      ]
+    },
+    {
+      "id": "mid-thread-body-match",
+      "why": "Search must cover the full text of the thread. A topic raised in turn nine lives only in vulcan_thread_messages — no header field mentions it.",
+      "given": {
+        "q": "zanzibar itinerary",
+        "k": 50
+      },
+      "expect": [
+        "zanzibar"
+      ]
+    },
+    {
+      "id": "body-match-across-several-threads",
+      "why": "Multi-document recall: two different threads mention the dashboard numbers and the accrual summary respectively, and a query spanning both must return both rather than the one that ranks best.",
+      "given": {
+        "q": "accrual dashboard",
+        "k": 50
+      },
+      "expect": [
+        "payroll",
+        "dashboard"
+      ]
+    },
+    {
+      "id": "every-field-is-one-index",
+      "why": "A query whose terms are split across title, summary and body of the SAME thread must still find it — the indexes are unioned, not consulted in priority order.",
+      "given": {
+        "q": "mailbox product1 reseller",
+        "k": 50
+      },
+      "expect": [
+        "mailbox"
+      ]
+    },
+    {
+      "id": "a-term-nobody-wrote-finds-nothing",
+      "why": "Precision floor. OR-ing every token for recall makes it easy to return the whole corpus; a term present in no document must return nothing at all.",
+      "given": {
+        "q": "antananarivo",
+        "k": 50
+      },
+      "expect": []
+    },
+    {
+      "id": "known-limit-no-stemming",
+      "why": "KNOWN LIMIT, pinned on purpose. FTS5's default tokenizer does not stem, so 'invoicing' does not reach the thread that says 'invoice'. Recorded here so that adding a porter tokenizer later shows up as a deliberate fixture edit rather than a surprise, and so nobody claims a recall this layer does not have.",
+      "given": {
+        "q": "invoicing",
+        "k": 50
+      },
+      "expect": []
+    },
+    {
+      "id": "dangling-quote-is-sanitised-not-fatal",
+      "why": "Raw user text reaches the FTS5 parser, where a dangling quote is a syntax error rather than a search. Every token is re-quoted as a literal, so the search still runs and still finds Quillfern.",
+      "given": {
+        "q": "quillfern \"",
+        "k": 200
+      },
+      "expect": [
+        "quillfern"
+      ]
+    },
+    {
+      "id": "known-limit-operator-words-become-literals",
+      "why": "KNOWN LIMIT, pinned on purpose. A bare NEAR/AND/OR or a trailing '*' is an FTS5 operator; quoting every token makes it a literal word instead, so 'tamarind NEAR*' searches for the word 'near' (present in no document) alongside 'tamarind'. That is the safe reading — the alternative is a query whose meaning silently changes — but a user who types an operator does not get one.",
+      "given": {
+        "q": "tamarind NEAR*",
+        "k": 200
+      },
+      "expect": [
+        "tamarind"
+      ]
+    },
+    {
+      "id": "empty-query-returns-nothing",
+      "why": "The degenerate input every search box produces. Must be an empty result, not the newest 50 rows dressed up as matches.",
+      "given": {
+        "q": "   ",
+        "k": 50
+      },
+      "expect": []
+    }
+  ]
+}

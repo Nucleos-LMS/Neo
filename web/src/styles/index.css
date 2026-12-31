@@ -1,0 +1,1311 @@
+@import './fonts.css';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* App viewport height MINUS the in-app tab strip (0 when hidden), so full-screen
+   pages sit below the sticky TabBar instead of tucking under it.
+   --echo-tabbar-h is set by TabsProvider from the tab count. */
+@layer utilities {
+  /* Full-viewport pages sized BELOW the in-flow sticky tab strip (0 when the
+     strip is hidden). NOTE: an overflow container sized with .h-app CLIPS its
+     content at the strip's bottom edge, so nothing can ever paint behind the
+     strip's glass — use .glass-under-tabs for scrollers that should. */
+  .h-app {
+    height: calc(var(--app-vh, 100dvh) - var(--echo-tabbar-h, 0px));
+  }
+  .min-h-app {
+    min-height: calc(var(--app-vh, 100dvh) - var(--echo-tabbar-h, 0px));
+  }
+
+  /* Scroll container that extends UP behind the tab strip so scrolled content
+     paints in the strip's band and its backdrop-blur has something to show
+     (real glass). The negative margin slides the box under the in-flow strip;
+     the ::before spacer keeps the resting layout flush below it (no gap) and
+     scrolls away with the content. A spacer — NOT padding-top — because sticky
+     `top` offsets resolve from the content edge, so container padding would
+     stack with .sticky-below-tabs and double the offset. Pair sticky children
+     with .sticky-below-tabs. All 0 when the strip is hidden — identical to a
+     plain 100dvh scroller. */
+  .glass-under-tabs {
+    height: var(--app-vh, 100dvh);
+    margin-top: calc(-1 * var(--echo-tabbar-h, 0px));
+  }
+  .glass-under-tabs::before {
+    content: '';
+    display: block;
+    height: var(--echo-tabbar-h, 0px);
+  }
+  /* Sticky offset for headers inside .glass-under-tabs: pin flush below the
+     strip instead of sliding under it. */
+  .sticky-below-tabs {
+    top: var(--echo-tabbar-h, 0px);
+  }
+
+  /* Shared glass material for the app's bars (tab strip, channels row,
+     composer). Theme-aware via tokens: in dark mode the backdrop is DIMMED
+     (brightness) before the navy tint so white content scrolling behind
+     can't bright the bar out; light mode is tint-only. */
+  .glass-bar {
+    background: var(--glass-tint);
+    -webkit-backdrop-filter: blur(16px) saturate(var(--glass-sat, 1.5))
+      brightness(var(--glass-dim, 1));
+    backdrop-filter: blur(16px) saturate(var(--glass-sat, 1.5))
+      brightness(var(--glass-dim, 1));
+  }
+  /* Task header: SOLID, not glass — it sits directly under the OS status
+     bar and must read as one continuous navy surface with it, not a frosted
+     slab with a visible seam (iOS status-bar blur
+     follow-up). --glass-strong is opaque for this reason; no backdrop-filter. */
+  /* Top half of the task-chat glass slab (Avery: "5 but top part
+     of top bar above share bar is darker frost"). Tint ONLY — no
+     backdrop-filter: the slab wrapper in TaskChatPage does the blur, and a
+     second backdrop-filter nested inside it would sample the wrapper, not
+     the messages. Stacked over the wrapper's --glass-tint this reads as a
+     denser frost than the sharing row below it. */
+  /* Round 6 (Avery: solid "looks bad", "a little frostier than
+     before"): 55% -> 70% tint, and the slab wrapper blurs harder
+     (.glass-frost) so scrolled text reads as frost, not ghost. */
+  .glass-slab-top {
+    background-color: color-mix(in srgb, var(--glass-strong) 70%, transparent);
+  }
+  /* Pinned cards over the glass pin dock: SOLID card, faint glow (Avery,
+     mock A). Thread cards are bg-paper/70, which over glass read
+     as more glass. Only the card's outer shell (.rounded-card) is forced. */
+  .pin-card-solid .rounded-card {
+    background-color: var(--color-paper);
+    box-shadow: 0 0 0 1px rgb(34 195 230 / 0.10), 0 0 16px 2px rgb(34 195 230 / 0.14);
+  }
+  .glass-bar.glass-frost {
+    -webkit-backdrop-filter: blur(24px) saturate(var(--glass-sat, 1.5))
+      brightness(var(--glass-dim, 1));
+    backdrop-filter: blur(24px) saturate(var(--glass-sat, 1.5))
+      brightness(var(--glass-dim, 1));
+  }
+  .glass-header {
+    /* background-COLOR only: TaskHeader layers its brand stripe via an inline
+       background-image; the shorthand would race it. */
+    background-color: var(--glass-strong);
+  }
+}
+
+/* --- iOS 26 scroll-edge effect (the fade over the top of the app) ----------
+   In a home-screen web app, iOS 26 paints a Liquid Glass blur ~40pt DOWN FROM
+   THE TOP EDGE, on top of the page. There is no CSS property and no meta tag
+   that turns it off. WebKit skips it only when it finds, 4px inside that edge,
+   a fixed/sticky box at least 90% of the viewport wide and more than 10px
+   tall whose background is ONE PLAIN SOLID COLOUR — it then extends that
+   colour into the system area instead (LocalFrameView::fixedContainerEdges).
+   Any alpha, gradient or backdrop-filter disqualifies the box and the fade
+   comes straight back.
+
+   That is why the meta-tag removal and the solid
+   .glass-header fixed the task-chat screen and NOTHING else: the tab strip is
+   .glass-bar (translucent tint + blur) and every list/settings/files/apps
+   header is bg-canvas/85 + backdrop-blur. All of them fail the test, so every
+   one of those screens still gets the fade over its top controls.
+
+   So: on iOS, every top-edge bar paints flat canvas. Unlayered + doubled
+   class so it beats the Tailwind utility on the element without !important.
+   Scoped to -webkit-touch-callout (iOS only); the desktop app keeps the
+   glass it was designed with.
+
+   NOT scoped to display-mode: standalone any more: the same top-edge effect
+   runs in Safari 26 tabs (a home-screen app sends no Safari token, a tab
+   does), where a standalone-only rule never applies. The meta-tag change of
+   An earlier change was likewise invisible to a tab. */
+@supports (-webkit-touch-callout: none) {
+  .edge-solid.edge-solid {
+    background: var(--color-canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The cap (see index.html). 11px: WebKit ignores boxes of 10px or less
+     (thinBorderWidth). z-index below the modal layers (lightbox 120,
+     wizard 130) so a dark full-screen backdrop is not topped by a light
+     line; under a modal the backdrop itself is the viewport-sized box
+     WebKit samples, so the cap is not needed there. Canvas-coloured, so
+     over a canvas header it is invisible. */
+  #ios-edge-cap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    background: var(--color-canvas);
+    z-index: 110;
+    pointer-events: none;
+  }
+}
+
+
+@layer base {
+  html {
+    font-family: theme(fontFamily.sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+    /* Inter's friendlier alternates: l-with-tail (cv05) + curved-tail a
+       (cv11) — softens the default geometric look across the app. */
+    font-feature-settings: 'cv05' 1, 'cv11' 1, 'liga' 1, 'calt' 1;
+  }
+
+  /* Mobile: behave like an installed app, not a web page. Kill the
+     rubber-band / pull-to-refresh overscroll and lock the shell so the
+     whole page can't be dragged the wrong way; scrolling happens INSIDE
+     #root, not at the document level. */
+  html,
+  body {
+    overscroll-behavior: none;
+    /* --app-vh: iOS home-screen app only (lib/appViewport.ts) — the shell
+       must be as tall as #root or the corrected bottom gets clipped. */
+    /* --app-body-h is innerHeight and does NOT change when the keyboard
+       opens. It used to be app-vh + vv-top, which let the page GROW by the
+       pan it was cancelling: iOS then panned further, #root moved further,
+       and the composer ended up pinned to the top of the screen (Avery,
+       keyboard screenshot). A fixed shell breaks that loop. */
+    height: var(--app-body-h, var(--app-vh, 100%));
+    /* Lock the DOCUMENT (no page-level scroll/bounce) WITHOUT position:fixed —
+       fixed-positioning yanked the app header off the top. overflow:hidden
+       here + a real scroll container in #root is enough. */
+    overflow: hidden;
+    /* No horizontal page slide, ever — a too-wide child (e.g. the nav on a
+       narrow phone) must not pan the whole page sideways. */
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  #root {
+    /* The app's scroll container. 100dvh fills the visible viewport (handles
+       the mobile dynamic toolbar) so the sticky header sits at the true top.
+       --app-vh: see lib/appViewport.ts (iOS home-screen app only). */
+    height: var(--app-vh, 100dvh);
+    /* iOS home-screen app with the keyboard up: iOS pans the visual viewport
+       down by offsetTop to reveal the input; sitting #root that much lower
+       cancels the pan so it fills exactly the area above the keyboard.
+       margin-top, NOT transform (would become the containing block for every
+       position:fixed descendant) nor position:relative (would re-parent every
+       position:absolute one). body is overflow:hidden, a BFC, so the margin
+       cannot collapse through it. */
+    margin-top: var(--app-vv-top, 0px);
+    overflow-y: auto;
+    overflow-x: hidden;            /* kill the sideways slide on scroll */
+    /* `none` (not `contain`) kills the scroll container's OWN rubber-band on
+       iOS 16+ — the bit that was still bouncing. */
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* iOS home-screen app, keyboard UP (round 8, Avery: "isn't fixed
+     at all" after round 7b): stop nudging #root inside the page with a
+     margin. iOS moves the page TWO ways to reveal the input (it pans the
+     visual viewport AND can scroll the overflow:hidden document), and the
+     margin only cancelled one of them. A position:fixed box is laid out
+     against the layout viewport, which neither of those moves, and
+     visualViewport.offsetTop is measured from that same origin, so
+     top=offsetTop / height=vv.height is exactly the visible area above the
+     keyboard no matter how iOS got there. Fixed boxes add nothing to the
+     document's height, so it cannot feed the pan either. Only while the
+     keyboard is up; html/body stay unfixed (fixing THEM yanked the header). */
+  html[data-vp-keyboard='1'] #root {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--app-vv-top, 0px);
+    height: var(--app-vh, 100dvh);
+    margin-top: 0;
+  }
+
+  /* KEYBOARD UP = COMPACT HEADER (Avery: with the
+     keyboard open, the full task header + the channels row + a six-line
+     composer filled the whole visible area and the thread got ZERO height —
+     "on existing thread you can't see anything to read say a list and
+     respond"). While typing, the header folds to ONE line: back, title
+     (truncated), and the controls (pin / model / headset / wheel) so the
+     model can still be changed before sending. Status line, icon, summary,
+     tools strip, avatars and the channels row come back when the keyboard
+     goes away. The composer caps lower too, so the thread keeps the room.
+     data-vp-keyboard is set only by lib/appViewport.ts (iOS home-screen app).
+
+     ONLY WHEN THE FOCUSED FIELD IS OUTSIDE THE HEADER (Avery,
+     "Sharing thread is broken"): the share box ("name or
+     email...") lives in [data-hdr-chips]. Tapping it raised the keyboard,
+     the keyboard folded the header, the fold display:none'd the very input
+     that had focus, iOS blurred it and dropped the keyboard, and the header
+     sprang back: a two-frame stutter and nothing typed. Every rule below is
+     scoped to [data-hdr-wrap]:not(:focus-within), so typing in the composer
+     still folds the header and typing in a header field leaves it alone. */
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-task-header] {
+    padding-top: calc(0.25rem + env(safe-area-inset-top));
+    padding-bottom: 0.25rem;
+    padding-left: 2.5rem;
+  }
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-row] {
+    align-items: center;
+  }
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-col] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-icon],
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-meta],
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-summary],
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-tools],
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-people],
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-chips] {
+    display: none;
+  }
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-title] {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1rem;
+  }
+  html[data-vp-keyboard='1'] [data-hdr-wrap]:not(:focus-within) [data-hdr-controls] {
+    margin-top: 0;
+    flex: 0 0 auto;
+  }
+  html[data-vp-keyboard='1'] [data-composer-input] {
+    max-height: 6.5rem;
+  }
+
+  button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    /* Buttons are controls, not copy: without these an iOS long-press (the
+       self-driving mode menu, the title rename) starts a text selection on
+       whatever header text sits under the thumb and pops the Copy/Look Up
+       callout over the menu. */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Visible keyboard focus for the WHOLE app (WCAG 2.4.7). Nothing defined
+     one before, so focus fell back to the UA outline — invisible against the
+     dark canvas and clipped by the rounded pills.
+
+     :where() gives this ZERO specificity on purpose. The ~56 controls that
+     already ship `focus:outline-none focus-visible:ring-2` keep their own
+     ring and do not get a second one; everything else now gets this. The
+     paired :focus-visible means a mouse or touch press never paints it. */
+  :where(a[href], area, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Text selection must be SEEN (Avery: "I can't select things").
+     It was sand-soft, which in dark mode is #3A1E12 brown on #0A1A2F navy:
+     iOS drew the handles but no visible highlight, so copying a command out
+     of a message looked broken. A translucent brand blue reads on canvas,
+     glass, cards and inline-code chips in both themes; the text keeps its
+     own colour so code chips stay legible. */
+  ::selection {
+    background: var(--color-selection);
+  }
+
+  /* Tabular numbers everywhere — Vercel rule */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Apps grid glass. Each icon sits on a tile of CLEAR glass over
+     the page's ocean-topo + .apps-aurora glows (Avery: "make the
+     apps clear glass" - was a white frost with a colour tint). Near-zero fill
+     and a light blur so the backdrop reads straight through; the edge
+     highlights and a soft drop shadow are what make it glass. The glyph keeps
+     its colour; .app-glass-tint no longer fills the tile. */
+  .app-glass {
+    border-radius: 22%;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.20), rgb(255 255 255 / 0.03));
+    -webkit-backdrop-filter: blur(2px) saturate(1.15);
+    backdrop-filter: blur(2px) saturate(1.15);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.55),
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      inset 0 -1px 0 rgb(10 26 47 / 0.08),
+      0 6px 16px -8px rgb(10 26 47 / 0.22);
+  }
+  .app-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.35), transparent 38%);
+  }
+  .app-glass-tint {
+    background-color: transparent !important;
+  }
+  :root[data-theme='dark'] .app-glass {
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.01));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      0 8px 20px -8px rgb(0 0 0 / 0.5);
+  }
+  :root[data-theme='dark'] .app-glass::after {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.10), transparent 38%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .app-glass {
+      background: linear-gradient(150deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.01));
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.16),
+        inset 0 1px 0 rgb(255 255 255 / 0.32),
+        0 8px 20px -8px rgb(0 0 0 / 0.5);
+    }
+    :root:not([data-theme]) .app-glass::after {
+      background: linear-gradient(160deg, rgb(255 255 255 / 0.10), transparent 38%);
+    }
+  }
+  .apps-aurora > span {
+    position: absolute;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.32;
+  }
+  .apps-aurora > span:nth-child(1) { left: -12vmax; top: -10vmax; background: #2dd4bf; }
+  .apps-aurora > span:nth-child(2) { right: -14vmax; top: 18vh; background: #8b5cf6; }
+  .apps-aurora > span:nth-child(3) { left: 18vw; bottom: -18vmax; background: #f59e0b; opacity: 0.22; }
+  :root[data-theme='dark'] .apps-aurora > span { opacity: 0.28; }
+  /* Softer glows for Tasks (list + thread). Avery: "a little more
+     color, not as much as we did earlier" - the full Apps/Home strength on the
+     thread was too much (reverted next round), so Tasks gets about
+     half. Enough for the clear glass to read as glass, not enough to tint text. */
+  .apps-aurora.aurora-soft > span { opacity: 0.17; }
+  .apps-aurora.aurora-soft > span:nth-child(3) { opacity: 0.12; }
+  :root[data-theme='dark'] .apps-aurora.aurora-soft > span { opacity: 0.15; }
+  :root[data-theme='dark'] .apps-aurora.aurora-soft > span:nth-child(3) { opacity: 0.10; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .apps-aurora.aurora-soft > span { opacity: 0.15; }
+    :root:not([data-theme]) .apps-aurora.aurora-soft > span:nth-child(3) { opacity: 0.10; }
+  }
+
+  /* Ocean-topography chat backdrop — a bathymetric contour chart tiled over
+     the canvas at whisper opacity: navy contours on light, glow-teal on dark.
+     Applied to the task-chat scroll container. */
+  .ocean-topo {
+    background-color: var(--color-canvas);
+    background-image: url('/app/img/ocean-topo-light.svg');
+    background-size: 1100px auto;
+    background-repeat: repeat;
+  }
+  :root[data-theme='dark'] .ocean-topo {
+    background-image: url('/app/img/ocean-topo-dark.svg');
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .ocean-topo {
+      background-image: url('/app/img/ocean-topo-dark.svg');
+    }
+  }
+
+}
+
+@keyframes statusPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pillOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sceneReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Inline task panel (TaskPanel.tsx): backdrop fades, sheet springs in from
+   the bottom (phone) / the right (desktop). Kept subtle + quick so opening
+   a reply feels like an expansion of the row, not a page change. */
+@keyframes taskPanelFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes taskPanelUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(6%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes taskPanelIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(4%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+/* VISIBLE-AREA OVERLAYS (Avery: "a general modal
+   mismanagement problem"). A `fixed inset-0` overlay is laid out against the
+   LAYOUT viewport, which an iOS keyboard never shrinks (it shrinks and pans
+   the VISUAL viewport). A bottom sheet or centred dialog in one therefore
+   sat behind the keyboard, or lost its top above the pan, with its text field
+   in the hidden part. lib/visibleArea.ts publishes --va-top / --va-h on
+   <html> (data-va-keyboard="1") ONLY while a keyboard is up with a field
+   focused; `.va-fixed` then becomes exactly the visible area, and `.va-cap`
+   (the dialog panel) is capped to it so its own content scrolls instead of
+   running off. Keyboard down / desktop: nothing is set, so this is the plain
+   inset-0 it always was. Does not touch #root or .task-panel-root, which
+   keep their own appViewport rules. */
+html[data-va-keyboard='1'] .va-fixed {
+  top: var(--va-top, 0px);
+  bottom: auto;
+  height: var(--va-h, 100%);
+}
+html[data-va-keyboard='1'] .va-fixed .va-cap {
+  max-height: calc(var(--va-h, 100dvh) - 1rem) !important;
+}
+html[data-va-keyboard='1'] .va-fixed.va-bottom-sheet {
+  padding-top: 0.5rem;
+}
+/* ASK NEO SHEET ON THE iOS KEYBOARD (Avery: keyboard up,
+   only the keyboard's accessory bar showed, no text box, no send). TaskPanel
+   portals to <body>, OUTSIDE #root, so it never got the keyboard handling
+   #root has (lib/appViewport.ts, the #root rules above). It was `fixed
+   inset-0`: laid out against the layout viewport, which iOS keeps full height
+   with the keyboard up, so the sheet's bottom, composer included, sat behind
+   the keyboard. On a phone it now takes exactly the box #root takes with the
+   keyboard up: top = --app-vv-top (visualViewport.offsetTop, measured from
+   the layout viewport this fixed box is laid out against), height = --app-vh
+   (the visible height). Keyboard down the vars are 0 / the shell height. Off
+   the iOS home-screen app they are unset and this is the old inset-0 (100% of
+   a fixed box = the layout viewport). Desktop (sm:) is the full window, as
+   before. */
+.task-panel-root {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--app-vv-top, 0px);
+  height: var(--app-vh, 100%);
+}
+@media (min-width: 640px) {
+  .task-panel-root {
+    top: 0;
+    bottom: 0;
+    height: auto;
+  }
+}
+/* Keyboard up, the visible area is ~half the screen: the sheet's 7dvh gap
+   above it (a strip of dimmed page) is room the thread needs more. */
+@media (max-width: 639px) {
+  html[data-vp-keyboard='1'] .task-panel-sheet {
+    top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  }
+}
+.task-panel-backdrop {
+  animation: taskPanelFade 180ms ease-out;
+}
+.task-panel-sheet {
+  animation: taskPanelUp 260ms cubic-bezier(0.32, 0.72, 0.25, 1);
+}
+@media (min-width: 640px) {
+  .task-panel-sheet {
+    animation-name: taskPanelIn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .task-panel-backdrop,
+  .task-panel-sheet {
+    animation: none;
+  }
+}
+
+/* No transform here on purpose — any transform creates a new stacking
+   context, which traps the pill dropdown inside its message row and
+   lets later rows paint on top of it. Opacity-only is safe. */
+.scene-reveal > * {
+  animation: sceneReveal var(--duration-slow) var(--ease-humanist) both;
+}
+.scene-reveal > *:nth-child(1) { animation-delay: 0ms; }
+.scene-reveal > *:nth-child(2) { animation-delay: 60ms; }
+.scene-reveal > *:nth-child(3) { animation-delay: 120ms; }
+.scene-reveal > *:nth-child(4) { animation-delay: 180ms; }
+.scene-reveal > *:nth-child(5) { animation-delay: 240ms; }
+.scene-reveal > *:nth-child(6) { animation-delay: 300ms; }
+.scene-reveal > *:nth-child(7) { animation-delay: 360ms; }
+.scene-reveal > *:nth-child(8) { animation-delay: 420ms; }
+
+/* --- WYSIWYG draft-body editor (TipTap) ------------------------------------
+   Tailwind's preflight strips list/paragraph styling; restore just enough
+   inside the editor so the rich doc LOOKS like the email that will send.
+   Paragraph gap ≈ one blank line — mirrors the \n\n the serializer emits. */
+.echo-rte p {
+  margin: 0 0 0.9em;
+}
+.echo-rte p:last-child {
+  margin-bottom: 0;
+}
+.echo-rte ul,
+.echo-rte ol {
+  margin: 0 0 0.9em;
+  padding-left: 1.4em;
+}
+.echo-rte ul { list-style: disc; }
+.echo-rte ol { list-style: decimal; }
+.echo-rte li > p { margin: 0 0 0.25em; }
+.echo-rte a {
+  color: var(--color-blue);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-blue) 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.echo-rte blockquote {
+  margin: 0 0 0.9em;
+  padding-left: 0.9em;
+  border-left: 2px solid var(--color-line2);
+  color: var(--color-ink-soft);
+}
+
+/* --- Rainbow work rule ------------------------------------------------------
+   2px rule under the task title. Grey at rest; while the thread is fetching
+   or Neo is thinking it becomes the brand stripe IN MOTION — the gradient is
+   a palindrome (ends where it starts) so the slide tiles seamlessly. */
+.rainbow-rule {
+  height: 2px;
+  background: var(--color-line);
+}
+.rainbow-rule-active {
+  background: linear-gradient(
+    90deg,
+    #0099B8, #119A96, #10B981, #F59E0B, #EF6C3A,
+    #F59E0B, #10B981, #119A96, #0099B8
+  );
+  background-size: 360px 100%;
+  animation: rainbow-rule-slide 1.6s linear infinite;
+}
+@keyframes rainbow-rule-slide {
+  from { background-position: 0 0; }
+  to   { background-position: 360px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-rule-active { animation: none; }
+}
+
+/* Rainbow image placeholder: same brand stripe, as a soft shimmer filling the
+   reserved image slot while attachment bytes arrive. */
+.rainbow-img-loading {
+  height: 100%;
+  min-height: 5rem;
+  background: linear-gradient(
+    90deg,
+    #0099B8, #119A96, #10B981, #F59E0B, #EF6C3A,
+    #F59E0B, #10B981, #119A96, #0099B8
+  );
+  background-size: 360px 100%;
+  animation: rainbow-rule-slide 1.6s linear infinite;
+  opacity: 0.18;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-img-loading { animation: none; }
+}
+
+/* Mermaid diagrams (Neo renders ```mermaid fences as SVG via Mermaid.tsx).
+   mermaid stamps an explicit width + a max-width:… onto the <svg>; override so
+   the diagram scales down to the chat column and never forces a wide bubble. */
+.mermaid-diagram svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- Neo Desktop (Electron, macOS) ------------------------------------
+   The shell window is frameless (titleBarStyle: hiddenInset) so the PWA's
+   own dark chrome runs to the very top — killing the foreign native title
+   bar band. A slim canvas-colored strip at the top is
+   the drag handle + home for the traffic lights; the app shifts down by its
+   height so no header controls hide under the lights. */
+html.electron-mac {
+  --electron-titlebar: 34px;
+}
+#electron-titlebar {
+  display: none;
+}
+html.electron-mac #electron-titlebar {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--electron-titlebar);
+  z-index: 300;
+  background: var(--color-canvas);
+  -webkit-app-region: drag;
+}
+html.electron-mac body {
+  padding-top: var(--electron-titlebar);
+}
+/* EVERY full-viewport-height box must subtract the strip, or it overflows
+   by exactly 34px and grows a phantom scrollbar / clips its bottom row.
+   #root is the app's real scroll container (html/body are overflow:hidden),
+   so an unadjusted #root was the "extra far-right scrollbar".
+   */
+html.electron-mac #root {
+  height: calc(100dvh - var(--electron-titlebar));
+}
+html.electron-mac .h-screen {
+  height: calc(100vh - var(--electron-titlebar));
+}
+html.electron-mac .h-app {
+  height: calc(100dvh - var(--echo-tabbar-h, 0px) - var(--electron-titlebar));
+}
+html.electron-mac .min-h-app {
+  min-height: calc(100dvh - var(--echo-tabbar-h, 0px) - var(--electron-titlebar));
+}
+html.electron-mac .glass-under-tabs {
+  height: calc(100dvh - var(--electron-titlebar));
+}
+/* NOTE: no `header.sticky { top: … }` override here. Page headers stick
+   inside their own scroll containers, which body padding-top has ALREADY
+   pushed below the strip — offsetting them again left a 34px see-through
+   band where scrolled rows bled over the header. */
+
+/* Chromium's stock scrollbars look foreign against the PWA's dark chrome.
+   Slim rounded overlay-style thumbs, no track, no buttons — Electron only
+   (Safari/iOS render their own overlay bars and ignore these). */
+html.electron-mac ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html.electron-mac ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.electron-mac ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink, #94a3b8) 22%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.electron-mac ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-ink, #94a3b8) 38%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.electron-mac ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Tile drag grips are hover-revealed on desktop; touch has no hover, so on
+   coarse pointers keep them faintly visible all the time. */
+@media (pointer: coarse) {
+  .tile-grip {
+    opacity: 0.45;
+  }
+}
+
+/* Hands-free mode marks the message it is reading RIGHT NOW. The class is put
+   on the message list's own [data-mid] wrapper by the controller, so it marks
+   cards (which have no play button of their own) exactly as well as replies —
+   that's what makes the indicator "keep moving to whatever is being read"
+   rather than living on one button. */
+.handsfree-now {
+  position: relative;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-sage, #5a7a6a) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sage, #5a7a6a) 26%, transparent);
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+.handsfree-now::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--color-sage, #5a7a6a);
+}
+@media (prefers-reduced-motion: reduce) {
+  .handsfree-now {
+    transition: none;
+  }
+}
+
+/* ---- Hands-free self-driving: the "rainbow road" ----
+   While a thread is in hands-free (auto) self-driving, a translucent rainbow
+   ribbon rolls down the thread like a road. The ribbon is 200vh tall and the
+   gradient repeats every 25vh VERTICALLY (180deg), so the 50vh translate loop
+   lands exactly on 2 periods — seamless, no jump at the loop point. Alpha is
+   kept low so it reads as a tint between background and bubbles, never a
+   legibility problem, in both light and dark themes. */
+.rainbow-road-ribbon {
+  height: 200vh;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 59, 48, 0.13) 0vh,
+    rgba(255, 149, 0, 0.13) 4vh,
+    rgba(255, 204, 0, 0.13) 8vh,
+    rgba(52, 199, 89, 0.13) 12.5vh,
+    rgba(0, 122, 255, 0.13) 17vh,
+    rgba(175, 82, 222, 0.13) 21vh,
+    rgba(255, 59, 48, 0.13) 25vh
+  );
+  animation: rainbow-road-run 7s linear infinite;
+  will-change: transform;
+}
+@keyframes rainbow-road-run {
+  from { transform: translateY(-50vh); }
+  to   { transform: translateY(0); }
+}
+
+/* The wheel itself goes rainbow in hands-free mode — a slow hue cycle over a
+   conic rainbow so the header reads "autonomous" at a glance. */
+.rainbow-wheel {
+  background: conic-gradient(
+    from 0deg,
+    #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de, #ff3b30
+  );
+  animation: rainbow-wheel-cycle 3s linear infinite;
+}
+@keyframes rainbow-wheel-cycle {
+  to { filter: hue-rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-road-ribbon,
+  .rainbow-wheel {
+    animation: none;
+  }
+}
+
+/* ── Phoenix button (neo/web/phoenix.py) ─────────────────────────────────
+   Poor-health glow on the header button, the confirm dialog, and the
+   overlay: a flash of fire and the rise (~1.6s), then a living wait (wing-
+   beats, drifting embers, the server's REAL stages + a bar), then the flight
+   out as we navigate. Reduced motion: no flames/embers/wingbeats; the stage
+   list and bar still report progress. */
+@keyframes phx-pulse {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(249,115,22,0)); transform: scale(1); }
+  50%      { filter: drop-shadow(0 0 6px rgba(249,115,22,.95)); transform: scale(1.12); }
+}
+.phx-btn-poor { animation: phx-pulse 1.6s ease-in-out infinite; }
+.phx-cta { background: linear-gradient(90deg, #dc2626, #f97316 55%, #fbbf24); }
+.phx-confirm-backdrop {
+  position: fixed; inset: 0; z-index: 90; display: flex; align-items: center;
+  justify-content: center; background: rgba(15, 10, 5, .45); padding: 16px;
+}
+.phx-confirm {
+  width: min(420px, 100%); border-radius: 16px; padding: 16px 18px;
+  background: var(--color-surface, #fff); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  border: 1px solid rgba(249,115,22,.35);
+}
+.phx-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 95;
+  background: #7f1d1d; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px;
+}
+.phx-overlay {
+  position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: all;
+  background: radial-gradient(ellipse at 50% 62%, #2a0c03 0%, #120502 45%, #050201 80%);
+  animation: phx-overlay-in .25s ease-out both;
+  --phx-y: 38%;
+  /* Where the ashes lie: just under the hovering bird's tail. */
+  --phx-floor: min(160px, 33vw, 23vh);
+}
+@keyframes phx-overlay-in { from { opacity: 0 } to { opacity: 1 } }
+/* 1. A flash of fire. */
+.phx-flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 64%, #fffbeb 0%, #fde68a 18%, rgba(249,115,22,.75) 40%, transparent 72%);
+  animation: phx-flash .75s .05s ease-out both;
+}
+@keyframes phx-flash { 0% { opacity: 0 } 18% { opacity: 1 } 100% { opacity: 0 } }
+/* Halo behind the bird: blooms with the burst, then breathes while we wait. */
+.phx-glow {
+  position: absolute; left: 50%; top: var(--phx-y); width: 64vmin; height: 64vmin;
+  transform: translate(-50%, -50%) scale(.2); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(253,186,116,.42) 0%, rgba(249,115,22,.32) 26%, rgba(185,28,28,.16) 50%, transparent 70%);
+  animation: phx-glow-in 1.6s ease-out both, phx-breathe 3.2s 1.6s ease-in-out infinite;
+}
+@keyframes phx-glow-in {
+  0%   { transform: translate(-50%, 10%) scale(.2); opacity: 0 }
+  30%  { transform: translate(-50%, -20%) scale(1.25); opacity: 1 }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: .9 }
+}
+@keyframes phx-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .85 }
+  50%      { transform: translate(-50%, -50%) scale(1.08); opacity: 1 }
+}
+/* The trail of light the bird leaves as it bursts up out of the flames. */
+.phx-trail {
+  position: absolute; left: 50%; top: var(--phx-y); width: 26px; height: calc(var(--phx-floor) + 40px);
+  transform: translateX(-50%); transform-origin: 50% 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,251,235,.95), rgba(251,191,36,.7) 30%, rgba(249,115,22,.25) 70%, transparent);
+  filter: blur(6px); border-radius: 50%; opacity: 0;
+  animation: phx-trail 1.5s .25s ease-out both;
+}
+@keyframes phx-trail {
+  0%   { transform: translateX(-50%) translateY(var(--phx-floor)) scaleY(.1); opacity: 0 }
+  25%  { transform: translateX(-50%) translateY(0) scaleY(1); opacity: 1 }
+  100% { transform: translateX(-50%) translateY(0) scaleY(.35) scaleX(.4); opacity: 0 }
+}
+.phx-flames { position: absolute; left: 50%; top: calc(var(--phx-y) + var(--phx-floor)); transform: translate(-50%, -100%); width: 280px; height: 240px; pointer-events: none; mix-blend-mode: screen; }
+/* Tongues of fire: a pointed dome, hot white-gold core, blurred edges. */
+.phx-flame {
+  position: absolute; bottom: 0; width: 56px; height: 150px; margin-left: -28px;
+  border-radius: 50% 50% 46% 46% / 88% 88% 22% 22%;
+  background: radial-gradient(ellipse 50% 70% at 50% 78%, #fffbeb 0%, #fde68a 18%, #fbbf24 34%, #f97316 58%, rgba(220,38,38,.85) 78%, rgba(127,29,29,0) 100%);
+  filter: blur(3.5px); transform-origin: 50% 100%; opacity: 0;
+  animation: phx-flame 1.2s ease-out forwards;
+}
+.phx-flame-0 { left: 140px; height: 230px; width: 76px; margin-left: -38px; animation-delay: .04s }
+.phx-flame-1 { left: 98px; height: 170px; animation-delay: .1s; --phx-lean: -9deg }
+.phx-flame-2 { left: 182px; height: 180px; animation-delay: .08s; --phx-lean: 8deg }
+.phx-flame-3 { left: 58px; height: 110px; width: 44px; margin-left: -22px; animation-delay: .16s; --phx-lean: -16deg }
+.phx-flame-4 { left: 222px; height: 120px; width: 44px; margin-left: -22px; animation-delay: .14s; --phx-lean: 15deg }
+@keyframes phx-flame {
+  0%   { transform: rotate(var(--phx-lean, 0deg)) scaleY(.1) scaleX(.5); opacity: 0 }
+  22%  { transform: rotate(var(--phx-lean, 0deg)) scaleY(1.15) scaleX(1); opacity: 1 }
+  55%  { transform: rotate(var(--phx-lean, 0deg)) scaleY(.95) scaleX(.82) skewX(-5deg); opacity: .95 }
+  100% { transform: rotate(var(--phx-lean, 0deg)) scaleY(1.45) scaleX(.25) translateY(-60px); opacity: 0 }
+}
+/* The ashes keep glowing under the bird for the whole wait. */
+.phx-pyre {
+  position: absolute; left: 50%; top: calc(var(--phx-y) + var(--phx-floor)); width: 240px; height: 36px;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse, rgba(253,186,116,.75) 0%, rgba(234,88,12,.45) 40%, rgba(127,29,29,.15) 70%, transparent 75%);
+  filter: blur(3px); opacity: 0;
+  animation: phx-overlay-in .6s .7s ease-out forwards, phx-smoulder 1.7s 1.3s ease-in-out infinite;
+}
+@keyframes phx-smoulder { 0%, 100% { opacity: .65 } 50% { opacity: 1 } }
+.phx-ember {
+  position: absolute; top: calc(var(--phx-y) + var(--phx-floor) - 8px); border-radius: 50%; pointer-events: none;
+  background: #fde68a; box-shadow: 0 0 8px 2px rgba(249,115,22,.9); opacity: 0;
+  animation-name: phx-ember; animation-timing-function: ease-out; animation-fill-mode: forwards;
+}
+@keyframes phx-ember {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0 }
+  12%  { opacity: 1 }
+  100% { transform: translate(var(--phx-drift, 0), -70vh) scale(.4); opacity: 0 }
+}
+/* A slower, endless drift of embers while the server works. */
+.phx-ember-drift {
+  animation-name: phx-ember-drift; animation-timing-function: linear;
+  animation-iteration-count: infinite; animation-fill-mode: none;
+}
+@keyframes phx-ember-drift {
+  0%   { transform: translate(0, 0); opacity: 0 }
+  15%  { opacity: .9 }
+  70%  { opacity: .6 }
+  100% { transform: translate(var(--phx-drift, 0), -45vh); opacity: 0 }
+}
+/* 2. The bird bursts up out of the flames, then hovers, beating its wings. */
+.phx-bird {
+  position: absolute; left: 50%; top: var(--phx-y); transform: translate(-50%, -50%);
+  animation: phx-rise 1.6s cubic-bezier(.3,.55,.3,1) both;
+}
+@keyframes phx-rise {
+  0%   { transform: translate(-50%, 40%) scale(.3); opacity: 0; filter: brightness(2.4) }
+  18%  { opacity: 1 }
+  45%  { transform: translate(-50%, -62%) scale(1.08); filter: brightness(1.7) drop-shadow(0 0 36px rgba(253,230,138,1)) }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; filter: brightness(1) drop-shadow(0 0 22px rgba(251,191,36,.7)) }
+}
+.phx-bird-mark { display: block; width: min(260px, 58vw, 40vh); height: auto; }
+.phx-hover { animation: phx-hover 1.3s ease-in-out infinite; }
+@keyframes phx-hover {
+  0%, 100% { transform: translateY(4px) }
+  45%      { transform: translateY(-7px) }
+}
+/* Pivots (shoulders, tail root) come from the geometry as inline transform-origin. */
+.phx-overlay .phx-wl, .phx-overlay .phx-wr, .phx-overlay .phx-tl { transform-box: view-box; }
+.phx-overlay .phx-wl { animation: phx-flap-l 1.3s ease-in-out infinite; }
+.phx-overlay .phx-wr { animation: phx-flap-r 1.3s ease-in-out infinite; }
+.phx-overlay .phx-tl { animation: phx-sway 2.6s ease-in-out infinite; }
+.phx-overlay .phx-fx { animation: phx-flicker .42s steps(2, jump-none) infinite alternate; }
+/* Downstroke is quick and strong, the upstroke slow: a big bird's beat. */
+@keyframes phx-flap-l {
+  0%, 100% { transform: rotate(0) }
+  40%      { transform: rotate(-30deg) scale(.96, .82) }
+}
+@keyframes phx-flap-r {
+  0%, 100% { transform: rotate(0) }
+  40%      { transform: rotate(30deg) scale(.96, .82) }
+}
+@keyframes phx-sway {
+  0%, 100% { transform: rotate(-3deg) }
+  50%      { transform: rotate(3deg) }
+}
+@keyframes phx-flicker { from { opacity: .78 } to { opacity: 1 } }
+/* 3. Done: the bird climbs out of frame as we navigate. */
+.phx-overlay[data-phoenix-phase="done"] .phx-bird {
+  animation: phx-depart .9s cubic-bezier(.5,0,.75,0) both;
+}
+@keyframes phx-depart {
+  0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; filter: drop-shadow(0 0 22px rgba(251,191,36,.7)) }
+  30%  { transform: translate(-50%, -46%) scale(1.02); filter: brightness(1.4) drop-shadow(0 0 40px rgba(253,230,138,1)) }
+  100% { transform: translate(-50%, -260%) scale(.55); opacity: 0 }
+}
+/* The progress panel: real stages from the server, a bar, elapsed time. */
+.phx-panel {
+  position: absolute; left: 50%; bottom: max(7vh, 28px); transform: translateX(-50%);
+  width: min(360px, 86vw); padding: 14px 16px 10px; border-radius: 16px;
+  background: rgba(20, 8, 3, .62); border: 1px solid rgba(251,191,36,.22);
+  box-shadow: 0 0 40px rgba(249,115,22,.12); backdrop-filter: blur(6px);
+  color: #fde68a; opacity: 0; animation: phx-overlay-in .45s .35s ease-out forwards;
+}
+.phx-caption {
+  margin: 0 0 10px; text-align: center; color: #fef3c7; font-size: 15px;
+  font-weight: 600; letter-spacing: .02em;
+}
+.phx-bar {
+  position: relative; height: 6px; border-radius: 999px; overflow: hidden;
+  background: rgba(251,191,36,.14);
+}
+.phx-bar-fill {
+  position: relative; height: 100%; border-radius: inherit; overflow: hidden;
+  background: linear-gradient(90deg, #b91c1c, #f97316 55%, #fbbf24 85%, #fef3c7);
+  box-shadow: 0 0 10px rgba(251,191,36,.6); transition: width .35s ease-out;
+}
+.phx-bar-fill::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,251,235,.75), transparent);
+  transform: translateX(-100%); animation: phx-shimmer 1.4s linear infinite;
+}
+@keyframes phx-shimmer { to { transform: translateX(100%) } }
+.phx-stages { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.phx-stage { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; transition: color .3s; }
+.phx-stage-todo   { color: rgba(253,230,138,.38); }
+.phx-stage-active { color: #fef3c7; font-weight: 600; }
+.phx-stage-done   { color: rgba(253,230,138,.82); }
+.phx-stage-icon {
+  display: inline-flex; width: 18px; height: 18px; flex: none; align-items: center; justify-content: center;
+  border-radius: 50%;
+}
+.phx-stage-done .phx-stage-icon { background: linear-gradient(135deg, #f97316, #fbbf24); color: #1c0a02; }
+.phx-stage-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
+.phx-stage-active .phx-stage-dot {
+  opacity: 1; background: #fbbf24; box-shadow: 0 0 0 0 rgba(251,191,36,.7);
+  animation: phx-ping 1.1s ease-out infinite;
+}
+@keyframes phx-ping {
+  0%   { box-shadow: 0 0 0 0 rgba(251,191,36,.75) }
+  100% { box-shadow: 0 0 0 8px rgba(251,191,36,0) }
+}
+.phx-elapsed { margin: 8px 0 0; text-align: right; font-size: 11px; color: rgba(253,230,138,.5); font-variant-numeric: tabular-nums; }
+/* Reduced motion: no flash, flames, embers or wingbeats — the bird fades in,
+   the halo is still, and the stage list + bar still report progress. */
+.phx-reduced .phx-bird { animation: phx-overlay-in .3s ease-out both; filter: drop-shadow(0 0 18px rgba(251,191,36,.6)); }
+.phx-reduced .phx-hover,
+.phx-reduced .phx-wl, .phx-reduced .phx-wr, .phx-reduced .phx-tl, .phx-reduced .phx-fx,
+.phx-reduced .phx-bar-fill::after, .phx-reduced .phx-stage-dot { animation: none !important; }
+.phx-reduced .phx-glow { animation: none; opacity: .6; transform: translate(-50%, -50%) scale(1); }
+.phx-reduced .phx-panel { animation: none; opacity: 1; }
+.phx-reduced .phx-bar-fill { transition: none; }
+.phx-reduced[data-phoenix-phase="done"] .phx-bird { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .phx-btn-poor { animation: none; filter: drop-shadow(0 0 4px rgba(249,115,22,.9)); }
+}
+
+/* THREAD CARDS ON GLASS (Avery: "card bg style should also be
+   glassy blue", after the Apps tiles went to glass). Every in-thread card
+   (draft/ship/progress cards, the Working bubble) is `rounded-card bg-paper`;
+   inside the thread scroller they become a translucent blue pane over the
+   ocean-topo chart. The blur lives on ::before, NOT the card itself: a
+   backdrop-filter on the card would become the containing block for any
+   position:fixed child (overlays, the browser-run fullscreen) and trap it.
+   Positioned cards (absolute/fixed/sticky popovers) stay opaque. Unlayered,
+   so it beats the bg-paper utility. */
+/* CLEAR GLASS FOR THREAD + HOME CARDS (Avery: "the Neo cards still
+   don't look very glassy" / "same for mine" / "go back to the previous
+   background, just make the glass still blue tinted but more transparent").
+   Same navy tint as before, at roughly half the opacity (0.52 -> 0.28..0.16),
+   with a stronger blur and a bright top rim so the topo lines read through.
+   ONE rule set covers Neo's cards, everyone's message bubbles, the Home cards
+   and Today's brief; the dark variants are all theme-qualified (the previous
+   dark rule left `.thread-glass .chat-bubble` unqualified, so light mode got
+   the dark fill on bubbles).
+   Round 3 ("can we still make the glass more clear?"): tint halved
+   again (dark 0.14..0.06, light 0.20..0.10) and blur 18px -> 6px, so the
+   background reads through instead of frosting over.
+   Round 4 ("more transparent please, on both light and dark"):
+   dark 0.06..0.02, light 0.08..0.03, blur 6px -> 2px, softer drop shadow.
+   The rim + hairline border are what keep a card's edge readable now.
+   Round 5 ("higher contrast with the background - lighten the
+   cards on dark, darken them on light"): same transparency, opposite
+   direction to the page. Dark = faint cool-white lift, light = faint navy
+   shade (navy, not grey: grey over the glows reads dirty). */
+.thread-glass .rounded-card.bg-paper:not(.absolute):not(.fixed):not(.sticky),
+.thread-glass .thread-card,
+.thread-glass .chat-bubble,
+.task-glass {
+  position: relative;
+  isolation: isolate;
+}
+.thread-glass .rounded-card.bg-paper:not(.absolute):not(.fixed):not(.sticky),
+.thread-glass .thread-card,
+.thread-glass .chat-bubble,
+.task-glass,
+.home-glass .rounded-3xl.bg-surface\/75,
+.home-glass [data-tour='home-hero'] {
+  /* Light = the Neo app-icon glass (Avery: "it just looks
+     like a dull gray overlay ... clearer glass but with more contrast, like the
+     clear glass effect on some of the Neo app icons"). No grey/navy fill: a
+     clear white pane with a top-left sheen that fades out, a bright inner rim,
+     and the CONTRAST carried by the edge (navy hairline + soft lift shadow). */
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.70), rgb(255 255 255 / 0) 42%),
+    linear-gradient(155deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.03));
+  border-color: rgb(14 40 78 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.70),
+    inset 0 -1px 0 rgb(14 40 78 / 0.06),
+    0 1px 2px rgb(10 26 47 / 0.06),
+    0 10px 26px -14px rgb(10 26 47 / 0.28);
+}
+.thread-glass .rounded-card.bg-paper:not(.absolute):not(.fixed):not(.sticky)::before,
+.thread-glass .thread-card::before,
+.thread-glass .chat-bubble::before,
+.task-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+  backdrop-filter: blur(2px) saturate(1.2);
+  pointer-events: none;
+}
+/* Message bubbles take the glass too. The avatar-coloured left
+   edge survives because MessageBubble marks it important (!border-l-<colour>).
+   Your own bubble had no border at all, so give it the hairline the glass needs. */
+.thread-glass .chat-bubble { border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; }
+/* Home cards carry Tailwind's backdrop-blur-xl (24px) on the element itself;
+   bring it down to the same light blur so they read as clear glass too. */
+.home-glass .rounded-3xl.bg-surface\/75 {
+  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+  backdrop-filter: blur(2px) saturate(1.2);
+}
+/* Nested cards: one pane of glass is enough. */
+.thread-glass .rounded-card.bg-paper .rounded-card.bg-paper::before { content: none; }
+/* Status cards that carry their own colour wash (credential saved / enter a
+   credential, connect / reconnect) opt in with .thread-card, so every card in
+   a task wears the same glass (Avery: "all the cards should use
+   the same styling"). Their accent stays on the icon, not a tinted slab. */
+:root[data-theme='dark'] .thread-glass .rounded-card.bg-paper:not(.absolute):not(.fixed):not(.sticky),
+:root[data-theme='dark'] .thread-glass .thread-card,
+:root[data-theme='dark'] .thread-glass .chat-bubble,
+:root[data-theme='dark'] .task-glass,
+:root[data-theme='dark'] .home-glass .rounded-3xl.bg-surface\/75,
+:root[data-theme='dark'] .home-glass [data-tour='home-hero'] {
+  background: linear-gradient(155deg, rgb(225 236 255 / 0.08), rgb(205 222 252 / 0.04));
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 10px 24px -18px rgb(0 0 0 / 0.35);
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) .thread-glass .rounded-card.bg-paper:not(.absolute):not(.fixed):not(.sticky),
+:root:not([data-theme]) .thread-glass .thread-card,
+:root:not([data-theme]) .thread-glass .chat-bubble,
+:root:not([data-theme]) .task-glass,
+:root:not([data-theme]) .home-glass .rounded-3xl.bg-surface\/75,
+:root:not([data-theme]) .home-glass [data-tour='home-hero'] {
+  background: linear-gradient(155deg, rgb(225 236 255 / 0.08), rgb(205 222 252 / 0.04));
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 10px 24px -18px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* HOME CARDS ON GLASS (Avery: "card bg should be glass still looks
+   like solid for all cards"). Home now sits on the Apps backdrop; its cards
+   (rounded-3xl bg-surface/75 + backdrop-blur-xl, and the opaque hero) take
+   the same glassy blue as the thread cards. The hero gets its blur on
+   ::before for the same reason as .thread-glass: a backdrop-filter on the
+   element itself would trap any position:fixed child. */
+/* Colours for these now come from the CLEAR GLASS rule set above. */
+.home-glass [data-tour='home-hero'] { isolation: isolate; }
+.home-glass [data-tour='home-hero']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+  backdrop-filter: blur(2px) saturate(1.2);
+  pointer-events: none;
+}
+
+/* GLASS LOGOS. The tile asks for ?glass=1, which turns the logo's own
+   background see-through; the sheen sits ON TOP of the logo so it reads as
+   one pane of glass, not a sticker under one. */
+.app-glass::after { z-index: 1; }
+
+/* Long-pressing a link opens Neo's own link menu ("Open in new Neo tab",
+   components/LinkLongPress.tsx). iOS would otherwise put its native link
+   preview on top of it. */
+a[href],
+[data-neo-href] {
+  -webkit-touch-callout: none;
+}
+/* ...and no text selection on touch. A held link otherwise starts iOS's
+   word-selection gesture at the same ~500ms, which cancels the press and
+   eats the menu. "Copy link" in the menu replaces selecting the
+   link text. Coarse pointers only, so desktop can still drag-select. */
+@media (pointer: coarse) {
+  a[href],
+  [data-neo-href] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* TASK ROWS ON GLASS (Avery: "the tasks themselves should be
+   transparent glass like the apps, not just nothing with a divider"). Each row
+   wears the CLEAR GLASS rule set above; hover lifts the fill a touch and the
+   open task (split view) gets a blue edge instead of a solid highlight. */
+.task-glass { transition: background-color 0.15s, border-color 0.15s; }
+.task-glass:hover { background-color: rgb(255 255 255 / 0.18); }
+.task-glass[data-active] {
+  background-color: rgb(59 130 246 / 0.10);
+  border-color: rgb(59 130 246 / 0.55);
+}
+:root[data-theme='dark'] .task-glass:hover { background-color: rgb(255 255 255 / 0.05); }
+:root[data-theme='dark'] .task-glass[data-active] {
+  background-color: rgb(96 165 250 / 0.10);
+  border-color: rgb(96 165 250 / 0.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .task-glass:hover { background-color: rgb(255 255 255 / 0.05); }
+  :root:not([data-theme]) .task-glass[data-active] {
+    background-color: rgb(96 165 250 / 0.10);
+    border-color: rgb(96 165 250 / 0.55);
+  }
+}
+
+/* The READING CURSOR (lib/readCursor): the paragraph being read
+   right now, and — after an interruption — the paragraph reading is parked
+   on, so "where it stopped" is visible, not just remembered. */
+.handsfree-para-now {
+  background: color-mix(in srgb, var(--color-sage, #5a7a6a) 14%, transparent);
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sage, #5a7a6a) 14%, transparent);
+  transition: background 220ms ease;
+}
+.handsfree-para-cursor {
+  position: relative;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-sage, #5a7a6a) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-sage, #5a7a6a);
+  padding-left: 8px;
+}
+.handsfree-para-cursor::after {
+  content: 'Paused here · say “continue”';
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-sage-deep, #3f5a4c);
+}
+/* Parked on a WORD (lib/wordCursor): the marker names it. */
+.handsfree-para-cursor[data-paused-word]::after {
+  content: 'Paused at “' attr(data-paused-word) '” · say “continue”';
+}
+@media (prefers-reduced-motion: reduce) {
+  .handsfree-para-now { transition: none; }
+}
+
+/* The WORD CURSOR (lib/wordHighlight): the word being spoken, painted by the
+   CSS Custom Highlight API — no element added, so nothing reflows. A solid
+   amber background with the text forced dark reads in both themes (≥7:1);
+   the paused word keeps the theme's text colour and gets an underline + tint
+   so "where it will resume" is distinct from "being read". */
+::highlight(handsfree-word) {
+  background-color: #fcd34d;
+  color: #1c1917;
+}
+::highlight(handsfree-word-paused) {
+  background-color: color-mix(in srgb, var(--color-sage, #5a7a6a) 30%, transparent);
+  text-decoration: underline 2px var(--color-sage-deep, #3f5a4c);
+  text-underline-offset: 3px;
+}
+:root[data-theme='dark'] ::highlight(handsfree-word-paused) {
+  text-decoration-color: #9fc2ae;
+}
+/* Fallback where the Highlight API is missing (older iOS Safari): a box drawn
+   OVER the word, never in the flow. Translucent so the word shows through. */
+.handsfree-word-overlay,
+.handsfree-word-paused-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 4px;
+  z-index: 15;
+}
+.handsfree-word-overlay {
+  background: rgb(252 211 77 / 0.45);
+  box-shadow: 0 0 0 1px rgb(217 119 6 / 0.6);
+  mix-blend-mode: multiply;
+}
+:root[data-theme='dark'] .handsfree-word-overlay {
+  mix-blend-mode: normal;
+  background: rgb(252 211 77 / 0.28);
+}
+.handsfree-word-paused-overlay {
+  border-bottom: 2px solid var(--color-sage-deep, #3f5a4c);
+  background: color-mix(in srgb, var(--color-sage, #5a7a6a) 22%, transparent);
+}
+@media (forced-colors: active) {
+  ::highlight(handsfree-word) { background-color: Highlight; color: HighlightText; }
+}
+
+/* SETTINGS SEARCH: the setting a search result opened flashes
+   once so the eye lands on it. */
+@keyframes settings-search-flash {
+  0%, 60% { box-shadow: 0 0 0 2px var(--color-echo, #5b6cf0); background-color: color-mix(in srgb, var(--color-echo, #5b6cf0) 8%, transparent); }
+  100% { box-shadow: 0 0 0 2px transparent; background-color: transparent; }
+}
+.settings-search-hit {
+  border-radius: 10px;
+  animation: settings-search-flash 2.2s ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-search-hit { animation-duration: 0.01s; box-shadow: 0 0 0 2px var(--color-echo, #5b6cf0); }
+}

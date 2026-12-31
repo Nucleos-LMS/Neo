@@ -1,0 +1,18 @@
+# neo-disk-reaper.service -- systemd unit TEMPLATE. neo/install/install.sh (and neo_update.py on
+# every update) renders the @NEO_*@ placeholders and writes the result to
+# /etc/systemd/system/neo-disk-reaper.service. Do not install this file as-is.
+[Unit]
+Description=Neo disk retention reaper (worktrees, gate tmp, transcripts, frames, journal)
+# Not while a restore of the data is half done (neo_restore.py)
+AssertPathExists=!@NEO_PREFIX@/restore-not-finished.json
+
+[Service]
+Type=oneshot
+Environment=NEO_HOME=@NEO_HOME@
+Environment=NEO_DATA=@NEO_DATA@
+EnvironmentFile=-@NEO_ETC@/neo.env
+# Runs as root, so from the signed release, never one with local changes.
+WorkingDirectory=@NEO_PREFIX@/vendor
+ExecStart=@NEO_PREFIX@/vendor/.venv/bin/python @NEO_PREFIX@/vendor/tools/disk_reaper.py
+Nice=15
+IOSchedulingClass=idle

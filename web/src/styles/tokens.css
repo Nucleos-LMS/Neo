@@ -1,0 +1,319 @@
+/* Neo design tokens — default theme
+ * Bright, trustworthy, mission-driven. Clean white/cool canvas, deep navy
+ * authority, teal brand accent, warm orange highlights used
+ * sparingly. Mapped onto Neo's semantic token names so the whole app
+ * (Tailwind classes -> these vars) inherits the brand. Palette source:
+ * the design system's token sheet.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Base — clean cool canvas, white surfaces pop on top of it. */
+  --color-canvas:    #F7F9FC;             /* --bg-soft */
+  --color-paper:     #FFFFFF;
+  --color-surface:   #FFFFFF;
+  --color-bubble:    #EEF2F7;             /* user message bg — cool neutral */
+  --color-ink:       #102E50;             /* navy — headings, numbers, strong text */
+  --color-ink-soft:  #334155;
+  --color-ink-muted: #5B6680;
+
+  /* Lines — cool hairlines */
+  --color-line:      #E2E8F0;
+  --color-line2:     #CBD5E1;
+
+  /* Glass bars (tab strip / channels row / composer) — tint over the blur,
+     plus a backdrop brightness so bright content behind can't wash the bar
+     out. Light theme: no dimming needed. --glass-strong is the task header's
+     color — SOLID (alpha 1) and EXACTLY --color-canvas, since the header sits
+     flush under the OS status bar (which paints from the body background) and
+     must read as one continuous surface with it, not a seam. */
+  --glass-tint:   rgb(247 249 252 / 0.72);
+  --glass-strong: #F7F9FC;            /* == --color-canvas */
+  --glass-dim:    1;
+  --glass-sat:    1.6;
+
+  /* Brand — teal + navy authority + warm accent */
+  --color-navy:        #102E50;
+  --color-navy-2:      #1C3F6B;
+  --color-teal:        #0099B8;   /* brand accent: icons, fills, large accents */
+  --color-teal-deep:   #007891;   /* AA-safe teal for text links / small type */
+  --color-teal-soft:   #2DD4E5;
+  --color-teal-tint:   #CFFAFE;
+  --color-dxp-orange:  #EF6C3A;
+
+  /* Chart series — categorical slots for data viz (stat-card stacked areas).
+     Validated (CVD + contrast) against the light paper #FFFFFF; the dark
+     steps below are validated against dark paper #102E50. Fixed order —
+     assign by series position, never cycle or re-derive. */
+  --chart-1: #0099B8;
+  --chart-2: #EF6C3A;
+  --chart-3: #7C3AED;
+  --chart-4: #059669;
+  --chart-5: #B45309;
+   /* Product moments / warm CTAs only */
+
+  /* Object / action colors — remapped to the brand accent set so source
+     pills, stat tiles, and icon chips stay distinguishable but on-brand.
+       calendar/email=teal · meetings=emerald · voice=dxp-orange ·
+       clickup=pink · slack/teams=violet */
+  --color-red:           #E11D48;   /* rose — danger */
+  --color-red-soft:      #FFE4E6;
+  --color-orange:        #EF6C3A;   /* dxp-orange */
+  --color-orange-soft:   #FDE4D6;
+  --color-yellow:        #F59E0B;   /* amber */
+  --color-yellow-soft:   #FEF3C7;
+  --color-green:         #10B981;   /* emerald */
+  --color-green-soft:    #D1FAE5;
+  --color-blue:          #0099B8;   /* brand teal (calendar/email) */
+  --color-blue-soft:     #CFFAFE;
+  --color-purple:        #7C3AED;   /* violet */
+  --color-purple-soft:   #EDE9FE;
+  --color-pink:          #DB2777;   /* magenta */
+  --color-pink-soft:     #FCE7F3;
+
+  /* Named palette aliases (direct-use) — repointed to the brand set */
+  --color-molten:        #EF6C3A;
+  --color-crimson:       #7C3AED;
+  --color-oxblood:       #E11D48;
+  --color-moss:          #10B981;
+  --color-amber:         #F59E0B;
+  /* Channel triplet for Tailwind v3 alpha modifiers (bg-amber/15 etc.) — a
+     plain var() color silently drops the /alpha and the class never renders. */
+  --color-amber-rgb:     245 158 11;
+  --color-block-blue:    #0099B8;
+
+  /* Assistant brand accent — the mint from the brand mark IS the brand teal.
+     Used SPARINGLY: icon eyes/button + primary "Send" CTA. */
+  --color-echo:      #0099B8;
+  --color-echo-soft: #CFFAFE;
+  --color-echo-deep: #007891;
+
+  /* Signature brand stripe — replaces the old warm 5-stop stripe.
+     teal -> dxp-teal -> emerald -> amber -> dxp-orange. */
+  --color-stripe: linear-gradient(90deg, #0099B8 0%, #119A96 28%, #10B981 52%, #F59E0B 80%, #EF6C3A 100%);
+
+  /* Status / danger aliases for back-compat */
+  --color-sage:      var(--color-echo);
+  --color-sage-soft: var(--color-echo-soft);
+  --color-sage-deep: var(--color-echo-deep);
+  --color-sand:      var(--color-orange);
+  --color-sand-soft: var(--color-orange-soft);
+  --color-selection: rgb(37 99 235 / 0.28);
+  --color-sun:       var(--color-yellow);
+  --color-sun-soft:  var(--color-yellow-soft);
+  --color-danger:    var(--color-red);
+
+  /* Label colour for text ON a filled accent (WCAG AA, >= 4.5:1).
+     PER FAMILY AND PER THEME, because no single value clears 4.5:1 on all
+     of them: near-ink reads on the light/saturated fills (cyan, green,
+     amber, orange), white reads on the dark ones (#E11D48, #7C3AED,
+     #007891). Hardcoded `text-white` was the bug -- it is not theme-aware,
+     so `bg-echo-deep text-white` measured 1.45:1 in dark mode.
+     Every pair is asserted by neo/web/tests/test_home_a11y.py; change
+     a fill and the test tells you which label has to move. */
+  --color-on-blue:      #062430;   /* on #0099B8 = 4.80:1 */
+  --color-on-echo:      #062430;   /* on #0099B8 = 4.80:1 */
+  --color-on-echo-deep: #FFFFFF;   /* on #007891 = 5.13:1 */
+  --color-on-red:       #FFFFFF;   /* on #E11D48 = 4.70:1 */
+  --color-on-teal:      #062430;   /* on #0099B8 = 4.80:1 */
+  --color-on-green:     #062430;   /* on #10B981 = 6.35:1 */
+  --color-on-amber:     #062430;   /* on #F59E0B = 7.51:1 */
+  --color-on-purple:    #FFFFFF;   /* on #7C3AED = 5.70:1 */
+  --color-on-molten:    #062430;   /* on #EF6C3A = 5.28:1 */
+  --color-on-orange:    #062430;   /* on #EF6C3A = 5.28:1 */
+
+  /* Keyboard focus ring. Needs >= 3:1 against whatever sits behind it
+     (WCAG 1.4.11): 5.12:1 on #FFFFFF surface, 4.95:1 on #F7F9FC canvas. */
+  --color-focus-ring: #007891;
+
+  /* Label colour for text on a TINTED (`-soft`) fill — the state pills.
+     `bg-<fam>-soft text-<fam>` was the pattern everywhere and it fails AA
+     in this theme on every family but purple: yellow 1.93:1, green 2.24:1,
+     orange 2.51:1, blue 3.00:1, red 3.91:1. Darkening the LABEL keeps every
+     pill looking like itself; darkening the fill would have restyled the
+     whole app. Ratios below are against the family's own `-soft` fill.
+     Asserted by neo/web/tests/test_home_a11y.py. */
+  --color-blue-deep:   #00687E;   /* on #CFFAFE = 5.72:1 */
+  --color-green-deep:  #047857;   /* on #D1FAE5 = 4.84:1 */
+  --color-orange-deep: #A33D18;   /* on #FDE4D6 = 5.33:1 */
+  --color-amber-deep:  #96530A;   /* on #FEF3C7 = 5.33:1 */
+  --color-red-deep:    #BE123C;   /* on #FFE4E6 = 5.24:1 */
+  --color-purple-deep: #6D28D9;   /* on #EDE9FE = 5.98:1 */
+
+  /* Motion */
+  --ease-humanist:   cubic-bezier(0.4, 0.0, 0.2, 1);
+  --duration-quick:  120ms;
+  --duration-base:   180ms;
+  --duration-slow:   320ms;
+}
+
+/* Dark palette — cool navy, not warm brown. Shared by two triggers:
+ *   1. system dark, when the user hasn't made an explicit choice
+ *      (`:root:not([data-theme])`), and
+ *   2. an explicit dark choice (`:root[data-theme="dark"]`).
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --color-canvas:    #0A1A2F;
+    --color-paper:     #102E50;
+    --color-surface:   #102E50;
+    --color-bubble:    #16385F;
+    --color-ink:       #EAF1F8;
+    --color-ink-soft:  #B6C6DA;
+    --color-ink-muted: #7F93AB;
+
+    --color-line:      #1E3A5C;
+    --color-line2:     #2F4D70;
+
+    /* Dark glass: deep navy tint. Alphas sit near the LIGHT theme's so the
+       blur visibly reads as glass — the old 0.85 tint + brightness(0.6)
+       compounded to a solid slab over dark content.
+       The gentle dim still keeps white artwork behind from brighting
+       the bar out. --glass-strong (task header) is SOLID and EXACTLY
+       --color-canvas: with the black-translucent meta tag gone, iOS paints
+       the status bar from the body background (= canvas), so any other navy
+       here draws a seam right under the clock (iPad).
+       Change these two together or the band comes back. */
+    --glass-tint:   rgb(13 33 61 / 0.55);
+    --glass-strong: #0A1A2F;            /* == --color-canvas */
+    --glass-dim:    0.85;
+    --glass-sat:    1.6;
+
+    --color-red:         #FB7185;
+    --color-red-soft:    #3A1420;
+    --color-orange:      #F98A5E;
+    --color-orange-soft: #3A1E12;
+    --color-selection: rgb(96 165 250 / 0.45);
+    --color-yellow:      #FBBF24;
+    --color-yellow-soft: #3A2C0C;
+    --color-green:       #34D399;
+    --color-green-soft:  #0C2A20;
+    --color-blue:        #22C1DD;
+    --color-blue-soft:   #0A2A33;
+    --color-purple:      #A78BFA;
+    --color-purple-soft: #241A3A;
+    --color-pink:        #F472B6;
+    --color-pink-soft:   #3A1428;
+
+    --color-echo:        #22C1DD;
+    --color-echo-soft:   #0A2A33;
+    --color-echo-deep:   #67E8F9;
+
+  --chart-1: #1BA3C2;
+  --chart-2: #E06A3C;
+  --chart-3: #9C7BF0;
+  --chart-4: #17A06B;
+  --chart-5: #C98500;
+
+
+    /* Dark fills are lighter, so near-ink wins on all of them. */
+    --color-on-blue:       #062430;   /* on #22C1DD =  7.48:1 */
+    --color-on-echo:       #062430;   /* on #22C1DD =  7.48:1 */
+    --color-on-echo-deep:  #062430;   /* on #67E8F9 = 11.12:1 */
+    --color-on-red:        #062430;   /* on #FB7185 =  5.99:1 */
+    --color-on-teal:       #062430;   /* on #0099B8 =  4.80:1 */
+    --color-on-green:      #062430;   /* on #34D399 =  8.38:1 */
+    --color-on-amber:      #062430;   /* on #F59E0B =  7.51:1 */
+    --color-on-purple:     #062430;   /* on #A78BFA =  5.92:1 */
+    --color-on-molten:     #062430;   /* on #EF6C3A =  5.28:1 */
+    --color-on-orange:     #062430;   /* on #F98A5E =  6.77:1 */
+
+    /* 11.39:1 on the dark canvas, 9.48:1 on the dark surface. */
+    --color-focus-ring: #67E8F9;
+
+    /* Dark `-soft` fills are deep, not pale, so the family's own bright value
+    is already the readable label (6.0:1 to 8.1:1) and must NOT be darkened. */
+    --color-blue-deep:   var(--color-blue);     /* on #0A2A33 = 7.00:1 */
+    --color-green-deep:  var(--color-green);    /* on #0C2A20 = 7.99:1 */
+    --color-orange-deep: var(--color-orange);   /* on #3A1E12 = 6.42:1 */
+    --color-amber-deep:  var(--color-yellow);   /* on #3A2C0C = 8.14:1 */
+    --color-red-deep:    var(--color-red);      /* on #3A1420 = 6.00:1 */
+    --color-purple-deep: var(--color-purple);   /* on #241A3A = 6.01:1 */
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas:    #0A1A2F;
+  --color-paper:     #102E50;
+  --color-surface:   #102E50;
+  --color-bubble:    #16385F;
+  --color-ink:       #EAF1F8;
+  --color-ink-soft:  #B6C6DA;
+  --color-ink-muted: #7F93AB;
+
+  --color-line:      #1E3A5C;
+  --color-line2:     #2F4D70;
+
+  /* Dark glass (see the media-query dark block above). */
+  --glass-tint:   rgb(13 33 61 / 0.55);
+  --glass-strong: #0A1A2F;            /* == --color-canvas */
+  --glass-dim:    0.85;
+  --glass-sat:    1.6;
+
+  --color-red:         #FB7185;
+  --color-red-soft:    #3A1420;
+  --color-orange:      #F98A5E;
+  --color-orange-soft: #3A1E12;
+  --color-selection: rgb(96 165 250 / 0.45);
+  --color-yellow:      #FBBF24;
+  --color-yellow-soft: #3A2C0C;
+  --color-green:       #34D399;
+  --color-green-soft:  #0C2A20;
+  --color-blue:        #22C1DD;
+  --color-blue-soft:   #0A2A33;
+  --color-purple:      #A78BFA;
+  --color-purple-soft: #241A3A;
+  --color-pink:        #F472B6;
+  --color-pink-soft:   #3A1428;
+
+  --color-echo:        #22C1DD;
+  --color-echo-soft:   #0A2A33;
+  --color-echo-deep:   #67E8F9;
+
+  --chart-1: #1BA3C2;
+  --chart-2: #E06A3C;
+  --chart-3: #9C7BF0;
+  --chart-4: #17A06B;
+  --chart-5: #C98500;
+
+
+  /* Dark fills are lighter, so near-ink wins on all of them. */
+  --color-on-blue:       #062430;   /* on #22C1DD =  7.48:1 */
+  --color-on-echo:       #062430;   /* on #22C1DD =  7.48:1 */
+  --color-on-echo-deep:  #062430;   /* on #67E8F9 = 11.12:1 */
+  --color-on-red:        #062430;   /* on #FB7185 =  5.99:1 */
+  --color-on-teal:       #062430;   /* on #0099B8 =  4.80:1 */
+  --color-on-green:      #062430;   /* on #34D399 =  8.38:1 */
+  --color-on-amber:      #062430;   /* on #F59E0B =  7.51:1 */
+  --color-on-purple:     #062430;   /* on #A78BFA =  5.92:1 */
+  --color-on-molten:     #062430;   /* on #EF6C3A =  5.28:1 */
+  --color-on-orange:     #062430;   /* on #F98A5E =  6.77:1 */
+
+  /* 11.39:1 on the dark canvas, 9.48:1 on the dark surface. */
+  --color-focus-ring: #67E8F9;
+
+  /* Dark `-soft` fills are deep, not pale, so the family's own bright value
+     is already the readable label (6.0:1 to 8.1:1) and must NOT be darkened. */
+  --color-blue-deep:   var(--color-blue);     /* on #0A2A33 = 7.00:1 */
+  --color-green-deep:  var(--color-green);    /* on #0C2A20 = 7.99:1 */
+  --color-orange-deep: var(--color-orange);   /* on #3A1E12 = 6.42:1 */
+  --color-amber-deep:  var(--color-yellow);   /* on #3A2C0C = 8.14:1 */
+  --color-red-deep:    var(--color-red);      /* on #3A1420 = 6.00:1 */
+  --color-purple-deep: var(--color-purple);   /* on #241A3A = 6.01:1 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

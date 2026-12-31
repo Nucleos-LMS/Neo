@@ -1,0 +1,68 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "name": "Read.AI",
+    "description": "Meeting recordings, transcripts, and summaries.",
+    "icon": "readai",
+    "after": "microsoft365",
+    "open_url": "https://app.read.ai",
+    "domain": "read.ai"
+  },
+  "spec": {
+    "slug": "readai",
+    "display_name": "Read.AI",
+    "kind": "oauth",
+    "identity_mode": "org",
+    "category": "Meetings",
+    "icon": "readai",
+    "token_file": "readai_token.json",
+    "flag_file": "readai_enabled.flag",
+    "actions": [
+      "connect",
+      "refresh",
+      "pause",
+      "enable",
+      "disconnect"
+    ],
+    "oauth": {
+      "authorize_url": "https://authn.read.ai/oauth2/auth",
+      "token_url": "https://authn.read.ai/oauth2/token",
+      "scopes": [
+        "openid",
+        "profile",
+        "email",
+        "offline_access",
+        "mcp:execute",
+        "meeting:read"
+      ],
+      "client_auth": "basic",
+      "revoke": {
+        "url": "https://authn.read.ai/oauth2/revoke",
+        "auth": "basic"
+      },
+      "refresh": true,
+      "token_fields": {
+        "access_token": "access_token",
+        "refresh_token": "refresh_token",
+        "scope": "scope",
+        "token_type": "token_type",
+        "id_token": "id_token"
+      },
+      "optional_fields": [
+        "refresh_token",
+        "scope",
+        "token_type",
+        "id_token"
+      ],
+      "setup": {
+        "console_url": "https://dev.read.ai",
+        "manifest": false,
+        "steps": [
+          "dev.read.ai → create an OAuth app.",
+          "Redirect URI: <your-echo-origin>/auth/readai/callback.",
+          "Paste the client ID + secret below, Validate & Save, then Connect on this card."
+        ]
+      }
+    }
+  }
+}

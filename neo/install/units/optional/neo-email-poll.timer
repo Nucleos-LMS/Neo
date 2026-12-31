@@ -1,0 +1,12 @@
+# neo-email-poll.timer -- systemd unit (no placeholders); installed by neo/install/install.sh.
+[Unit]
+Description=Neo — email poll timer (every 2 min)
+Requires=neo-email-poll.service
+
+[Timer]
+OnBootSec=30
+OnUnitActiveSec=2min
+Unit=neo-email-poll.service
+
+[Install]
+WantedBy=timers.target

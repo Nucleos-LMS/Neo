@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page not found — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="not-found">
+    <h1>Page not found</h1>
+    <p>There's nothing at <code>{{ path }}</code>.</p>
+    <p>The link may be old or mistyped. {{ brand() }}'s main surfaces:</p>
+    <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/tasks">Tasks</a></li>
+        <li><a href="/skills">Skills</a></li>
+        <li><a href="/integrations">Connections</a></li>
+    </ul>
+</section>
+{% endblock %}

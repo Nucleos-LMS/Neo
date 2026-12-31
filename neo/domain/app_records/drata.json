@@ -1,0 +1,27 @@
+{
+  "visibility": "org_guests",
+  "catalog": {
+    "name": "Drata",
+    "description": "Compliance monitoring and evidence collection.",
+    "icon": "drata",
+    "after": "dropbox_sign",
+    "open_url": "https://app.drata.com",
+    "domain": "drata.com"
+  },
+  "spec": {
+    "slug": "drata",
+    "display_name": "Drata",
+    "kind": "api_key",
+    "identity_mode": "split",
+    "category": "Security & Compliance",
+    "icon": "drata",
+    "token_file": "drata.json",
+    "flag_file": null,
+    "actions": [
+      "rotate_key",
+      "disconnect"
+    ],
+    "key_help": "In Drata, go to Settings → API Keys (admin access), create a key with read access, and paste it here.",
+    "key_url": "https://app.drata.com/settings/api-keys"
+  }
+}

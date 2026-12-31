@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}#{{ task.task_number }} — {{ brand() }}{% endblock %}
+{% block content %}
+<section class="task-detail" data-task-number="{{ task.task_number }}" data-last-id="{{ last_id }}" data-is-live="{{ 1 if is_live else 0 }}">
+    <header class="detail-header">
+        <div class="detail-head-row">
+            <span class="task-number">#{{ task.task_number }}</span>
+            <span class="task-status task-status-{{ task.status }}">{{ task.status }}</span>
+            {% if task.task_kind %}<span class="task-kind">{{ task.task_kind }}</span>{% endif %}
+        </div>
+        <h1 class="task-title">{{ task_title }}</h1>
+        <div class="surface-chips">
+            {% for s in surfaces %}
+            <span class="surface-chip surface-chip-{{ s.key }} {% if s.enabled %}surface-chip-on{% else %}surface-chip-off{% endif %}"
+                  data-surface="{{ s.key }}"
+                  data-enabled="{{ 1 if s.enabled else 0 }}">
+                {{ s.label }}: {{ 'on' if s.enabled else 'off' }}
+            </span>
+            {% endfor %}
+        </div>
+        <div class="detail-meta">
+            {% if task.last_active_at %}
+            <time datetime="{{ task.last_active_at }}">last active {{ task.last_active_at }}</time>
+            {% endif %}
+            <a class="back-link" href="/tasks">← all tasks</a>
+        </div>
+    </header>
+
+    <ol class="message-list" id="message-list">
+        {% for m in messages %}
+        {% if m.kind == 'tool_call' %}
+        <li class="msg msg-tool" data-msg-id="{{ m.id }}" data-kind="tool_call">
+            <details class="tool-call" data-collapsed="1">
+                <summary>
+                    <span class="tool-chevron" aria-hidden="true">›</span>
+                    <span class="tool-name">{{ brand() }} called <code>{{ m.tool_name }}</code></span>
+                    <span class="source-chip source-chip-{{ m.source }}">{{ m.source }}</span>
+                </summary>
+                <div class="tool-args">
+                    <h4>args</h4>
+                    <pre>{{ m.tool_args }}</pre>
+                </div>
+                {% if m.tool_output %}
+                <div class="tool-output">
+                    <h4>output (truncated to 500 chars)</h4>
+                    <pre>{{ m.tool_output }}</pre>
+                </div>
+                {% endif %}
+            </details>
+        </li>
+        {% elif m.kind == 'draft' %}
+        <li class="msg msg-draft" data-msg-id="{{ m.id }}" data-kind="draft" data-draft-id="{{ m.draft_id }}">
+            <div class="bubble bubble-echo">
+                <span class="source-chip source-chip-{{ m.source }}">{{ m.source }}</span>
+                <div class="draft-card">
+                    <h3>Draft preview</h3>
+                    {% if m.draft_meta.to %}<p><strong>To:</strong> {{ m.draft_meta.to }}</p>{% endif %}
+                    {% if m.draft_meta.subject %}<p><strong>Subject:</strong> {{ m.draft_meta.subject }}</p>{% endif %}
+                    <pre class="draft-body">{{ m.body }}</pre>
+                    <div class="draft-actions">
+                        <form method="post"
+                              action="/tasks/{{ task.task_number }}/draft/{{ m.draft_id }}/send"
+                              class="draft-form draft-form-send">
+                            <button type="submit" data-action="send" class="btn-send">Send</button>
+                        </form>
+                        <button type="button" data-action="edit" data-draft-id="{{ m.draft_id }}" class="btn-edit">Edit</button>
+                        <button type="button" data-action="cancel" data-draft-id="{{ m.draft_id }}" class="btn-cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </li>
+        {% elif m.kind == 'action_confirm' %}
+        <li class="msg msg-action-confirm" data-msg-id="{{ m.id }}" data-kind="action_confirm" data-action-id="{{ m.action_id }}" data-confirmed="{{ 1 if m.confirmed else 0 }}">
+            <div class="bubble bubble-echo bubble-warn">
+                <span class="source-chip source-chip-{{ m.source }}">{{ m.source }}</span>
+                <div class="action-confirm-card action-confirm-{% if m.confirmed %}confirmed{% else %}unconfirmed{% endif %}">
+                    <p class="action-prompt">{{ m.body }}</p>
+                    {% if m.confirmed %}
+                    <p class="action-state">Confirmed.</p>
+                    {% else %}
+                    <form method="post"
+                          action="/tasks/{{ task.task_number }}/action/{{ m.action_id }}/confirm"
+                          class="action-form">
+                        <button type="submit" data-action="confirm" class="btn-confirm">Confirm</button>
+                        <button type="button" data-action="cancel" class="btn-cancel">Cancel</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </li>
+        {% else %}
+        <li class="msg msg-{{ 'owner' if m.is_owner else 'echo' }}" data-msg-id="{{ m.id }}" data-kind="message">
+            <div class="bubble bubble-{{ 'owner' if m.is_owner else 'echo' }}">
+                <span class="source-chip source-chip-{{ m.source }}">{{ m.source }}</span>
+                <div class="body">{{ m.body }}</div>
+            </div>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ol>
+
+    {% if is_live %}
+    <div class="echo-working" id="echo-working">{{ brand() }} is working…</div>
+    {% endif %}
+
+    <form class="composer" id="composer" method="post"
+          action="/tasks/{{ task.task_number }}/message">
+        <input type="text" name="body" id="composer-body" placeholder="Compose a message…" autocomplete="off" required>
+        <button type="submit" class="btn-send">Send</button>
+    </form>
+</section>
+
+{# Behaviour extracted to /static/js/task_detail.js so the page ships
+   under the strict CSP (no inline script blocks; see
+   test_vulcan_no_inline_scripts.py). Defer keeps DOM-ready ordering. #}
+<script src="/static/js/task_detail.js" defer></script>
+{% endblock %}

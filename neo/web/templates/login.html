@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in — {{ brand() }}</title>
+  <link rel="stylesheet" href="/static/login.css?v=8">
+  <link rel="icon" type="image/png" sizes="32x32" href="/app/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/app/favicon-16.png">
+  <meta name="theme-color" content="#FBFAF7">
+  <!-- Install from the sign-in page: a signed-out visitor to /app/ lands here,
+       and without the manifest Chrome on Android offers only a Chrome-badged
+       "Sign in" shortcut that opens /login with the URL bar showing. -->
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/app/apple-touch-icon-180.png">
+</head>
+<body class="login-page">
+  <div class="login-orbs" aria-hidden="true"><span class="orb"></span><span class="orb"></span><span class="orb"></span></div>
+  <main class="login-card">
+    <img class="login-logo" src="/app/echo-icon.png" alt="{{ brand() }}">
+    <h1 class="login-title">Sign in to <em>{{ brand() }}</em></h1>
+    <p class="login-lede">The AI harness for teams that do more.</p>
+
+    {% if notice %}<p class="login-notice" role="status">{{ notice }}</p>{% endif %}
+    {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+
+    {% if sign_in and sign_in.password %}
+    <form class="password-form" method="post" action="/auth/password/login">
+      <label class="pw-label" for="pw-email">Email</label>
+      <input class="pw-input" id="pw-email" name="email" type="email" autocomplete="username"
+             required value="{{ email or '' }}">
+      <label class="pw-label" for="pw-password">Password</label>
+      <input class="pw-input" id="pw-password" name="password" type="password"
+             autocomplete="current-password" required minlength="1">
+      <button class="provider pw-submit" type="submit">Sign in</button>
+    </form>
+    <p class="pw-forgot"><a class="pw-link" href="/forgot">Forgot password?</a></p>
+    {% if signup_open is defined and signup_open() %}<p class="pw-forgot"><a class="pw-link" href="/signup">Create a free account</a></p>{% endif %}
+    {% if google_configured or microsoft_configured %}<p class="login-or">or</p>{% endif %}
+    {% endif %}
+
+    {% if google_configured or microsoft_configured %}
+    <div class="providers">
+      {% if google_configured %}
+      <a class="provider" href="/auth/google/login">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </a>
+      {% endif %}
+      {% if microsoft_configured %}
+      <a class="provider" href="/auth/microsoft/login">
+        <svg viewBox="0 0 23 23" aria-hidden="true">
+          <path fill="#F25022" d="M1 1h10v10H1z"/>
+          <path fill="#7FBA00" d="M12 1h10v10H12z"/>
+          <path fill="#00A4EF" d="M1 12h10v10H1z"/>
+          <path fill="#FFB900" d="M12 12h10v10H12z"/>
+        </svg>
+        Continue with Microsoft 365
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if setup_open %}
+    <p class="login-foot">This instance has no administrator yet. Open the
+      <code>/setup</code> link the installer printed to finish setting it up.</p>
+    {% elif not (sign_in and sign_in.password) and not google_configured and not microsoft_configured %}
+    <p class="login-foot">No sign-in method is enabled. An administrator can turn on
+      password sign-in, or configure Google / Microsoft in the organization settings.</p>
+    {% else %}
+    <p class="login-foot"><span class="dot">●</span>&nbsp; Secured by {{ "OAuth" if (google_configured or microsoft_configured) and not (sign_in and sign_in.password) else brand() }}{% if instance %} · {{ instance }}{% elif foot_domain %} · {{ foot_domain }}{% endif %}</p>
+    {% endif %}
+    <p class="login-foot"><a class="pw-link" href="/privacy">Privacy policy</a></p>
+  </main>
+  <script src="/static/login-orbs.js?v=1" defer></script>
+  {% if native_app %}
+  <!-- iOS app only (M1b): the Google / Microsoft buttons open the
+       native auth sheet (ASWebAuthenticationSession), see web/src/native/nativeAuth.ts. -->
+  <script type="module" src="/app/native-auth.js?v=4"></script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,421 @@
+{
+ "apps": [
+  {
+   "description": "Drive files, Gmail, and Google Calendar.",
+   "id": "google",
+   "kinds": [
+    "oauth",
+    "service_account"
+   ],
+   "modes": [
+    "org",
+    "personal"
+   ],
+   "name": "Google",
+   "not_yet_tested": false,
+   "slugs": [
+    "google_primary",
+    "google_gmail_compose",
+    "google_drive_sa"
+   ]
+  },
+  {
+   "description": "Connect your own Google account so Neo works your Gmail, Calendar, Drive and contacts as you.",
+   "id": "google_personal",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "Google (your account)",
+   "not_yet_tested": false,
+   "slugs": [
+    "google_personal"
+   ]
+  },
+  {
+   "description": "Outlook mail + calendar, Teams, SharePoint, and OneDrive.",
+   "id": "microsoft365",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "Microsoft 365",
+   "not_yet_tested": false,
+   "slugs": [
+    "ms_graph"
+   ]
+  },
+  {
+   "description": "Tasks, docs, and project tracking.",
+   "id": "clickup",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "ClickUp",
+   "not_yet_tested": false,
+   "slugs": [
+    "clickup"
+   ]
+  },
+  {
+   "description": "CRM records, opportunities, and reports.",
+   "id": "salesforce",
+   "kinds": [
+    "browser_session",
+    "oauth"
+   ],
+   "modes": [
+    "personal",
+    "split"
+   ],
+   "name": "Salesforce",
+   "not_yet_tested": true,
+   "slugs": [
+    "salesforce",
+    "salesforce_browser"
+   ]
+  },
+  {
+   "description": "Pages, databases, and team wikis.",
+   "id": "notion",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "Notion",
+   "not_yet_tested": false,
+   "slugs": [
+    "notion"
+   ]
+  },
+  {
+   "description": "Repositories, pull requests, and issues.",
+   "id": "github",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "org"
+   ],
+   "name": "GitHub",
+   "not_yet_tested": false,
+   "slugs": [
+    "github"
+   ]
+  },
+  {
+   "description": "",
+   "id": "linkedin_browser",
+   "kinds": [
+    "browser_session"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "LinkedIn (browser session)",
+   "not_yet_tested": true,
+   "slugs": [
+    "linkedin_browser"
+   ]
+  },
+  {
+   "description": "Pages, posts and Marketplace listings via a logged-in browser session.",
+   "id": "facebook",
+   "kinds": [
+    "browser_session"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "Facebook",
+   "not_yet_tested": true,
+   "slugs": [
+    "facebook_browser",
+    "facebook_marketplace"
+   ]
+  },
+  {
+   "description": "",
+   "id": "x_browser",
+   "kinds": [
+    "browser_session"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "X / Twitter (browser session)",
+   "not_yet_tested": true,
+   "slugs": [
+    "x_browser"
+   ]
+  },
+  {
+   "description": "Channel uploads and community posts.",
+   "id": "youtube",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "org"
+   ],
+   "name": "YouTube",
+   "not_yet_tested": true,
+   "slugs": [
+    "google_youtube"
+   ]
+  },
+  {
+   "description": "",
+   "id": "google_admin",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "org"
+   ],
+   "name": "Google Workspace Admin",
+   "not_yet_tested": true,
+   "slugs": [
+    "google_admin"
+   ]
+  },
+  {
+   "description": "Trips and reservations via a logged-in browser session. Each person connects their own account.",
+   "id": "airbnb",
+   "kinds": [
+    "browser_session"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "Airbnb",
+   "not_yet_tested": true,
+   "slugs": [
+    "airbnb_browser"
+   ]
+  },
+  {
+   "description": "",
+   "id": "booking_browser",
+   "kinds": [
+    "browser_session"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "Booking.com (browser session)",
+   "not_yet_tested": true,
+   "slugs": [
+    "booking_browser"
+   ]
+  },
+  {
+   "description": "",
+   "id": "hotels_browser",
+   "kinds": [
+    "browser_session"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "Hotels.com (browser session)",
+   "not_yet_tested": true,
+   "slugs": [
+    "hotels_browser"
+   ]
+  },
+  {
+   "description": "Company cards, spend, and reimbursements.",
+   "id": "brex",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "Brex",
+   "not_yet_tested": true,
+   "slugs": [
+    "brex"
+   ]
+  },
+  {
+   "description": "",
+   "id": "buffer",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "org"
+   ],
+   "name": "Buffer",
+   "not_yet_tested": true,
+   "slugs": [
+    "buffer"
+   ]
+  },
+  {
+   "description": "Compliance monitoring and evidence collection.",
+   "id": "drata",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "Drata",
+   "not_yet_tested": true,
+   "slugs": [
+    "drata"
+   ]
+  },
+  {
+   "description": "E-signatures and signature requests.",
+   "id": "dropbox_sign",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "Dropbox Sign",
+   "not_yet_tested": true,
+   "slugs": [
+    "dropbox_sign"
+   ]
+  },
+  {
+   "description": "",
+   "id": "easypost",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "EasyPost",
+   "not_yet_tested": true,
+   "slugs": [
+    "easypost"
+   ]
+  },
+  {
+   "description": "CRM contacts, deals, and marketing campaigns.",
+   "id": "hubspot",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "HubSpot",
+   "not_yet_tested": true,
+   "slugs": [
+    "hubspot"
+   ]
+  },
+  {
+   "description": "Product analytics dashboards and queries.",
+   "id": "metabase",
+   "kinds": [
+    "api_key"
+   ],
+   "modes": [
+    "split"
+   ],
+   "name": "Metabase",
+   "not_yet_tested": true,
+   "slugs": [
+    "metabase"
+   ]
+  },
+  {
+   "description": "Meeting recordings, transcripts, and summaries.",
+   "id": "readai",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "org"
+   ],
+   "name": "Read.AI",
+   "not_yet_tested": true,
+   "slugs": [
+    "readai"
+   ]
+  },
+  {
+   "description": "Channels, DMs, and workspace search.",
+   "id": "slack",
+   "kinds": [
+    "oauth"
+   ],
+   "modes": [
+    "personal"
+   ],
+   "name": "Slack",
+   "not_yet_tested": false,
+   "slugs": [
+    "slack"
+   ]
+  }
+ ],
+ "example": "3 people, week 7\nRESULT: {\"week\": 7, \"makes_the_tea\": \"Bo\"}",
+ "steps": [
+  {
+   "console": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+   "from": "provider",
+   "id": "microsoft",
+   "name": "Microsoft 365",
+   "steps": [
+    "Azure Portal, App registrations, New registration. Supported account types: accounts in this organizational directory only.",
+    "Redirect URI (Web): {redirect_uri}",
+    "API permissions, Microsoft Graph, Delegated: add the permissions listed on this screen, then Grant admin consent.",
+    "Certificates & secrets, New client secret. Paste the secret VALUE here."
+   ]
+  },
+  {
+   "console": "https://console.cloud.google.com/apis/credentials",
+   "from": "provider",
+   "id": "google",
+   "name": "Google",
+   "steps": [
+    "Google Cloud Console, APIs & Services, Credentials, Create credentials, OAuth client ID, type Web application.",
+    "Authorized redirect URI: {redirect_uri}",
+    "Enable the Gmail, Calendar, Drive and People APIs for the project.",
+    "Paste the client ID and client secret here."
+   ]
+  },
+  {
+   "console": "https://api.slack.com/apps",
+   "from": "provider",
+   "id": "slack",
+   "name": "Slack",
+   "steps": [
+    "api.slack.com/apps, Create New App, From a manifest.",
+    "OAuth & Permissions, Redirect URL: {redirect_uri}",
+    "Basic Information, App Credentials: paste the Client ID and Client Secret here."
+   ]
+  },
+  {
+   "console": "https://dev.read.ai",
+   "from": "record",
+   "id": "readai",
+   "name": "Read.AI",
+   "steps": [
+    "dev.read.ai → create an OAuth app.",
+    "Redirect URI: <your-echo-origin>/auth/readai/callback.",
+    "Paste the client ID + secret below, Validate & Save, then Connect on this card."
+   ]
+  }
+ ]
+}
