@@ -1,6 +1,6 @@
 # Neo
 
-This is **Neo 3.7**, the first public release. Earlier versions were private.
+This is **Neo 3.7.4**. Neo 3.7 was the first public release; earlier versions were private.
 Neo shows a release as `Neo 3.7 (build 2026.12.28.1)`: the name is for people,
 and the build number is what updates, signatures and file names use.
 

@@ -46,8 +46,9 @@ def test_the_desktop_app_carries_the_same_name():
     lock = json.loads((ROOT / "desktop" / "package-lock.json").read_text())
     ver = pkg["version"]
     assert [lock["version"], lock["packages"][""]["version"]] == [ver] * 2
-    # A changed app needs a new last number (test_desktop_version_bump); the name stays.
-    assert re.fullmatch(r"\d+\.\d+\.\d+", ver) and ver.split(".")[:len(NAME.split("."))] == NAME.split(".")
+    # The last number moves on its own: a changed app needs a new one
+    # (test_desktop_version_bump), and so does a server-only fix release.
+    assert re.fullmatch(r"\d+\.\d+\.\d+", ver) and ver.split(".")[:2] == NAME.split(".")[:2]
 
 
 def test_the_name_is_written_in_one_place_of_the_code():

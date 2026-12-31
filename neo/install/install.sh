@@ -447,6 +447,36 @@ step_turn_pool() {
   fi
 }
 
+# step_install starts Neo before step_turn_pool has decided VULCAN_MULTI_USER, and a
+# running service never re-reads neo.env. Without this a fresh install runs with
+# multi-user OFF (no separation between people's threads) until its first restart.
+# Only a service that runs with something else is restarted: running the installer
+# again on a working server interrupts nobody.
+step_settings_in_use() {
+  local u pid key want old=0 i
+  for u in neo-web.service neo-sessions.service; do
+    pid="$(systemctl show -p MainPID --value "$u" 2>/dev/null || true)"
+    [ "${pid:-0}" -gt 0 ] || continue
+    for key in VULCAN_MULTI_USER NEO_TURN_USERS; do
+      want="$(grep -m1 "^$key=" "$NEO_ETC/neo.env" || true)"
+      [ -n "$want" ] || continue
+      # not grep -q: it stops early and pipefail would call that "not there"
+      if ! tr '\0' '\n' < "/proc/$pid/environ" | grep -xF -- "$want" >/dev/null; then
+        log "restarting $u so it uses the settings just written"
+        systemctl restart "$u"
+        old=1
+        break
+      fi
+    done
+  done
+  [ "$old" = 1 ] || return 0
+  for i in $(seq 1 60); do
+    curl -fsS -m 3 http://127.0.0.1:8443/healthz >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  die "Neo did not come back after a restart. Look at: journalctl -u neo-web -n 50"
+}
+
 # Root-owned settings that keep the send guards on in every Claude on this server,
 # whatever the settings in a turn's own folder say. Never over an admin's own file.
 step_managed_settings() {
@@ -1318,6 +1348,7 @@ step_turn_pool
 step_managed_settings
 step_turn_firewall
 step_app_launcher
+step_settings_in_use
 step_feed
 step_first_admin
 rm -rf "${STAGE:-/nonexistent}"
