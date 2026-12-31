@@ -46,7 +46,7 @@ def landing(out: Path) -> None:
         shutil.copyfile(LANDING / name, out / name)
     (out / "styles.css").write_text(css)
     shutil.copyfile(LANDING / "landing.js", out / "landing.js")
-    shutil.copyfile(HERE / "img/share.png", out / "img/share.png")
+    shutil.copyfile(HERE / "img/share-orchestration.png", out / "img/share-orchestration.png")
     shutil.copytree(HERE / "img/docs", out / "img/docs")
     shutil.copyfile(HERE / "robots.txt", out / "robots.txt")
 

@@ -208,4 +208,4 @@ def test_phone_hero_shows_the_phone_mockup():
     assert "display: block" in rule and "display: none" not in rule
     assert "width: min(" in rule
     html = _render()
-    assert 'class="phone-frame hero-companion"' in html and "hero-phone.webp" in html
+    assert 'class="phone-frame hero-companion"' in html and "phone-jobs.webp" in html

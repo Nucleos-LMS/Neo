@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ brand() }}: the open source AI teammate that does the work and waits for your yes</title>
-  <meta name="description" content="{{ brand() }} connects to your email, calendar, CRM, files and any site you can sign in to, does the work in threads your team shares, and turns every outward action into a card you approve. Open source (Apache-2.0) and self-hostable. Web, Mac and Windows.">
+  <title>{{ brand() }}: the open source AI orchestration layer</title>
+  <meta name="description" content="{{ brand() }} connects the apps a person or an organization uses to their AI agents, and keeps your skills and knowledge in a layer that is distinct from the AI model itself. Open source (Apache-2.0). Run it on your own server.">
   <link rel="icon" href="/static/icons/neo-robot.png">
   <link rel="stylesheet" href="/static/echo-landing/styles.css">
   <script src="/static/echo-landing/landing.js" defer></script>
@@ -35,13 +35,12 @@
   <!-- ============ 01 HERO ============ -->
   <header class="hero" id="top">
     <div class="hero-copy">
-      <p class="eyebrow">Your AI teammate</p>
-      <h1>Give {{ brand() }} the work.<br><em>Keep the final say.</em></h1>
-      <p class="lede">{{ brand() }} is an AI teammate that works in the tools
-        you already use: your inbox, calendar, files, CRM and any site you can
-        sign in to. It does the legwork in threads your team can share, and
-        every message, invite or post to anyone else waits for your yes.
-        Open source, and yours to self-host.</p>
+      <p class="eyebrow">The open source AI orchestration layer</p>
+      <h1>Connect your apps<br><em>to your AI agents.</em></h1>
+      <p class="lede">{{ brand() }} connects the apps a person or an organization
+        uses to their AI agents, and keeps your skills and knowledge in a layer
+        that is distinct from the AI model itself. Open source, and yours to run
+        on your own server.</p>
       <div class="cta-row">
         <a class="btn btn-primary btn-lg" href="/login">Open in your browser</a>
         <a class="btn btn-ghost btn-lg" href="#download">Download {{ brand() }}</a>
@@ -54,8 +53,8 @@
              alt="{{ brand() }} working in a live browser on a supplier portal while the task thread shows its progress">
       </div>
       <div class="phone-frame hero-companion">
-        <img src="/static/echo-landing/shots/feature/hero-phone.webp" width="780" height="1688"
-             alt="Another task on a phone: {{ brand() }} found a meeting time and drafted the email for approval">
+        <img src="/static/echo-landing/shots/feature/phone-jobs.webp" width="640" height="1385"
+             alt="A task on a phone: {{ brand() }} runs four price checks side by side, each with its own progress card">
       </div>
     </div>
     <p class="hero-note">Real product screens. Demo account, fictional data.</p>
@@ -66,67 +65,18 @@
   <section class="feature" id="benefits">
     <div class="feature-head">
       <p class="eyebrow">Why {{ brand() }}</p>
-      <h2>An assistant you can <em>actually hand work to</em>.</h2>
-      <p class="lede">Most assistants answer questions. {{ brand() }} finishes
-        the job, then stops at the line you drew.</p>
+      <h2>A harness <em>you control</em>.</h2>
+      <p class="lede">{{ brand() }} sits between the AI models and the people and apps that
+        use them. The models bring the intelligence. Your connected apps, skills
+        and knowledge stay in {{ brand() }}, not in any one model.</p>
     </div>
     <div class="ed-grid">
-      <div class="ed"><h3>You stay in control</h3><p>Anything that goes to someone else, an email, a chat message, an invite or a post, arrives as a card first. You edit, send, schedule or discard it.</p></div>
-      <div class="ed"><h3>It works where you work</h3><p>Ask from the web app, Slack, email or a phone call. It is one assistant with one memory, so a thread started on your laptop can be finished from your phone.</p></div>
-      <div class="ed"><h3>It keeps going without you</h3><p>Long jobs run in the background with a live progress card, and recurring work runs on a schedule. When something needs you, it says so in the thread.</p></div>
-      <div class="ed"><h3>No API required</h3><p>If a site has no connector, {{ brand() }} can use it the way you do, in a real browser on your own computer, signed in from your vault.</p></div>
-      <div class="ed"><h3>Your team, in the same thread</h3><p>Share a task thread with colleagues, or with one outside guest who verifies by email and sees only that thread.</p></div>
+      <div class="ed"><h3>Your apps, connected</h3><p>Connect mail, calendar, files, chat and CRM. If a site has no connector, {{ brand() }} can use it the way you do, in a real browser on your own computer, signed in from your vault.</p></div>
+      <div class="ed"><h3>Skills and knowledge that stay</h3><p>Teach {{ brand() }} a rule or a procedure once and it keeps it. It belongs to your {{ brand() }}, so it is still there when you run a task on another model.</p></div>
+      <div class="ed"><h3>It works where you work</h3><p>Ask from the web app, Slack, email or a phone call. It is one {{ brand() }} with one memory, so a thread started on your laptop can be finished from your phone.</p></div>
+      <div class="ed"><h3>Shared threads</h3><p>Share a task thread with colleagues, or with one outside guest who verifies by email and sees only that thread.</p></div>
+      <div class="ed"><h3>It coordinates ongoing work</h3><p>A big request can be split into jobs that run side by side in the background, each with a live progress card, and recurring work runs on a schedule. When something needs you, it says so in the thread.</p></div>
       <div class="ed"><h3>You own the stack</h3><p>{{ brand() }} is Apache-2.0 open source. Run it on your own server, and choose which model does the work.</p></div>
-    </div>
-  </section>
-
-  <!-- ============ 02 BROWSER ============ -->
-  <section class="feature feature-dark" id="browser">
-    <div class="feature-head">
-      <p class="eyebrow">Live browser</p>
-      <h2>The web is your <em>workspace</em>.</h2>
-      <p class="lede">{{ brand() }} works in a real Chrome on your own connected
-        computer, on sites you can sign in to, API or not. Watch every run
-        live and take over whenever you want.</p>
-    </div>
-    <div class="closeup topo-card topo-card-night">
-      <div class="screen-frame glass-panel screen-frame-glow closeup-main reveal">
-        <img src="/static/echo-landing/shots/feature/browser.webp" width="1430" height="1190" loading="lazy"
-             alt="{{ brand() }} driving a supplier portal in a live browser, three invoices downloaded, with Take over and Neo is driving controls">
-      </div>
-      <div class="closeup-side">
-        <figure class="closeup-detail glass-pop reveal">
-          <div class="screen-frame glass-panel"><img src="/static/echo-landing/shots/feature/browser-thread.webp" width="1370" height="750" loading="lazy"
-               alt="The request in the thread and {{ brand() }}'s progress report: three invoices filed, two still open"></div>
-          <figcaption>You ask in the thread. {{ brand() }} reports back while it works.</figcaption>
-        </figure>
-        <p class="closeup-note">Pick the computer it runs on. One tap on <strong>Take over</strong> hands you the wheel.</p>
-      </div>
-    </div>
-    <ul class="pill-row">
-      <li>Runs on your machine, from your network</li>
-      <li>Signs in from your vault without seeing the password</li>
-      <li>Runs recorded for replay</li>
-    </ul>
-  </section>
-
-  <!-- ============ 03 APPROVAL ============ -->
-  <section class="feature split" id="approval">
-    <div class="split-copy">
-      <p class="eyebrow">Approval cards</p>
-      <h2>Done by {{ brand() }}.<br>Decided by you.</h2>
-      <p>Every email, Slack or Teams message, calendar invite or text to
-        anyone else, and every social post, arrives as a card in the thread.
-        Edit it, send it, schedule it or toss it.</p>
-      <p>Ask {{ brand() }} a question in a Slack or Teams group chat and it answers there
-        directly. When you have it write to a group from anywhere else, it
-        drafts and you decide.</p>
-    </div>
-    <div class="split-visual topo-card">
-      <div class="screen-frame glass-panel reveal"><img src="/static/echo-landing/shots/feature/approval.webp" width="2400" height="1500" loading="lazy"
-           alt="A task thread with an email draft card and a calendar invite card waiting for approval"></div>
-      <div class="screen-frame glass-panel glass-pop split-detail reveal"><img src="/static/echo-landing/shots/feature/approval-card.webp" width="1279" height="1017" loading="lazy"
-           alt="Close-up of the email draft card with Discard, Schedule and Send buttons"></div>
     </div>
   </section>
 
@@ -166,25 +116,34 @@
   </section>
 
 
-  <!-- ============ 04b ABILITIES ============ -->
-  <section class="feature security" id="abilities">
+  <!-- ============ 02 BROWSER ============ -->
+  <section class="feature feature-dark" id="browser">
     <div class="feature-head">
-      <p class="eyebrow">What {{ brand() }} can do</p>
-      <h2>One agent. <em>Every channel.</em></h2>
-      <p class="lede">The same engine answers on every surface, with the same
-        tools, memory and approval cards.</p>
+      <p class="eyebrow">Live browser</p>
+      <h2>The web is your <em>workspace</em>.</h2>
+      <p class="lede">{{ brand() }} works in a real Chrome on your own connected
+        computer, on sites you can sign in to, API or not. Watch every run
+        live and take over whenever you want.</p>
     </div>
-    <div class="ed-grid topo-card topo-card-night">
-      <div class="ed glass-tile"><h3>Web, email, Slack and phone</h3><p>Start a request anywhere. Phone calls are turned into ordinary threads, so what you say aloud lands in the same place as what you type.</p></div>
-      <div class="ed glass-tile"><h3>Approval cards</h3><p>Email, Slack and Teams messages, calendar holds, texts and social posts are all drafted as cards. {{ brand() }} drafts and you decide.</p></div>
-      <div class="ed glass-tile"><h3>A live browser pane</h3><p>Watch {{ brand() }} work in a browser beside the thread, and take over for the steps only you can do, such as a CAPTCHA.</p></div>
-      <div class="ed glass-tile"><h3>A home VM</h3><p>For sites that do not work from a server, {{ brand() }} can work in a virtual machine on your own Mac, shown as a tab in the same pane, with keyboard and clipboard.</p></div>
-      <div class="ed glass-tile"><h3>Apps it builds for you</h3><p>Describe the tool you wish you had. {{ brand() }} builds it, runs it in a sandbox on its own domain, and keeps it private until you share it.</p></div>
-      <div class="ed glass-tile"><h3>Background work</h3><p>Hours-long jobs run detached, show a live progress card, and wake the thread when they finish. Schedules and reminders run the same way.</p></div>
-      <div class="ed glass-tile"><h3>A credential vault</h3><p>Secrets are entered in the vault, never in chat. {{ brand() }} can sign in with them without reading them back.</p></div>
-      <div class="ed glass-tile"><h3>It can improve itself, with your approval</h3><p>On a self-hosted install, once the owner turns it on, an admin can ask {{ brand() }} to change its own code. The change lands on a branch, passes the test gate, and ships only with an admin&rsquo;s approval, given each time or switched on in advance. A failed deploy rolls back.</p></div>
-      <div class="ed glass-tile"><h3>Skills and memory</h3><p>Say &ldquo;remember this&rdquo; and it becomes a standing rule. Teach a procedure once and it is read back every time it applies.</p></div>
+    <div class="closeup topo-card topo-card-night">
+      <div class="screen-frame glass-panel screen-frame-glow closeup-main reveal">
+        <img src="/static/echo-landing/shots/feature/browser.webp" width="1430" height="1190" loading="lazy"
+             alt="{{ brand() }} driving a supplier portal in a live browser, three invoices downloaded, with Take over and Neo is driving controls">
+      </div>
+      <div class="closeup-side">
+        <figure class="closeup-detail glass-pop reveal">
+          <div class="screen-frame glass-panel"><img src="/static/echo-landing/shots/feature/browser-thread.webp" width="1370" height="750" loading="lazy"
+               alt="The request in the thread and {{ brand() }}'s progress report: three invoices filed, two still open"></div>
+          <figcaption>You ask in the thread. {{ brand() }} reports back while it works.</figcaption>
+        </figure>
+        <p class="closeup-note">Pick the computer it runs on. One tap on <strong>Take over</strong> hands you the wheel.</p>
+      </div>
     </div>
+    <ul class="pill-row">
+      <li>Runs on your machine, from your network</li>
+      <li>Signs in from your vault without seeing the password</li>
+      <li>Runs recorded for replay</li>
+    </ul>
   </section>
 
   <!-- ============ 05 TASKS ============ -->
@@ -206,6 +165,26 @@
              alt="Scheduled tasks: a weekday morning brief, monthly invoice filing, a weekly pipeline summary"></div>
         <figcaption class="glass-callout"><strong>Automate:</strong> morning briefs, monthly invoice filing and weekly pipeline summaries.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- ============ 04b ABILITIES ============ -->
+  <section class="feature security" id="abilities">
+    <div class="feature-head">
+      <p class="eyebrow">What {{ brand() }} can do</p>
+      <h2>One agent. <em>Every channel.</em></h2>
+      <p class="lede">The same engine answers on every surface, with the same
+        tools, skills and memory.</p>
+    </div>
+    <div class="ed-grid topo-card topo-card-night">
+      <div class="ed glass-tile"><h3>Web, email, Slack and phone</h3><p>Start a request anywhere. Phone calls are turned into ordinary threads, so what you say aloud lands in the same place as what you type.</p></div>
+      <div class="ed glass-tile"><h3>A live browser pane</h3><p>Watch {{ brand() }} work in a browser beside the thread, and take over for the steps only you can do, such as a CAPTCHA.</p></div>
+      <div class="ed glass-tile"><h3>A home VM</h3><p>For sites that do not work from a server, {{ brand() }} can work in a virtual machine on your own Mac, shown as a tab in the same pane, with keyboard and clipboard.</p></div>
+      <div class="ed glass-tile"><h3>Apps it builds for you</h3><p>Describe the tool you wish you had. {{ brand() }} builds it, runs it in a sandbox on its own domain, and keeps it private until you share it.</p></div>
+      <div class="ed glass-tile"><h3>Background work</h3><p>Hours-long jobs run detached, show a live progress card, and wake the thread when they finish. Schedules and reminders run the same way.</p></div>
+      <div class="ed glass-tile"><h3>A credential vault</h3><p>Secrets are entered in the vault, never in chat. {{ brand() }} can sign in with them without reading them back.</p></div>
+      <div class="ed glass-tile"><h3>It can update itself</h3><p>On a self-hosted install, once the owner turns it on, an admin can ask {{ brand() }} to change its own code. The change lands on a branch, passes the test gate, and ships only with an admin&rsquo;s approval, given each time or switched on in advance. A failed deploy rolls back.</p></div>
+      <div class="ed glass-tile"><h3>Skills and memory</h3><p>Say &ldquo;remember this&rdquo; and it becomes a standing rule. Teach a procedure once and it is read back every time it applies.</p></div>
     </div>
   </section>
 
@@ -234,7 +213,7 @@
     </div>
     <div class="ed-grid topo-card topo-card-night">
       <div class="ed glass-tile"><h3>A vault it can use, not read</h3><p>{{ brand() }} signs in to sites from your encrypted vault without ever seeing the password.</p></div>
-      <div class="ed glass-tile"><h3>You control what gets sent</h3><p>Messages to anyone else and public posts arrive as approval cards. Ask {{ brand() }} a question in a group chat and it answers there without a card.</p></div>
+      <div class="ed glass-tile"><h3>Sending to other people</h3><p>Messages to anyone else and public posts need your approval before they go out. Ask {{ brand() }} a question in a group chat and it answers there directly.</p></div>
       <div class="ed glass-tile"><h3>Pick your model</h3><p>Run a task on Claude, GPT, Gemini or Groq. {{ brand() }}&rsquo;s own tools and cards work with all of them.</p></div>
       <div class="ed glass-tile"><h3>Your own instance</h3><p>Your connections and history live in your instance. Apps stay private unless you share them.</p></div>
       <div class="ed glass-tile"><h3>Memory and skills</h3><p>Say &ldquo;remember this&rdquo; and it becomes a standing rule. Teach a procedure once and it follows it every time.</p></div>
